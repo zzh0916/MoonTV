@@ -207,13 +207,25 @@ console.log(`verdicts: ${JSON.stringify(counts)}`);
 if (counts.ok === 0) fail('all sources non-ok, suspected egress failure; no changes made');
 
 // ---------- deletion decisions ----------
+// 异常周数按日期推进：距上次判定不足 5 天的重跑不重复累计，
+// 避免同周多次运行（定时+手动）把 3 周规则压缩成几天。
+function nextWeeks(key) {
+  const prev = state.sources[key];
+  if (!prev) return 1;
+  const prevChecked = prev.lastChecked || state.updatedAt || '';
+  const days = prevChecked
+    ? (new Date(today()).getTime() - new Date(prevChecked).getTime()) / 86400000
+    : Infinity;
+  return days < 5 ? (prev.weeks || 1) : (prev.weeks || 0) + 1;
+}
+
 const removed = [];
 const keptState = {};
 for (const s of checkList) {
   const v = verdicts.get(s.key);
   if (v.status === 'ok') continue; // clear counter
   if (v.status === 'dead') { removed.push({ ...s, why: `dead:${v.reason}` }); continue; }
-  const weeks = (state.sources[s.key]?.weeks || 0) + 1;
+  const weeks = nextWeeks(s.key);
   if (weeks >= 3) removed.push({ ...s, why: `${v.status} x${weeks}:${v.reason}` });
   else keptState[s.key] = { status: v.status, weeks, reason: v.reason, lastChecked: today() };
 }
@@ -226,7 +238,7 @@ if (removed.length > enabled.length * DELETE_RATIO_LIMIT) {
   for (const r of removed) {
     keptState[r.key] = {
       status: verdicts.get(r.key).status,
-      weeks: (state.sources[r.key]?.weeks || 0) + 1,
+      weeks: nextWeeks(r.key),
       reason: verdicts.get(r.key).reason,
       lastChecked: today(),
     };
