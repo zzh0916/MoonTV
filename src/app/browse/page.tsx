@@ -107,6 +107,9 @@ function BrowsePageClient() {
         t === document
           ? window.scrollY
           : ((t as HTMLElement).scrollTop ?? window.scrollY);
+      if (t !== document && (t as HTMLElement).scrollTop > 0) {
+        scrollContainerRef.current = t as HTMLElement;
+      }
       setScrolled(y > 320);
     };
     window.addEventListener('scroll', onScroll, { capture: true, passive: true });
@@ -116,7 +119,15 @@ function BrowsePageClient() {
   // 已加载多页时也显示（不依赖滚动度量）
   const showBar = scrolled || results.length > 30;
 
-  const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+  const scrollContainerRef = useRef<HTMLElement | null>(null);
+  const scrollToTop = () => {
+    // 页面可能在内部容器滚动，逐个候选都滚到顶
+    scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+    document.documentElement.scrollTo({ top: 0, behavior: 'smooth' });
+    document.body.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
   const scrollToPanel = () => {
     panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
