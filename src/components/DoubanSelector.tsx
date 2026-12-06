@@ -78,7 +78,7 @@ const DoubanSelector: React.FC<DoubanSelectorProps> = ({
     { label: '国外', value: 'show_foreign' },
   ];
 
-  // 题材选择器选项（豆瓣标签检索，与地区选择互斥）
+  // 题材选择器选项（豆瓣探索接口标签，与地区选择互斥；已实测均有结果）
   const toTagOptions = (tags: string[]): SelectorOption[] =>
     tags.map((t) => ({ label: t, value: t }));
   const movieTagOptions = toTagOptions([
@@ -90,7 +90,6 @@ const DoubanSelector: React.FC<DoubanSelectorProps> = ({
     '悬疑',
     '犯罪',
     '恐怖',
-    '剧情',
     '战争',
     '奇幻',
     '冒险',
@@ -126,7 +125,6 @@ const DoubanSelector: React.FC<DoubanSelectorProps> = ({
     '武侠',
     '科幻',
     '奇幻',
-    '青春',
     '偶像',
     '年代',
     '港剧',
@@ -138,13 +136,9 @@ const DoubanSelector: React.FC<DoubanSelectorProps> = ({
     '全部',
     '真人秀',
     '脱口秀',
-    '美食',
     '旅行',
-    '音乐',
     '访谈',
-    '晚会',
     '选秀',
-    '情感',
     '游戏',
     '文化',
   ]);
