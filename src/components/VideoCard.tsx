@@ -14,7 +14,7 @@ import {
   subscribeToDataUpdates,
 } from '@/lib/db.client';
 import { SearchResult } from '@/lib/types';
-import { processImageUrl } from '@/lib/utils';
+import { getProxiedImageUrl, processImageUrl } from '@/lib/utils';
 
 import { ImagePlaceholder } from '@/components/ImagePlaceholder';
 
@@ -105,6 +105,18 @@ export default function VideoCard({
   );
   const actualEpisodes = aggregateData?.mostFrequentEpisodes ?? episodes;
   const actualYear = aggregateData?.first.year ?? year;
+
+  // 海报直连失败时回退到本站图片代理再试一次（代理会带正确 Referer 并转 https）
+  const [imgSrc, setImgSrc] = useState(() => processImageUrl(actualPoster));
+  useEffect(() => {
+    setImgSrc(processImageUrl(actualPoster));
+    setIsLoading(false);
+  }, [actualPoster]);
+  const handleImageError = useCallback(() => {
+    const proxied = getProxiedImageUrl(actualPoster);
+    setImgSrc((current) => (current === proxied ? current : proxied));
+  }, [actualPoster]);
+
   const actualQuery = query || '';
   const actualSearchType = isAggregate
     ? aggregateData?.first.episodes?.length === 1
@@ -278,12 +290,13 @@ export default function VideoCard({
         {!isLoading && <ImagePlaceholder aspectRatio='aspect-[2/3]' />}
         {/* 图片 */}
         <Image
-          src={processImageUrl(actualPoster)}
+          src={imgSrc}
           alt={actualTitle}
           fill
           className='object-cover'
           referrerPolicy='no-referrer'
           onLoadingComplete={() => setIsLoading(true)}
+          onError={handleImageError}
         />
 
         {/* 悬浮遮罩 */}
