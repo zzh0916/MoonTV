@@ -23,7 +23,7 @@ const typeListCache = new Map<
 >();
 const TYPE_CACHE_TTL = 6 * 60 * 60 * 1000;
 
-async function fetchWithTimeout(
+export async function fetchWithTimeout(
   url: string,
   timeoutMs = 8000
 ): Promise<Response | null> {
@@ -41,7 +41,7 @@ async function fetchWithTimeout(
   }
 }
 
-async function getSourceTypes(
+export async function getSourceTypes(
   apiSite: ApiSite
 ): Promise<{ types: SourceType[]; fetched: boolean }> {
   const cached = typeListCache.get(apiSite.key);
@@ -70,7 +70,7 @@ async function getSourceTypes(
 }
 
 /** 把资源站的 type_name 匹配到统一分类，返回命中的 typeId 列表 */
-function matchTypeIds(
+export function matchTypeIds(
   types: SourceType[],
   category: CanonicalCategory
 ): string[] {
