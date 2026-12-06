@@ -1,0 +1,58 @@
+name: Update sources weekly
+
+# 每周一 10:15（Asia/Shanghai）自动维护数据源：验证全部源、清理失效源、
+# 从社区配置池补充新源，校验通过后由 bot 提交到 main，Cloudflare 随之自动部署。
+# 全程无需人工批准；Muse 的每周任务只做只读复核与异常汇报。
+
+on:
+  schedule:
+    # UTC 周一 02:15 = Asia/Shanghai 周一 10:15
+    - cron: '15 2 * * 1'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: '只演练不提交'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-sources
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Verify sources and update config
+        env:
+          DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+        run: node scripts/update-sources.mjs
+
+      # config.json 不是合法 JSON 时在这里直接失败，坏配置不会被提交
+      - name: Validate config.json
+        run: node scripts/convert-config.js
+
+      - name: Commit and push if changed
+        if: ${{ !inputs.dry_run }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add config.json ops/source-state.json
+          if git diff --cached --quiet; then
+            echo "No source changes this week."
+            exit 0
+          fi
+          git commit -m "chore: weekly source update $(date -u +%F)" -m "$(cat update-summary.md)"
+          git push
