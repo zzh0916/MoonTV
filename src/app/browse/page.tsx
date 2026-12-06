@@ -12,11 +12,21 @@ import {
   FILTER_SORTS,
   FILTER_YEARS,
 } from '@/lib/filter-shared';
-import { DoubanItem } from '@/lib/types';
+import { SearchResult } from '@/lib/types';
 
 import DoubanCardSkeleton from '@/components/DoubanCardSkeleton';
 import PageLayout from '@/components/PageLayout';
 import VideoCard from '@/components/VideoCard';
+
+interface FilterGroup {
+  title: string;
+  year: string;
+  poster: string;
+  rate: string;
+  sourceCount: number;
+  items: SearchResult[];
+  doubanId?: string;
+}
 
 interface FilterState {
   channel: string;
@@ -74,7 +84,8 @@ function BrowsePageClient() {
   }));
   // staged：正在编辑的条件；applied：已点「查询」生效的条件。改条件不自动查询。
   const [applied, setApplied] = useState<FilterState | null>(null);
-  const [results, setResults] = useState<DoubanItem[]>([]);
+  const [results, setResults] = useState<FilterGroup[]>([]);
+  const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
@@ -108,17 +119,19 @@ function BrowsePageClient() {
         const resp = await fetch(`/api/filter?${params.toString()}`);
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         const data = (await resp.json()) as {
-          list?: DoubanItem[];
+          list?: FilterGroup[];
           hasMore?: boolean;
+          total?: number;
         };
         if (seq !== requestSeq.current) return;
         const list = data.list || [];
         setResults((prev) => {
           if (!append) return list;
-          const seen = new Set(prev.map((r) => r.id));
-          return [...prev, ...list.filter((r) => !seen.has(r.id))];
+          const seen = new Set(prev.map((r) => `${r.title}|${r.year}`));
+          return [...prev, ...list.filter((r) => !seen.has(`${r.title}|${r.year}`))];
         });
         setHasMore(Boolean(data.hasMore) && list.length > 0);
+        if (!append) setTotal(data.total || 0);
         setPage(targetPage);
       } catch (err) {
         console.error(err);
@@ -324,20 +337,31 @@ function BrowsePageClient() {
         ) : (
           <>
             <p className='text-xs text-gray-400 dark:text-gray-500 mb-3'>
-              数据来自豆瓣，点击后自动匹配播放源
+              {total > 0 ? `片库共约 ${total} 部 · ` : ''}点击直接播放
             </p>
             <div className='grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 gap-3'>
-              {results.map((item) => (
-                <div key={item.id} className='w-full'>
-                  <VideoCard
-                    from='douban'
-                    title={item.title}
-                    poster={item.poster}
-                    douban_id={item.id}
-                    rate={item.rate}
-                    year={item.year}
-                    type={filters.channel === 'movie' ? 'movie' : ''}
-                  />
+              {results.map((group, index) => (
+                <div key={`${group.title}-${group.year}-${index}`} className='w-full'>
+                  {group.items.length > 0 ? (
+                    <VideoCard
+                      from='search'
+                      items={group.items}
+                      title={group.title}
+                      poster={group.poster}
+                      rate={group.rate || undefined}
+                      year={group.year}
+                    />
+                  ) : (
+                    <VideoCard
+                      from='douban'
+                      title={group.title}
+                      poster={group.poster}
+                      douban_id={group.doubanId}
+                      rate={group.rate}
+                      year={group.year}
+                      type={filters.channel === 'movie' ? 'movie' : ''}
+                    />
+                  )}
                 </div>
               ))}
             </div>

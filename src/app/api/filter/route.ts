@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 
-import { getCacheTime } from '@/lib/config';
+import { getCacheTime, getConfig } from '@/lib/config';
+import { CatalogGroup, queryCatalog } from '@/lib/filter-catalog';
 import { fetchDoubanJson } from '@/lib/douban-fetch';
 import {
   FILTER_AREAS,
@@ -298,9 +299,35 @@ export async function GET(request: Request) {
   };
 
   const cacheTime = await getCacheTime();
-  const respond = (list: DoubanItem[], hasMore: boolean) =>
-    NextResponse.json(
-      { code: 200, list, page, hasMore },
+
+  // 主查询：资源站真实片库（量大、可直接播放）
+  const config = await getConfig();
+  const catalog = await queryCatalog(
+    channelValue,
+    genre,
+    areaValue,
+    yearValue,
+    ratingValue,
+    sort,
+    page,
+    config.SourceConfig.filter((site) => !site.disabled)
+      .slice(0, 40)
+      .map((site) => ({
+        key: site.key,
+        name: site.name,
+        api: site.api,
+        detail: site.detail,
+      }))
+  );
+  if (catalog.groups.length > 0) {
+    return NextResponse.json(
+      {
+        code: 200,
+        list: catalog.groups,
+        page,
+        hasMore: catalog.hasMore,
+        total: catalog.totalApprox,
+      },
       {
         headers: {
           'Cache-Control': `public, max-age=${cacheTime}, s-maxage=${cacheTime}`,
@@ -308,8 +335,9 @@ export async function GET(request: Request) {
         },
       }
     );
+  }
 
-  // 按条件查询：先全量筛选接口，被拦或无结果时切探索接口深挖
+  // 片库无结果时回退豆瓣（全量接口 -> 探索深挖），转为分组结构返回
   let result = await queryNewSearch(cond);
   if (!result || (result.list.length === 0 && page === 1)) {
     const exploreResult = await queryExplore(cond);
@@ -320,5 +348,25 @@ export async function GET(request: Request) {
   if (!result) {
     return NextResponse.json({ error: '筛选数据获取失败' }, { status: 502 });
   }
-  return respond(result.list, result.hasMore);
+  const groups: (CatalogGroup & { doubanId?: string })[] = result.list.map(
+    (item) => ({
+      title: item.title,
+      year: item.year,
+      poster: item.poster,
+      rate: item.rate,
+      sourceCount: 0,
+      latestTime: '',
+      items: [],
+      doubanId: item.id,
+    })
+  );
+  return NextResponse.json(
+    { code: 200, list: groups, page, hasMore: result.hasMore, total: 0 },
+    {
+      headers: {
+        'Cache-Control': `public, max-age=${cacheTime}, s-maxage=${cacheTime}`,
+        'CDN-Cache-Control': `public, s-maxage=${cacheTime}`,
+      },
+    }
+  );
 }
