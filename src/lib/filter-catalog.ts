@@ -83,7 +83,12 @@ vod_pic?: string;
 }
 
 function normalizeTitle(title: string): string {
-return title.replace(/[\s　·・\-—_：:，,。．.！!？?（）()\[\]]/g, '').toLowerCase();
+  return title
+    .replace(
+      /[\s\u3000\u00b7\u30fb\-\u2014_\uff1a:,\u3002\uff0e.!\uff01?\uff1f\uff08\uff09()\u3010\u3011[\]]/g,
+      ''
+    )
+    .toLowerCase();
 }
 
 export async function queryCatalog(
