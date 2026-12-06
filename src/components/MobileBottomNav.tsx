@@ -2,7 +2,7 @@
 
 'use client';
 
-import { Home, Search, SlidersHorizontal, Trophy } from 'lucide-react';
+import { Home, Search, SlidersHorizontal, History } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -20,7 +20,7 @@ const MobileBottomNav = ({ activePath }: MobileBottomNavProps) => {
   // 当前激活路径：优先使用传入的 activePath，否则回退到浏览器地址
   const currentActive = activePath ?? pathname;
 
-  // 导航合并：筛选（自由组合找片）+ 榜单（豆瓣精选，页内切换电影/剧集/综艺/自定义）
+  // 导航：筛选（自由组合找片）+ 历史（观看记录与收藏）
   const [navItems] = useState([
     { icon: Home, label: '首页', href: '/' },
     { icon: Search, label: '搜索', href: '/search' },
@@ -30,9 +30,9 @@ const MobileBottomNav = ({ activePath }: MobileBottomNavProps) => {
       href: '/browse',
     },
     {
-      icon: Trophy,
-      label: '榜单',
-      href: '/douban?type=movie',
+      icon: History,
+      label: '历史',
+      href: '/history',
     },
   ]);
 
