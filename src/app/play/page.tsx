@@ -6,7 +6,7 @@ import Artplayer from 'artplayer';
 import Hls from 'hls.js';
 import { Heart } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 
 import {
   deleteFavorite,
@@ -184,7 +184,10 @@ function PlayPageClient() {
 
   // 保存优选时的测速结果，避免EpisodeSelector重复测速
   const [precomputedVideoInfo, setPrecomputedVideoInfo] = useState<
-    Map<string, { quality: string; loadSpeed: string; pingTime: number }>
+    Map<
+      string,
+      { quality: string; loadSpeed: string; pingTime: number; hasError?: boolean }
+    >
   >(new Map());
   // 自动换源兜底：记录已试过的源与致命错误次数
   const triedSourcesRef = useRef<Set<string>>(new Set());
@@ -967,6 +970,54 @@ function PlayPageClient() {
     handleSourceChangeRef.current = handleSourceChange;
   });
 
+  // 自动换源（组件级）：切到下一个测速可用的源，供 HLS 错误处理与测速失败即时切换共用
+  const fallbackToNextSource = useCallback(() => {
+    const curKey = `${currentSourceRef.current}-${currentIdRef.current}`;
+    triedSourcesRef.current.add(curKey);
+    const candidates = availableSourcesRef.current
+      .filter((src) => !triedSourcesRef.current.has(`${src.source}-${src.id}`))
+      .sort((a, b) => {
+        const ia = precomputedVideoInfoRef.current.get(`${a.source}-${a.id}`);
+        const ib = precomputedVideoInfoRef.current.get(`${b.source}-${b.id}`);
+        const sa = ia ? scoreVideoInfo(ia, parseSpeedKbps(ia.loadSpeed)) : -1;
+        const sb = ib ? scoreVideoInfo(ib, parseSpeedKbps(ib.loadSpeed)) : -1;
+        return sb - sa;
+      });
+    const next = candidates[0];
+    if (!next || !handleSourceChangeRef.current) {
+      if (availableSourcesRef.current.length === 0) {
+        setTimeout(() => fallbackRef.current?.(), 5000);
+        return;
+      }
+      setError(
+        '所有播放源暂时都无法播放，请稍后再试，或在换源列表里手动尝试其他源'
+      );
+      return;
+    }
+    if (artPlayerRef.current) {
+      artPlayerRef.current.notice.show =
+        '当前源无法播放，正在自动切换到其他源…';
+    }
+    fatalErrorCountRef.current = 0;
+    void handleSourceChangeRef.current(next.source, next.id, next.title);
+  }, []);
+  const fallbackRef = useRef(fallbackToNextSource);
+  fallbackRef.current = fallbackToNextSource;
+
+  // 当前源测速失败且还没开始播放时，立即换源（不等起播看门狗）
+  const probeFallbackDoneRef = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    if (!currentSource || !currentId) return;
+    const key = `${currentSource}-${currentId}`;
+    if (probeFallbackDoneRef.current.has(key)) return;
+    const info = precomputedVideoInfo.get(key);
+    if (info?.hasError) {
+      probeFallbackDoneRef.current.add(key);
+      const t = setTimeout(() => fallbackRef.current(), 500);
+      return () => clearTimeout(t);
+    }
+  }, [precomputedVideoInfo, currentSource, currentId]);
+
   useEffect(() => {
     document.addEventListener('keydown', handleKeyboardShortcuts);
     return () => {
@@ -1388,58 +1439,7 @@ function PlayPageClient() {
 
             ensureVideoSource(video, url);
 
-            // 自动换源兜底：当前源致命错误反复出现时，切到下一个测速可用的源
-            const fallbackToNextSource = () => {
-              const curKey = `${currentSourceRef.current}-${currentIdRef.current}`;
-              triedSourcesRef.current.add(curKey);
-              const candidates = availableSourcesRef.current
-                .filter(
-                  (src) =>
-                    !triedSourcesRef.current.has(`${src.source}-${src.id}`)
-                )
-                .sort((a, b) => {
-                  const ia = precomputedVideoInfoRef.current.get(
-                    `${a.source}-${a.id}`
-                  );
-                  const ib = precomputedVideoInfoRef.current.get(
-                    `${b.source}-${b.id}`
-                  );
-                  const sa = ia
-                    ? scoreVideoInfo(ia, parseSpeedKbps(ia.loadSpeed))
-                    : -1;
-                  const sb = ib
-                    ? scoreVideoInfo(ib, parseSpeedKbps(ib.loadSpeed))
-                    : -1;
-                  return sb - sa;
-                });
-              const next = candidates[0];
-              if (!next || !handleSourceChangeRef.current) {
-                // 源列表可能还没加载完，等它就绪再重试一次
-                if (availableSourcesRef.current.length === 0) {
-                  setTimeout(fallbackToNextSource, 5000);
-                  return;
-                }
-                try {
-                  hls.destroy();
-                } catch {
-                  // 忽略销毁失败
-                }
-                setError(
-                  '所有播放源暂时都无法播放，请稍后再试，或在换源列表里手动尝试其他源'
-                );
-                return;
-              }
-              if (artPlayerRef.current) {
-                artPlayerRef.current.notice.show =
-                  '当前源无法播放，正在自动切换到其他源…';
-              }
-              fatalErrorCountRef.current = 0;
-              void handleSourceChangeRef.current(
-                next.source,
-                next.id,
-                next.title
-              );
-            };
+            const fallbackToNextSource = () => fallbackRef.current();
 
             // 起播看门狗：15 秒还没开始播放就自动换源
             // 注意：不能用 emptied 事件取消（HLS 初始化时会触发），只在真正 playing 时取消

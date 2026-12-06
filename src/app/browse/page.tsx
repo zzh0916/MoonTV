@@ -319,7 +319,7 @@ function BrowsePageClient() {
         {/* 吸顶摘要条：滑远后随时改条件/回顶部 */}
         {showBar &&
           createPortal(
-        <div className='fixed top-0 left-0 right-0 z-[100]'>
+        <div className='fixed top-0 left-0 right-0 z-[9999]'>
           <div className='mx-auto max-w-6xl px-3 sm:px-6 pt-2'>
             <div className='flex items-center gap-2 rounded-full bg-white/85 dark:bg-gray-900/85 backdrop-blur-xl shadow-lg border border-gray-200/60 dark:border-gray-700/60 px-3 py-2'>
               <span className='flex-1 min-w-0 truncate text-sm text-gray-700 dark:text-gray-200'>
@@ -350,7 +350,7 @@ function BrowsePageClient() {
             <button
               onClick={scrollToTop}
               aria-label='回到顶部'
-              className='fixed bottom-20 sm:bottom-8 right-4 sm:right-8 z-[100] w-11 h-11 rounded-full bg-green-500 text-white shadow-lg flex items-center justify-center text-lg hover:bg-green-600'
+              className='fixed bottom-20 sm:bottom-8 right-4 sm:right-8 z-[9999] w-11 h-11 rounded-full bg-green-500 text-white shadow-lg flex items-center justify-center text-lg hover:bg-green-600'
             >
               ↑
             </button>,
