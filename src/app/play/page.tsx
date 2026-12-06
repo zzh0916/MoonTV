@@ -186,6 +186,21 @@ function PlayPageClient() {
   const [precomputedVideoInfo, setPrecomputedVideoInfo] = useState<
     Map<string, { quality: string; loadSpeed: string; pingTime: number }>
   >(new Map());
+  // 自动换源兜底：记录已试过的源与致命错误次数
+  const triedSourcesRef = useRef<Set<string>>(new Set());
+  const fatalErrorCountRef = useRef(0);
+  const availableSourcesRef = useRef<SearchResult[]>([]);
+  const precomputedVideoInfoRef = useRef<Map<string, any>>(new Map());
+  const handleSourceChangeRef = useRef<
+    ((s: string, id: string, t: string) => Promise<void>) | null
+  >(null);
+  useEffect(() => {
+    availableSourcesRef.current = availableSources;
+  }, [availableSources]);
+  useEffect(() => {
+    precomputedVideoInfoRef.current = precomputedVideoInfo;
+  }, [precomputedVideoInfo]);
+
 
   // 折叠状态（仅在 lg 及以上屏幕有效）
   const [isEpisodeSelectorCollapsed, setIsEpisodeSelectorCollapsed] =
@@ -949,6 +964,10 @@ function PlayPageClient() {
   };
 
   useEffect(() => {
+    handleSourceChangeRef.current = handleSourceChange;
+  });
+
+  useEffect(() => {
     document.addEventListener('keydown', handleKeyboardShortcuts);
     return () => {
       document.removeEventListener('keydown', handleKeyboardShortcuts);
@@ -1369,21 +1388,100 @@ function PlayPageClient() {
 
             ensureVideoSource(video, url);
 
+            // 自动换源兜底：当前源致命错误反复出现时，切到下一个测速可用的源
+            const fallbackToNextSource = () => {
+              const curKey = `${currentSourceRef.current}-${currentIdRef.current}`;
+              triedSourcesRef.current.add(curKey);
+              const candidates = availableSourcesRef.current
+                .filter(
+                  (src) =>
+                    !triedSourcesRef.current.has(`${src.source}-${src.id}`)
+                )
+                .sort((a, b) => {
+                  const ia = precomputedVideoInfoRef.current.get(
+                    `${a.source}-${a.id}`
+                  );
+                  const ib = precomputedVideoInfoRef.current.get(
+                    `${b.source}-${b.id}`
+                  );
+                  const sa = ia
+                    ? scoreVideoInfo(ia, parseSpeedKbps(ia.loadSpeed))
+                    : -1;
+                  const sb = ib
+                    ? scoreVideoInfo(ib, parseSpeedKbps(ib.loadSpeed))
+                    : -1;
+                  return sb - sa;
+                });
+              const next = candidates[0];
+              if (!next || !handleSourceChangeRef.current) {
+                try {
+                  hls.destroy();
+                } catch {
+                  // 忽略销毁失败
+                }
+                setError(
+                  '所有播放源暂时都无法播放，请稍后再试，或在换源列表里手动尝试其他源'
+                );
+                return;
+              }
+              if (artPlayerRef.current) {
+                artPlayerRef.current.notice.show =
+                  '当前源无法播放，正在自动切换到其他源…';
+              }
+              fatalErrorCountRef.current = 0;
+              void handleSourceChangeRef.current(
+                next.source,
+                next.id,
+                next.title
+              );
+            };
+
+            // 起播看门狗：20 秒还没开始播放就自动换源
+            let startedPlaying = false;
+            const onPlaying = () => {
+              startedPlaying = true;
+            };
+            video.addEventListener('playing', onPlaying);
+            const watchdog = setTimeout(() => {
+              if (!startedPlaying) {
+                console.log('起播超时，自动换源');
+                fallbackToNextSource();
+              }
+            }, 20000);
+            hls.on(Hls.Events.MANIFEST_PARSED, () => {
+              fatalErrorCountRef.current = 0;
+            });
+            video.addEventListener('emptied', () => {
+              clearTimeout(watchdog);
+              video.removeEventListener('playing', onPlaying);
+            });
+
             hls.on(Hls.Events.ERROR, function (event: any, data: any) {
               console.error('HLS Error:', event, data);
               if (data.fatal) {
+                fatalErrorCountRef.current += 1;
                 switch (data.type) {
                   case Hls.ErrorTypes.NETWORK_ERROR:
-                    console.log('网络错误，尝试恢复...');
-                    hls.startLoad();
+                    if (fatalErrorCountRef.current <= 2) {
+                      console.log('网络错误，尝试恢复...');
+                      hls.startLoad();
+                    } else {
+                      console.log('网络错误反复出现，自动换源');
+                      fallbackToNextSource();
+                    }
                     break;
                   case Hls.ErrorTypes.MEDIA_ERROR:
-                    console.log('媒体错误，尝试恢复...');
-                    hls.recoverMediaError();
+                    if (fatalErrorCountRef.current <= 1) {
+                      console.log('媒体错误，尝试恢复...');
+                      hls.recoverMediaError();
+                    } else {
+                      console.log('媒体错误反复出现，自动换源');
+                      fallbackToNextSource();
+                    }
                     break;
                   default:
-                    console.log('无法恢复的错误');
-                    hls.destroy();
+                    console.log('无法恢复的错误，自动换源');
+                    fallbackToNextSource();
                     break;
                 }
               }
