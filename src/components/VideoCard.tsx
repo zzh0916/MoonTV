@@ -133,7 +133,8 @@ export default function VideoCard({
         const fav = await isFavorited(actualSource, actualId);
         setFavorited(fav);
       } catch (err) {
-        throw new Error('检查收藏状态失败');
+        // 收藏状态检查失败只影响爱心图标，不打断页面
+        setFavorited(false);
       }
     };
 
@@ -176,7 +177,7 @@ export default function VideoCard({
           setFavorited(true);
         }
       } catch (err) {
-        throw new Error('切换收藏状态失败');
+        console.error('切换收藏状态失败', err);
       }
     },
     [
@@ -201,7 +202,7 @@ export default function VideoCard({
         await deletePlayRecord(actualSource, actualId);
         onDelete?.();
       } catch (err) {
-        throw new Error('删除播放记录失败');
+        console.error('删除播放记录失败', err);
       }
     },
     [from, actualSource, actualId, onDelete]

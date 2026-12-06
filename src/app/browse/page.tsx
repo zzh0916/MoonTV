@@ -93,6 +93,7 @@ function BrowsePageClient() {
   const [error, setError] = useState(false);
   const loadingRef = useRef<HTMLDivElement>(null);
   const requestSeq = useRef(0);
+  const loadingMoreRef = useRef(false);
 
   const channel =
     FILTER_CHANNELS.find((c) => c.value === filters.channel) ||
@@ -100,8 +101,12 @@ function BrowsePageClient() {
 
   const loadPage = useCallback(
     async (f: FilterState, targetPage: number, append: boolean) => {
+      if (append && loadingMoreRef.current) return;
       const seq = ++requestSeq.current;
-      if (append) setIsLoadingMore(true);
+      if (append) {
+        loadingMoreRef.current = true;
+        setIsLoadingMore(true);
+      }
       else {
         setLoading(true);
         setError(false);
@@ -124,7 +129,19 @@ function BrowsePageClient() {
           total?: number;
         };
         if (seq !== requestSeq.current) return;
-        const list = data.list || [];
+        // 兼容旧版接口缓存返回的扁平结构，避免字段缺失导致整页崩溃
+        const list = (data.list || []).map((raw) => {
+          const item = raw as FilterGroup & { id?: string };
+          return {
+            title: item.title || '',
+            year: item.year || '',
+            poster: item.poster || '',
+            rate: item.rate || '',
+            sourceCount: item.sourceCount || 0,
+            items: Array.isArray(item.items) ? item.items : [],
+            doubanId: item.doubanId || item.id || '',
+          } as FilterGroup;
+        });
         setResults((prev) => {
           if (!append) return list;
           const seen = new Set(prev.map((r) => `${r.title}|${r.year}`));
@@ -142,6 +159,7 @@ function BrowsePageClient() {
         if (seq === requestSeq.current) {
           setLoading(false);
           setIsLoadingMore(false);
+          loadingMoreRef.current = false;
         }
       }
     },
@@ -342,7 +360,7 @@ function BrowsePageClient() {
             <div className='grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 gap-3'>
               {results.map((group, index) => (
                 <div key={`${group.title}-${group.year}-${index}`} className='w-full'>
-                  {group.items.length > 0 ? (
+                  {(group.items?.length || 0) > 0 ? (
                     <VideoCard
                       from='search'
                       items={group.items}
