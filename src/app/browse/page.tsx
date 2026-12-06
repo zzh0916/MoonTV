@@ -95,17 +95,26 @@ function BrowsePageClient() {
   const requestSeq = useRef(0);
   const loadingMoreRef = useRef(false);
   const resultsRef = useRef<FilterGroup[]>([]);
-  const [showBar, setShowBar] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const resultsTopRef = useRef<HTMLDivElement>(null);
 
-  // 滚动超过筛选区后显示吸顶摘要条和回顶部按钮
+  // 滚动超过筛选区后显示吸顶摘要条和回顶部按钮（捕获阶段监听，兼容容器滚动）
   useEffect(() => {
-    const onScroll = () => setShowBar(window.scrollY > 420);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    const onScroll = (e: Event) => {
+      const t = e.target as HTMLElement | Document;
+      const y =
+        t === document
+          ? window.scrollY
+          : ((t as HTMLElement).scrollTop ?? window.scrollY);
+      setScrolled(y > 320);
+    };
+    window.addEventListener('scroll', onScroll, { capture: true, passive: true });
+    return () =>
+      window.removeEventListener('scroll', onScroll, { capture: true });
   }, []);
+  // 已加载多页时也显示（不依赖滚动度量）
+  const showBar = scrolled || results.length > 30;
 
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
   const scrollToPanel = () => {
@@ -292,11 +301,8 @@ function BrowsePageClient() {
     <PageLayout>
       <div className='px-4 sm:px-10 py-4 sm:py-8 overflow-visible'>
         {/* 吸顶摘要条：滑远后随时改条件/回顶部 */}
-        <div
-          className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
-            showBar ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0 pointer-events-none'
-          }`}
-        >
+        {showBar && (
+        <div className='fixed top-0 left-0 right-0 z-50'>
           <div className='mx-auto max-w-6xl px-3 sm:px-6 pt-2'>
             <div className='flex items-center gap-2 rounded-full bg-white/85 dark:bg-gray-900/85 backdrop-blur-xl shadow-lg border border-gray-200/60 dark:border-gray-700/60 px-3 py-2'>
               <span className='flex-1 min-w-0 truncate text-sm text-gray-700 dark:text-gray-200'>
@@ -318,17 +324,18 @@ function BrowsePageClient() {
             </div>
           </div>
         </div>
+        )}
 
         {/* 回顶部悬浮按钮 */}
-        <button
-          onClick={scrollToTop}
-          aria-label='回到顶部'
-          className={`fixed bottom-20 sm:bottom-8 right-4 sm:right-8 z-40 w-11 h-11 rounded-full bg-green-500 text-white shadow-lg flex items-center justify-center text-lg transition-all duration-300 hover:bg-green-600 ${
-            showBar ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3 pointer-events-none'
-          }`}
-        >
-          ↑
-        </button>
+        {showBar && (
+          <button
+            onClick={scrollToTop}
+            aria-label='回到顶部'
+            className='fixed bottom-20 sm:bottom-8 right-4 sm:right-8 z-50 w-11 h-11 rounded-full bg-green-500 text-white shadow-lg flex items-center justify-center text-lg hover:bg-green-600'
+          >
+            ↑
+          </button>
+        )}
 
         <div ref={panelRef} className='scroll-mt-4'>
         {/* 频道 */}
