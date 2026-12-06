@@ -96,29 +96,33 @@ function BrowsePageClient() {
   const requestSeq = useRef(0);
   const loadingMoreRef = useRef(false);
   const resultsRef = useRef<FilterGroup[]>([]);
-  const [scrolled, setScrolled] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const resultsTopRef = useRef<HTMLDivElement>(null);
 
-  // 滚动超过筛选区后显示吸顶摘要条和回顶部按钮（捕获阶段监听，兼容容器滚动）
+  // 筛选区滚出视野后才显示吸顶摘要条（避免挡住频道按钮）；滚动容器记录供回顶部用
   useEffect(() => {
     const onScroll = (e: Event) => {
       const t = e.target as HTMLElement | Document;
-      const y =
-        t === document
-          ? window.scrollY
-          : ((t as HTMLElement).scrollTop ?? window.scrollY);
       if (t !== document && (t as HTMLElement).scrollTop > 0) {
         scrollContainerRef.current = t as HTMLElement;
       }
-      setScrolled(y > 320);
     };
     window.addEventListener('scroll', onScroll, { capture: true, passive: true });
     return () =>
       window.removeEventListener('scroll', onScroll, { capture: true });
   }, []);
-  // 已加载多页时也显示（不依赖滚动度量）
-  const showBar = scrolled || results.length > 30;
+  const [panelVisible, setPanelVisible] = useState(true);
+  useEffect(() => {
+    const el = panelRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(
+      (entries) => setPanelVisible(entries[0]?.isIntersecting ?? true),
+      { threshold: 0.05 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  const showBar = !panelVisible;
 
   const scrollContainerRef = useRef<HTMLElement | null>(null);
   const scrollToTop = () => {
