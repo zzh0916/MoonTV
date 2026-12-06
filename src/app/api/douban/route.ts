@@ -67,6 +67,78 @@ async function fetchTagFallback(
   }));
 }
 
+interface DoubanExploreResponse {
+  data?: Array<{
+    items?: {
+      subjects?: Array<{
+        id: string;
+        title: string;
+        type?: string;
+        card_subtitle?: string;
+        pic?: { large?: string; normal?: string };
+        rating?: { value?: number };
+      }>;
+    };
+  }>;
+  msg?: string;
+}
+
+/**
+ * 豆瓣探索接口：支持题材/地区标签（如真人秀、动作、香港），
+ * 标签检索接口（search_subjects）没有这些标签，会返回空。
+ * 返回混合类型结果，这里按请求类型过滤并分页累积。
+ */
+async function fetchTagExplore(
+  tag: string,
+  type: string,
+  pageSize: number,
+  pageStart: number,
+  sort: string
+): Promise<DoubanItem[] | null> {
+  const need = pageStart + pageSize;
+  const collected: DoubanItem[] = [];
+  const seen = new Set<string>();
+  let start = 0;
+  for (let page = 0; page < 4 && collected.length < need; page++) {
+    const url = `https://m.douban.com/rexxar/api/v2/movie/explore?tag=${encodeURIComponent(
+      tag
+    )}&start=${start}&count=50`;
+    const data = await fetchDoubanJson<DoubanExploreResponse>(url);
+    if (!data || !Array.isArray(data.data)) return null;
+    let pageCount = 0;
+    for (const block of data.data) {
+      for (const item of block.items?.subjects || []) {
+        pageCount++;
+        if (item.type && item.type !== type) continue;
+        if (!item.id || seen.has(item.id)) continue;
+        seen.add(item.id);
+        collected.push({
+          id: item.id,
+          title: item.title,
+          poster: item.pic?.normal || item.pic?.large || '',
+          rate: item.rating?.value ? item.rating.value.toFixed(1) : '',
+          year: item.card_subtitle?.match(/(\d{4})/)?.[1] || '',
+        });
+      }
+    }
+    if (pageCount === 0) break;
+    start += 50;
+  }
+  if (collected.length === 0) return null;
+  if (sort === 'rank') {
+    collected.sort(
+      (a, b) => (parseFloat(b.rate) || 0) - (parseFloat(a.rate) || 0)
+    );
+  } else if (sort === 'time') {
+    collected.sort(
+      (a, b) =>
+        (parseInt(b.year) || 0) - (parseInt(a.year) || 0) ||
+        (parseFloat(b.rate) || 0) - (parseFloat(a.rate) || 0)
+    );
+  }
+  return collected.slice(pageStart, pageStart + pageSize);
+}
+
 export const runtime = 'edge';
 
 export async function GET(request: Request) {
@@ -120,28 +192,39 @@ export async function GET(request: Request) {
   )}&sort=${sort}&page_limit=${pageSize}&page_start=${pageStart}`;
 
   try {
-    // 调用豆瓣 API（带重试与兜底缓存）
-    const doubanData = await fetchDoubanJson<DoubanApiResponse>(target);
+    let list: DoubanItem[] | null = null;
 
-    let list: DoubanItem[];
-    if (doubanData && Array.isArray(doubanData.subjects)) {
-      list = doubanData.subjects.map((item) => ({
-        id: item.id,
-        title: item.title,
-        poster: item.cover,
-        rate: item.rate,
-        year: '',
-      }));
-    } else {
-      // 主接口失败：切到 rexxar 分类备用接口（可映射的标签）
-      const fallback = await fetchTagFallback(tag, pageSize, pageStart);
-      if (!fallback) {
-        return NextResponse.json(
-          { error: '获取豆瓣数据失败' },
-          { status: 502 }
-        );
+    // 1) 题材/地区标签走探索接口（标签检索接口没有这些标签）
+    list = await fetchTagExplore(tag, type, pageSize, pageStart, sort);
+
+    // 2) 探索接口无结果：回退标签检索接口（带重试与兜底缓存）
+    if (!list || list.length === 0) {
+      const doubanData = await fetchDoubanJson<DoubanApiResponse>(target);
+      if (
+        doubanData &&
+        Array.isArray(doubanData.subjects) &&
+        doubanData.subjects.length > 0
+      ) {
+        list = doubanData.subjects.map((item) => ({
+          id: item.id,
+          title: item.title,
+          poster: item.cover,
+          rate: item.rate,
+          year: '',
+        }));
       }
-      list = fallback;
+    }
+
+    // 3) 仍无结果：切到 rexxar 分类备用接口（可映射的标签）
+    if (!list || list.length === 0) {
+      list = await fetchTagFallback(tag, pageSize, pageStart);
+    }
+
+    if (!list) {
+      return NextResponse.json(
+        { error: '获取豆瓣数据失败' },
+        { status: 502 }
+      );
     }
 
     const response: DoubanResult = {

@@ -209,6 +209,80 @@ export async function getDoubanList(
   }
 }
 
+
+interface DoubanExploreClientResponse {
+  data?: Array<{
+    items?: {
+      subjects?: Array<{
+        id: string;
+        title: string;
+        type?: string;
+        card_subtitle?: string;
+        pic?: { large?: string; normal?: string };
+        rating?: { value?: number };
+      }>;
+    };
+  }>;
+}
+
+/** 豆瓣探索接口（客户端直连模式）：按题材/地区标签拉取并按类型过滤分页 */
+async function fetchDoubanExploreList(
+  tag: string,
+  type: string,
+  pageLimit: number,
+  pageStart: number,
+  sort: string
+): Promise<DoubanItem[] | null> {
+  try {
+    const need = pageStart + pageLimit;
+    const collected: DoubanItem[] = [];
+    const seen = new Set<string>();
+    let start = 0;
+    for (let page = 0; page < 4 && collected.length < need; page++) {
+      const url = `https://m.douban.com/rexxar/api/v2/movie/explore?tag=${encodeURIComponent(
+        tag
+      )}&start=${start}&count=50`;
+      const response = await fetchWithTimeout(url);
+      if (!response.ok) return null;
+      const data: DoubanExploreClientResponse = await response.json();
+      if (!Array.isArray(data.data)) return null;
+      let pageCount = 0;
+      for (const block of data.data) {
+        for (const item of block.items?.subjects || []) {
+          pageCount++;
+          if (item.type && item.type !== type) continue;
+          if (!item.id || seen.has(item.id)) continue;
+          seen.add(item.id);
+          collected.push({
+            id: item.id,
+            title: item.title,
+            poster: item.pic?.normal || item.pic?.large || '',
+            rate: item.rating?.value ? item.rating.value.toFixed(1) : '',
+            year: item.card_subtitle?.match(/(\d{4})/)?.[1] || '',
+          });
+        }
+      }
+      if (pageCount === 0) break;
+      start += 50;
+    }
+    if (collected.length === 0) return null;
+    if (sort === 'rank') {
+      collected.sort(
+        (a, b) => (parseFloat(b.rate) || 0) - (parseFloat(a.rate) || 0)
+      );
+    } else if (sort === 'time') {
+      collected.sort(
+        (a, b) =>
+          (parseInt(b.year) || 0) - (parseInt(a.year) || 0) ||
+          (parseFloat(b.rate) || 0) - (parseFloat(a.rate) || 0)
+      );
+    }
+    return collected.slice(pageStart, pageStart + pageLimit);
+  } catch {
+    return null;
+  }
+}
+
 export async function fetchDoubanList(
   params: DoubanListParams
 ): Promise<DoubanResult> {
@@ -231,26 +305,40 @@ export async function fetchDoubanList(
     throw new Error('pageStart 不能小于 0');
   }
 
-  const target = `https://movie.douban.com/j/search_subjects?type=${type}&tag=${encodeURIComponent(
-    tag
-  )}&sort=${sort}&page_limit=${pageLimit}&page_start=${pageStart}`;
-
   try {
+    // 题材/地区标签走豆瓣探索接口（标签检索接口没有这些标签）
+    const exploreList = await fetchDoubanExploreList(
+      tag,
+      type,
+      pageLimit,
+      pageStart,
+      sort
+    );
+    if (exploreList && exploreList.length > 0) {
+      return { code: 200, message: '获取成功', list: exploreList };
+    }
+
+    const target = `https://movie.douban.com/j/search_subjects?type=${type}&tag=${encodeURIComponent(
+      tag
+    )}&sort=${sort}&page_limit=${pageLimit}&page_start=${pageStart}`;
+
     const response = await fetchWithTimeout(target);
 
     if (!response.ok) {
       throw new Error(`HTTP error! Status: ${response.status}`);
     }
 
-    const doubanData: DoubanCategoryApiResponse = await response.json();
+    const doubanData: {
+      subjects?: Array<{ id: string; title: string; cover: string; rate: string }>;
+    } = await response.json();
 
     // 转换数据格式
-    const list: DoubanItem[] = doubanData.items.map((item) => ({
+    const list: DoubanItem[] = (doubanData.subjects || []).map((item) => ({
       id: item.id,
       title: item.title,
-      poster: item.pic?.normal || item.pic?.large || '',
-      rate: item.rating?.value ? item.rating.value.toFixed(1) : '',
-      year: item.card_subtitle?.match(/(\d{4})/)?.[1] || '',
+      poster: item.cover,
+      rate: item.rate || '',
+      year: '',
     }));
 
     return {
