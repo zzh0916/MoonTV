@@ -7,7 +7,7 @@ import {
   Menu,
   Search,
   SlidersHorizontal,
-  Trophy,
+  History,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -130,7 +130,7 @@ const Sidebar = ({ onToggle, activePath = '/' }: SidebarProps) => {
     isCollapsed,
   };
 
-  // 导航合并：筛选（自由组合找片）+ 榜单（豆瓣精选，含电影/剧集/综艺/自定义页内切换）
+  // 导航：筛选（自由组合找片）+ 历史（观看记录与收藏）；豆瓣榜单页保留给首页板块「查看全部」
   const [menuItems] = useState([
     {
       icon: SlidersHorizontal,
@@ -138,9 +138,9 @@ const Sidebar = ({ onToggle, activePath = '/' }: SidebarProps) => {
       href: '/browse',
     },
     {
-      icon: Trophy,
-      label: '榜单',
-      href: '/douban?type=movie',
+      icon: History,
+      label: '历史',
+      href: '/history',
     },
   ]);
 
