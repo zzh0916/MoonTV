@@ -22,7 +22,15 @@ import {
   subscribeToDataUpdates,
 } from '@/lib/db.client';
 import { SearchResult } from '@/lib/types';
-import { getVideoResolutionFromM3u8, processImageUrl } from '@/lib/utils';
+import {
+  getCachedSpeed,
+  getVideoResolutionFromM3u8,
+  parseSpeedKbps,
+  processImageUrl,
+  scoreVideoInfo,
+  setCachedSpeed,
+  VideoProbeInfo,
+} from '@/lib/utils';
 
 import EpisodeSelector from '@/components/EpisodeSelector';
 import PageLayout from '@/components/PageLayout';
@@ -149,6 +157,8 @@ function PlayPageClient() {
   const lastVolumeRef = useRef<number>(0.7);
   // 上次使用的播放速率，默认 1.0
   const lastPlaybackRateRef = useRef<number>(1.0);
+  // 所选播放源的实测速度（KB/s），供 HLS 初始码率估计
+  const chosenSpeedKbpsRef = useRef<number>(0);
 
   // 换源相关状态
   const [availableSources, setAvailableSources] = useState<SearchResult[]>([]);
@@ -198,203 +208,148 @@ function PlayPageClient() {
   // 工具函数（Utils）
   // -----------------------------------------------------------------------------
 
-  // 播放源优选函数
+  // 播放源优选：并发池测速 + 渐进更新 + 达标即播（后台继续测完）
   const preferBestSource = async (
     sources: SearchResult[]
   ): Promise<SearchResult> => {
     if (sources.length === 1) return sources[0];
 
-    // 将播放源均分为两批，并发测速各批，避免一次性过多请求
-    const batchSize = Math.ceil(sources.length / 2);
-    const allResults: Array<{
-      source: SearchResult;
-      testResult: { quality: string; loadSpeed: string; pingTime: number };
-    } | null> = [];
+    type TestResult = VideoProbeInfo;
+    const results = new Map<string, { source: SearchResult; testResult: TestResult }>();
+    const infoMap = new Map<string, TestResult>();
 
-    for (let start = 0; start < sources.length; start += batchSize) {
-      const batchSources = sources.slice(start, start + batchSize);
-      const batchResults = await Promise.all(
-        batchSources.map(async (source) => {
-          try {
-            // 检查是否有第一集的播放地址
-            if (!source.episodes || source.episodes.length === 0) {
-              console.warn(`播放源 ${source.source_name} 没有可用的播放地址`);
-              return null;
-            }
+    const hostOf = (url: string) => {
+      try {
+        return new URL(url).hostname;
+      } catch {
+        return '';
+      }
+    };
 
-            const episodeUrl =
-              source.episodes.length > 1
-                ? source.episodes[1]
-                : source.episodes[0];
-            const testResult = await getVideoResolutionFromM3u8(episodeUrl);
+    const publish = () => setPrecomputedVideoInfo(new Map(infoMap));
 
-            return {
-              source,
-              testResult,
-            };
-          } catch (error) {
-            return null;
+    const pickBest = (): SearchResult | null => {
+      const ok = Array.from(results.values()).filter(
+        (r) => !r.testResult.hasError
+      );
+      if (ok.length === 0) return null;
+      const maxSpeed = Math.max(
+        1,
+        ...ok.map((r) => parseSpeedKbps(r.testResult.loadSpeed))
+      );
+      ok.sort(
+        (a, b) =>
+          scoreVideoInfo(b.testResult, maxSpeed) -
+          scoreVideoInfo(a.testResult, maxSpeed)
+      );
+      return ok[0].source;
+    };
+
+    return new Promise<SearchResult>((resolve) => {
+      let settled = false;
+      const settle = (source: SearchResult) => {
+        if (settled) return;
+        settled = true;
+        // 记录所选源的实测速度，供播放器设置初始码率估计
+        const info = infoMap.get(`${source.source}-${source.id}`);
+        if (info) {
+          chosenSpeedKbpsRef.current = parseSpeedKbps(info.loadSpeed);
+        }
+        resolve(source);
+      };
+
+      // 先用主机缓存秒填结果
+      sources.forEach((source) => {
+        const url = source.episodes?.[1] || source.episodes?.[0];
+        if (!url) return;
+        const cached = getCachedSpeed(hostOf(url));
+        if (cached) {
+          const key = `${source.source}-${source.id}`;
+          infoMap.set(key, cached);
+          results.set(key, { source, testResult: cached });
+        }
+      });
+      publish();
+
+      // 缓存里已有达标源就直接播
+      const cachedBest = pickBest();
+      if (cachedBest) {
+        const info = infoMap.get(
+          `${cachedBest.source}-${cachedBest.id}`
+        );
+        if (
+          info &&
+          parseSpeedKbps(info.loadSpeed) >= 2560 &&
+          info.pingTime > 0 &&
+          info.pingTime <= 300
+        ) {
+          settle(cachedBest);
+        }
+      }
+
+      // 3 秒内有可用结果就先播最优的，后台继续测完更新列表
+      const deadline = setTimeout(() => {
+        const best = pickBest();
+        if (best) settle(best);
+      }, 3000);
+
+      const queue = [...sources];
+      let active = 0;
+      const CONCURRENCY = 8;
+
+      const testOne = async (source: SearchResult) => {
+        const key = `${source.source}-${source.id}`;
+        try {
+          if (!source.episodes || source.episodes.length === 0) return;
+          const episodeUrl =
+            source.episodes.length > 1
+              ? source.episodes[1]
+              : source.episodes[0];
+          const testResult = await getVideoResolutionFromM3u8(episodeUrl);
+          infoMap.set(key, testResult);
+          results.set(key, { source, testResult });
+          setCachedSpeed(hostOf(episodeUrl), testResult);
+          publish();
+          // 达标即播：速度够快、延迟低、清晰度达标
+          if (
+            !settled &&
+            parseSpeedKbps(testResult.loadSpeed) >= 2560 &&
+            testResult.pingTime > 0 &&
+            testResult.pingTime <= 300 &&
+            ['4K', '2K', '1080p', '720p'].includes(testResult.quality)
+          ) {
+            clearTimeout(deadline);
+            settle(source);
           }
-        })
-      );
-      allResults.push(...batchResults);
-    }
+        } catch {
+          infoMap.set(key, {
+            quality: '错误',
+            loadSpeed: '未知',
+            pingTime: 0,
+            hasError: true,
+          });
+          publish();
+        }
+      };
 
-    // 等待所有测速完成，包含成功和失败的结果
-    // 保存所有测速结果到 precomputedVideoInfo，供 EpisodeSelector 使用（包含错误结果）
-    const newVideoInfoMap = new Map<
-      string,
-      {
-        quality: string;
-        loadSpeed: string;
-        pingTime: number;
-        hasError?: boolean;
-      }
-    >();
-    allResults.forEach((result, index) => {
-      const source = sources[index];
-      const sourceKey = `${source.source}-${source.id}`;
-
-      if (result) {
-        // 成功的结果
-        newVideoInfoMap.set(sourceKey, result.testResult);
-      }
+      const pump = () => {
+        while (active < CONCURRENCY && queue.length > 0) {
+          const source = queue.shift()!;
+          active++;
+          testOne(source).finally(() => {
+            active--;
+            if (queue.length === 0 && active === 0) {
+              clearTimeout(deadline);
+              const best = pickBest();
+              settle(best || sources[0]);
+            } else {
+              pump();
+            }
+          });
+        }
+      };
+      pump();
     });
-
-    // 过滤出成功的结果用于优选计算
-    const successfulResults = allResults.filter(Boolean) as Array<{
-      source: SearchResult;
-      testResult: { quality: string; loadSpeed: string; pingTime: number };
-    }>;
-
-    setPrecomputedVideoInfo(newVideoInfoMap);
-
-    if (successfulResults.length === 0) {
-      console.warn('所有播放源测速都失败，使用第一个播放源');
-      return sources[0];
-    }
-
-    // 找出所有有效速度的最大值，用于线性映射
-    const validSpeeds = successfulResults
-      .map((result) => {
-        const speedStr = result.testResult.loadSpeed;
-        if (speedStr === '未知' || speedStr === '测量中...') return 0;
-
-        const match = speedStr.match(/^([\d.]+)\s*(KB\/s|MB\/s)$/);
-        if (!match) return 0;
-
-        const value = parseFloat(match[1]);
-        const unit = match[2];
-        return unit === 'MB/s' ? value * 1024 : value; // 统一转换为 KB/s
-      })
-      .filter((speed) => speed > 0);
-
-    const maxSpeed = validSpeeds.length > 0 ? Math.max(...validSpeeds) : 1024; // 默认1MB/s作为基准
-
-    // 找出所有有效延迟的最小值和最大值，用于线性映射
-    const validPings = successfulResults
-      .map((result) => result.testResult.pingTime)
-      .filter((ping) => ping > 0);
-
-    const minPing = validPings.length > 0 ? Math.min(...validPings) : 50;
-    const maxPing = validPings.length > 0 ? Math.max(...validPings) : 1000;
-
-    // 计算每个结果的评分
-    const resultsWithScore = successfulResults.map((result) => ({
-      ...result,
-      score: calculateSourceScore(
-        result.testResult,
-        maxSpeed,
-        minPing,
-        maxPing
-      ),
-    }));
-
-    // 按综合评分排序，选择最佳播放源
-    resultsWithScore.sort((a, b) => b.score - a.score);
-
-    console.log('播放源评分排序结果:');
-    resultsWithScore.forEach((result, index) => {
-      console.log(
-        `${index + 1}. ${
-          result.source.source_name
-        } - 评分: ${result.score.toFixed(2)} (${result.testResult.quality}, ${
-          result.testResult.loadSpeed
-        }, ${result.testResult.pingTime}ms)`
-      );
-    });
-
-    return resultsWithScore[0].source;
-  };
-
-  // 计算播放源综合评分
-  const calculateSourceScore = (
-    testResult: {
-      quality: string;
-      loadSpeed: string;
-      pingTime: number;
-    },
-    maxSpeed: number,
-    minPing: number,
-    maxPing: number
-  ): number => {
-    let score = 0;
-
-    // 分辨率评分 (40% 权重)
-    const qualityScore = (() => {
-      switch (testResult.quality) {
-        case '4K':
-          return 100;
-        case '2K':
-          return 85;
-        case '1080p':
-          return 75;
-        case '720p':
-          return 60;
-        case '480p':
-          return 40;
-        case 'SD':
-          return 20;
-        default:
-          return 0;
-      }
-    })();
-    score += qualityScore * 0.4;
-
-    // 下载速度评分 (40% 权重) - 基于最大速度线性映射
-    const speedScore = (() => {
-      const speedStr = testResult.loadSpeed;
-      if (speedStr === '未知' || speedStr === '测量中...') return 30;
-
-      // 解析速度值
-      const match = speedStr.match(/^([\d.]+)\s*(KB\/s|MB\/s)$/);
-      if (!match) return 30;
-
-      const value = parseFloat(match[1]);
-      const unit = match[2];
-      const speedKBps = unit === 'MB/s' ? value * 1024 : value;
-
-      // 基于最大速度线性映射，最高100分
-      const speedRatio = speedKBps / maxSpeed;
-      return Math.min(100, Math.max(0, speedRatio * 100));
-    })();
-    score += speedScore * 0.4;
-
-    // 网络延迟评分 (20% 权重) - 基于延迟范围线性映射
-    const pingScore = (() => {
-      const ping = testResult.pingTime;
-      if (ping <= 0) return 0; // 无效延迟给默认分
-
-      // 如果所有延迟都相同，给满分
-      if (maxPing === minPing) return 100;
-
-      // 线性映射：最低延迟=100分，最高延迟=0分
-      const pingRatio = (maxPing - ping) / (maxPing - minPing);
-      return Math.min(100, Math.max(0, pingRatio * 100));
-    })();
-    score += pingScore * 0.2;
-
-    return Math.round(score * 100) / 100; // 保留两位小数
   };
 
   // 更新视频地址
@@ -840,6 +795,12 @@ function PlayPageClient() {
         return;
       }
 
+      // 同步新源的实测速度，供 HLS 初始码率估计
+      const speedInfo = precomputedVideoInfo.get(`${newSource}-${newId}`);
+      if (speedInfo) {
+        chosenSpeedKbpsRef.current = parseSpeedKbps(speedInfo.loadSpeed);
+      }
+
       // 尝试跳转到当前正在播放的集数
       let targetIndex = currentEpisodeIndex;
 
@@ -1273,10 +1234,18 @@ function PlayPageClient() {
             const hls = new Hls({
               debug: false, // 关闭日志
               enableWorker: true, // WebWorker 解码，降低主线程压力
-              lowLatencyMode: true, // 开启低延迟 LL-HLS
+              lowLatencyMode: false, // 点播场景关闭 LL-HLS，减少分片请求抖动
+              capLevelToPlayerSize: true, // 按播放器尺寸封顶清晰度，省带宽更快起播
+              // 用测速结果作为初始带宽估计，避免从最低码率慢慢爬升
+              abrEwmaDefaultEstimate:
+                chosenSpeedKbpsRef.current > 0
+                  ? Math.round(chosenSpeedKbpsRef.current * 1024 * 8 * 0.8)
+                  : 500000,
+              abrEwmaFastLive: 3,
+              abrEwmaSlowLive: 9,
 
               /* 缓冲/内存相关 */
-              maxBufferLength: 30, // 前向缓冲最大 30s，过大容易导致高延迟
+              maxBufferLength: 60, // 前向缓冲 60s，抗网络抖动
               backBufferLength: 30, // 仅保留 30s 已播放内容，避免内存占用
               maxBufferSize: 60 * 1000 * 1000, // 约 60MB，超出后触发清理
 

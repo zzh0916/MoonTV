@@ -143,9 +143,15 @@ export async function getDoubanCategories(
   } else {
     // 使用服务端 API（当没有设置代理 URL 时）
     const { kind, category, type, pageLimit = 20, pageStart = 0 } = params;
-    const response = await fetch(
-      `/api/douban/categories?kind=${kind}&category=${category}&type=${type}&limit=${pageLimit}&start=${pageStart}`
-    );
+    const url = `/api/douban/categories?kind=${kind}&category=${encodeURIComponent(
+      category
+    )}&type=${encodeURIComponent(type)}&limit=${pageLimit}&start=${pageStart}`;
+    let response = await fetch(url);
+    if (!response.ok) {
+      // 豆瓣偶发限流：稍等片刻自动重试一次，再失败才提示
+      await new Promise((r) => setTimeout(r, 900));
+      response = await fetch(url);
+    }
 
     if (!response.ok) {
       // 触发全局错误提示
@@ -168,18 +174,23 @@ interface DoubanListParams {
   type: string;
   pageLimit?: number;
   pageStart?: number;
+  sort?: 'recommend' | 'time' | 'rank';
 }
 
 export async function getDoubanList(
   params: DoubanListParams
 ): Promise<DoubanResult> {
-  const { tag, type, pageLimit = 20, pageStart = 0 } = params;
+  const { tag, type, pageLimit = 20, pageStart = 0, sort } = params;
   if (shouldUseDoubanClient()) {
     // 使用客户端代理获取（当设置了代理 URL 时）
     return fetchDoubanList(params);
   } else {
     const response = await fetch(
-      `/api/douban?tag=${tag}&type=${type}&pageSize=${pageLimit}&pageStart=${pageStart}`
+      `/api/douban?tag=${encodeURIComponent(
+        tag
+      )}&type=${type}&pageSize=${pageLimit}&pageStart=${pageStart}${
+        sort ? `&sort=${sort}` : ''
+      }`
     );
 
     if (!response.ok) {
@@ -201,7 +212,7 @@ export async function getDoubanList(
 export async function fetchDoubanList(
   params: DoubanListParams
 ): Promise<DoubanResult> {
-  const { tag, type, pageLimit = 20, pageStart = 0 } = params;
+  const { tag, type, pageLimit = 20, pageStart = 0, sort = 'recommend' } = params;
 
   // 验证参数
   if (!tag || !type) {
@@ -220,7 +231,9 @@ export async function fetchDoubanList(
     throw new Error('pageStart 不能小于 0');
   }
 
-  const target = `https://movie.douban.com/j/search_subjects?type=${type}&tag=${tag}&sort=recommend&page_limit=${pageLimit}&page_start=${pageStart}`;
+  const target = `https://movie.douban.com/j/search_subjects?type=${type}&tag=${encodeURIComponent(
+    tag
+  )}&sort=${sort}&page_limit=${pageLimit}&page_start=${pageStart}`;
 
   try {
     const response = await fetchWithTimeout(target);

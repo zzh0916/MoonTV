@@ -10,7 +10,12 @@ import React, {
 } from 'react';
 
 import { SearchResult } from '@/lib/types';
-import { getVideoResolutionFromM3u8, processImageUrl } from '@/lib/utils';
+import {
+  getVideoResolutionFromM3u8,
+  parseSpeedKbps,
+  processImageUrl,
+  scoreVideoInfo,
+} from '@/lib/utils';
 
 // 定义视频信息类型
 interface VideoInfo {
@@ -203,12 +208,23 @@ const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
 
       if (pendingSources.length === 0) return;
 
-      const batchSize = Math.ceil(pendingSources.length / 2);
-
-      for (let start = 0; start < pendingSources.length; start += batchSize) {
-        const batch = pendingSources.slice(start, start + batchSize);
-        await Promise.all(batch.map(getVideoInfo));
-      }
+      // 并发池测速：最多 8 个同时测，结果逐个回填列表
+      const queue = [...pendingSources];
+      let active = 0;
+      await new Promise<void>((resolve) => {
+        const pump = () => {
+          while (active < 8 && queue.length > 0) {
+            const source = queue.shift()!;
+            active++;
+            getVideoInfo(source).finally(() => {
+              active--;
+              if (queue.length === 0 && active === 0) resolve();
+              else pump();
+            });
+          }
+        };
+        pump();
+      });
     };
 
     fetchVideoInfosInBatches();
@@ -459,7 +475,7 @@ const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
             !sourceSearchError &&
             availableSources.length > 0 && (
               <div className='flex-1 overflow-y-auto space-y-2 pb-20'>
-                {availableSources
+                {[...availableSources]
                   .sort((a, b) => {
                     const aIsCurrent =
                       a.source?.toString() === currentSource?.toString() &&
@@ -469,7 +485,22 @@ const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
                       b.id?.toString() === currentId?.toString();
                     if (aIsCurrent && !bIsCurrent) return -1;
                     if (!aIsCurrent && bIsCurrent) return 1;
-                    return 0;
+                    // 其余按综合评分排序：已测速的在前，评分高的在前
+                    const maxSpeed = Math.max(
+                      1,
+                      ...Array.from(videoInfoMap.values()).map((v) =>
+                        parseSpeedKbps(v.loadSpeed)
+                      )
+                    );
+                    const aInfo = videoInfoMap.get(`${a.source}-${a.id}`);
+                    const bInfo = videoInfoMap.get(`${b.source}-${b.id}`);
+                    const aScore = aInfo
+                      ? scoreVideoInfo(aInfo, maxSpeed)
+                      : -2;
+                    const bScore = bInfo
+                      ? scoreVideoInfo(bInfo, maxSpeed)
+                      : -2;
+                    return bScore - aScore;
                   })
                   .map((source, index) => {
                     const isCurrentSource =
@@ -570,31 +601,67 @@ const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
                             )}
                           </div>
 
-                          {/* 网络信息 - 底部 */}
+                          {/* 网络信息 - 底部：速度条 + 速度/延迟标签 */}
                           <div className='flex items-end h-6'>
                             {(() => {
                               const sourceKey = `${source.source}-${source.id}`;
                               const videoInfo = videoInfoMap.get(sourceKey);
-                              if (videoInfo) {
-                                if (!videoInfo.hasError) {
-                                  return (
-                                    <div className='flex items-end gap-3 text-xs'>
-                                      <div className='text-green-600 dark:text-green-400 font-medium text-xs'>
-                                        {videoInfo.loadSpeed}
-                                      </div>
-                                      <div className='text-orange-600 dark:text-orange-400 font-medium text-xs'>
-                                        {videoInfo.pingTime}ms
-                                      </div>
-                                    </div>
-                                  );
-                                } else {
-                                  return (
-                                    <div className='text-red-500/90 dark:text-red-400 font-medium text-xs'>
-                                      无测速数据
-                                    </div>
-                                  ); // 占位div
-                                }
+                              if (!videoInfo) {
+                                return (
+                                  <div className='text-gray-400 dark:text-gray-500 font-medium text-xs animate-pulse'>
+                                    测速中…
+                                  </div>
+                                );
                               }
+                              if (videoInfo.hasError) {
+                                return (
+                                  <div className='text-red-500/90 dark:text-red-400 font-medium text-xs'>
+                                    测速失败，可手动尝试
+                                  </div>
+                                );
+                              }
+                              const maxSpeed = Math.max(
+                                1,
+                                ...Array.from(videoInfoMap.values()).map(
+                                  (v) => parseSpeedKbps(v.loadSpeed)
+                                )
+                              );
+                              const speedKbps = parseSpeedKbps(
+                                videoInfo.loadSpeed
+                              );
+                              const speedPct = Math.round(
+                                (speedKbps / maxSpeed) * 100
+                              );
+                              const pingColor =
+                                videoInfo.pingTime <= 150
+                                  ? 'text-green-600 dark:text-green-400'
+                                  : videoInfo.pingTime <= 400
+                                  ? 'text-orange-600 dark:text-orange-400'
+                                  : 'text-red-500 dark:text-red-400';
+                              return (
+                                <div className='flex items-center gap-2 text-xs w-full'>
+                                  <span className='text-gray-500 dark:text-gray-400'>
+                                    速度
+                                  </span>
+                                  <span className='text-green-600 dark:text-green-400 font-medium'>
+                                    {videoInfo.loadSpeed}
+                                  </span>
+                                  <div className='flex-1 h-1.5 rounded bg-gray-200 dark:bg-gray-700 overflow-hidden min-w-[40px]'>
+                                    <div
+                                      className='h-full bg-green-500 rounded transition-all duration-500'
+                                      style={{ width: `${speedPct}%` }}
+                                    />
+                                  </div>
+                                  <span className='text-gray-500 dark:text-gray-400'>
+                                    延迟
+                                  </span>
+                                  <span
+                                    className={`${pingColor} font-medium`}
+                                  >
+                                    {videoInfo.pingTime}ms
+                                  </span>
+                                </div>
+                              );
                             })()}
                           </div>
                         </div>

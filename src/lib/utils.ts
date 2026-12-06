@@ -125,16 +125,222 @@ export function cleanHtmlTags(text: string): string {
     .trim(); // 去掉首尾空格
 }
 
+export interface VideoProbeInfo {
+  quality: string;
+  loadSpeed: string;
+  pingTime: number;
+  hasError?: boolean;
+}
+
+/** 解析 "1.2 MB/s" / "512.0 KB/s" 为 KB/s 数值，未知返回 0 */
+export function parseSpeedKbps(loadSpeed: string): number {
+  const match = loadSpeed.match(/^([\d.]+)\s*(KB\/s|MB\/s)$/);
+  if (!match) return 0;
+  const value = parseFloat(match[1]);
+  return match[2] === 'MB/s' ? value * 1024 : value;
+}
+
+export function formatSpeedKbps(kbps: number): string {
+  if (kbps <= 0) return '未知';
+  return kbps >= 1024
+    ? `${(kbps / 1024).toFixed(1)} MB/s`
+    : `${kbps.toFixed(1)} KB/s`;
+}
+
+/** 播放源综合评分（0-100）：清晰度 40% + 速度 40% + 延迟 20% */
+export function scoreVideoInfo(
+  info: VideoProbeInfo,
+  maxSpeedKbps: number
+): number {
+  if (info.hasError) return -1;
+  const qualityScore =
+    info.quality === '4K'
+      ? 100
+      : info.quality === '2K'
+      ? 85
+      : info.quality === '1080p'
+      ? 75
+      : info.quality === '720p'
+      ? 60
+      : info.quality === '480p'
+      ? 40
+      : info.quality === 'SD'
+      ? 20
+      : 30;
+  const speedKbps = parseSpeedKbps(info.loadSpeed);
+  const speedScore =
+    speedKbps > 0 && maxSpeedKbps > 0
+      ? Math.min(100, (speedKbps / maxSpeedKbps) * 100)
+      : 30;
+  const pingScore =
+    info.pingTime > 0
+      ? Math.max(0, Math.min(100, 100 - (info.pingTime - 50) / 10))
+      : 30;
+  return qualityScore * 0.4 + speedScore * 0.4 + pingScore * 0.2;
+}
+
+// 按主机缓存测速结果（sessionStorage，30 分钟有效），重复选源时秒开
+const SPEED_CACHE_KEY = 'moontv_speed_cache_v1';
+const SPEED_CACHE_TTL = 30 * 60 * 1000;
+
+export function getCachedSpeed(host: string): VideoProbeInfo | null {
+  try {
+    const raw = sessionStorage.getItem(SPEED_CACHE_KEY);
+    if (!raw) return null;
+    const cache = JSON.parse(raw) as Record<
+      string,
+      VideoProbeInfo & { ts: number }
+    >;
+    const entry = cache[host];
+    if (!entry || Date.now() - entry.ts > SPEED_CACHE_TTL) return null;
+    return {
+      quality: entry.quality,
+      loadSpeed: entry.loadSpeed,
+      pingTime: entry.pingTime,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function setCachedSpeed(host: string, info: VideoProbeInfo): void {
+  try {
+    const raw = sessionStorage.getItem(SPEED_CACHE_KEY);
+    const cache = raw ? JSON.parse(raw) : {};
+    cache[host] = { ...info, ts: Date.now() };
+    sessionStorage.setItem(SPEED_CACHE_KEY, JSON.stringify(cache));
+  } catch {
+    /* ignore */
+  }
+}
+
+function qualityFromHeight(height: number): string {
+  if (height >= 2160) return '4K';
+  if (height >= 1440) return '2K';
+  if (height >= 1080) return '1080p';
+  if (height >= 720) return '720p';
+  if (height >= 480) return '480p';
+  return 'SD';
+}
+
+async function fetchTextWithTimeout(
+  url: string,
+  timeoutMs: number
+): Promise<{ text: string; latencyMs: number } | null> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const start = performance.now();
+  try {
+    const resp = await fetch(url, { signal: controller.signal });
+    if (!resp.ok) return null;
+    const latencyMs = performance.now() - start;
+    const text = await resp.text();
+    return { text, latencyMs };
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * 快速测速：直接拉播放列表解析清晰度，下载首个分片测吞吐，
+ * 不创建播放器实例，通常 0.5-1.5 秒完成。失败返回 null。
+ */
+async function probeM3u8Fast(
+  m3u8Url: string
+): Promise<VideoProbeInfo | null> {
+  const master = await fetchTextWithTimeout(m3u8Url, 4000);
+  if (!master || !master.text.includes('#EXTM3U')) return null;
+  const pingTime = Math.round(master.latencyMs);
+
+  let playlistText = master.text;
+  let playlistUrl = m3u8Url;
+  let quality = '未知';
+
+  if (playlistText.includes('#EXT-X-STREAM-INF')) {
+    // 主播放列表：选码率最高的变体
+    const lines = playlistText.split('\n');
+    let best: { bandwidth: number; height: number; uri: string } | null =
+      null;
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i].trim();
+      if (!line.startsWith('#EXT-X-STREAM-INF')) continue;
+      const bandwidth = Number(
+        line.match(/BANDWIDTH=(\d+)/)?.[1] || 0
+      );
+      const res = line.match(/RESOLUTION=(\d+)x(\d+)/);
+      const height = res ? Number(res[2]) : 0;
+      const uri = (lines[i + 1] || '').trim();
+      if (!uri || uri.startsWith('#')) continue;
+      if (!best || bandwidth > best.bandwidth) {
+        best = { bandwidth, height, uri };
+      }
+    }
+    if (!best) return null;
+    quality = best.height > 0 ? qualityFromHeight(best.height) : '未知';
+    playlistUrl = new URL(best.uri, m3u8Url).toString();
+    const media = await fetchTextWithTimeout(playlistUrl, 4000);
+    if (!media) return null;
+    playlistText = media.text;
+  }
+
+  // 媒体播放列表：取首个分片测吞吐（最多下载 384KB）
+  const segmentLine = playlistText
+    .split('\n')
+    .map((l) => l.trim())
+    .find((l) => l && !l.startsWith('#'));
+  if (!segmentLine) return null;
+  const segmentUrl = new URL(segmentLine, playlistUrl).toString();
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 3000);
+  const start = performance.now();
+  let bytes = 0;
+  try {
+    const resp = await fetch(segmentUrl, { signal: controller.signal });
+    if (!resp.ok || !resp.body) return null;
+    const reader = resp.body.getReader();
+    while (bytes < 384 * 1024) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      bytes += value?.byteLength || 0;
+    }
+    try {
+      await reader.cancel();
+    } catch {
+      /* ignore */
+    }
+  } catch {
+    if (bytes === 0) return null;
+  } finally {
+    clearTimeout(timer);
+  }
+  const elapsedSec = (performance.now() - start) / 1000;
+  if (bytes === 0 || elapsedSec <= 0) return null;
+  const kbps = bytes / 1024 / elapsedSec;
+  return {
+    quality,
+    loadSpeed: formatSpeedKbps(kbps),
+    pingTime,
+  };
+}
+
 /**
  * 从m3u8地址获取视频质量等级和网络信息
- * @param m3u8Url m3u8播放列表的URL
- * @returns Promise<{quality: string, loadSpeed: string, pingTime: number}> 视频质量等级和网络信息
+ * 优先快速探测（拉列表+分片），失败时回退到 HLS 播放器实测。
  */
-export async function getVideoResolutionFromM3u8(m3u8Url: string): Promise<{
-  quality: string; // 如720p、1080p等
-  loadSpeed: string; // 自动转换为KB/s或MB/s
-  pingTime: number; // 网络延迟（毫秒）
-}> {
+export async function getVideoResolutionFromM3u8(
+  m3u8Url: string
+): Promise<VideoProbeInfo> {
+  const fast = await probeM3u8Fast(m3u8Url).catch(() => null);
+  if (fast) return fast;
+  return getVideoResolutionFromM3u8Legacy(m3u8Url);
+}
+
+async function getVideoResolutionFromM3u8Legacy(
+  m3u8Url: string
+): Promise<VideoProbeInfo> {
   try {
     // 直接使用m3u8 URL作为视频源，避免CORS问题
     return new Promise((resolve, reject) => {

@@ -3,6 +3,7 @@
 import { getStorage } from '@/lib/db';
 
 import { AdminConfig } from './admin.types';
+import { fetchRemoteConfig } from './config-remote';
 import runtimeConfig from './runtime';
 
 export interface ApiSite {
@@ -48,11 +49,18 @@ export const API_CONFIG = {
 let fileConfig: ConfigFileStruct;
 let cachedConfig: AdminConfig;
 
-async function initConfig() {
-  if (cachedConfig) {
-    return;
-  }
+// 配置订阅（CONFIG_URL）：远程拉取 config.json 格式配置，失败回退内置配置。
+// TTL 取远程配置的 cache_time（秒），夹在 10 分钟到 24 小时之间。
+let remoteConfigCache: { data: ConfigFileStruct; fetchedAt: number } | null =
+  null;
+let configBuiltAt = 0;
 
+function remoteConfigTtlMs(data: ConfigFileStruct): number {
+  const ttl = (data.cache_time || 3600) * 1000;
+  return Math.min(Math.max(ttl, 600_000), 86_400_000);
+}
+
+async function loadFileConfig(): Promise<ConfigFileStruct> {
   if (process.env.DOCKER_ENV === 'true') {
     // eslint-disable-next-line @typescript-eslint/no-implied-eval
     const _require = eval('require') as NodeRequire;
@@ -61,12 +69,54 @@ async function initConfig() {
 
     const configPath = path.join(process.cwd(), 'config.json');
     const raw = fs.readFileSync(configPath, 'utf-8');
-    fileConfig = JSON.parse(raw) as ConfigFileStruct;
     console.log('load dynamic config success');
-  } else {
-    // 默认使用编译时生成的配置
-    fileConfig = runtimeConfig as unknown as ConfigFileStruct;
+    return JSON.parse(raw) as ConfigFileStruct;
   }
+
+  const configUrl = process.env.CONFIG_URL;
+  if (configUrl) {
+    const now = Date.now();
+    if (
+      remoteConfigCache &&
+      now - remoteConfigCache.fetchedAt <
+        remoteConfigTtlMs(remoteConfigCache.data)
+    ) {
+      return remoteConfigCache.data;
+    }
+    const remote = await fetchRemoteConfig(configUrl);
+    if (remote) {
+      remoteConfigCache = {
+        data: remote as ConfigFileStruct,
+        fetchedAt: now,
+      };
+      console.log(
+        `load remote config success: ${Object.keys(remote.api_site).length} sources`
+      );
+      return remoteConfigCache.data;
+    }
+    console.warn('load remote config failed, fallback to bundled config');
+    if (remoteConfigCache) return remoteConfigCache.data;
+  }
+
+  // 默认使用编译时生成的配置
+  return runtimeConfig as unknown as ConfigFileStruct;
+}
+
+function isConfigStale(): boolean {
+  if (!process.env.CONFIG_URL) return false;
+  if (!remoteConfigCache) return true;
+  return (
+    Date.now() - configBuiltAt >= remoteConfigTtlMs(remoteConfigCache.data)
+  );
+}
+
+async function initConfig(force = false) {
+  if (cachedConfig && !force) {
+    return;
+  }
+
+  fileConfig = await loadFileConfig();
+  configBuiltAt = Date.now();
   const storageType = process.env.NEXT_PUBLIC_STORAGE_TYPE || 'localstorage';
   if (storageType !== 'localstorage') {
     // 数据库存储，读取并补全管理员配置
@@ -279,7 +329,7 @@ async function initConfig() {
 export async function getConfig(): Promise<AdminConfig> {
   const storageType = process.env.NEXT_PUBLIC_STORAGE_TYPE || 'localstorage';
   if (process.env.DOCKER_ENV === 'true' || storageType === 'localstorage') {
-    await initConfig();
+    await initConfig(isConfigStale());
     return cachedConfig;
   }
   // 非 docker 环境且 DB 存储，直接读 db 配置
@@ -308,8 +358,8 @@ export async function getConfig(): Promise<AdminConfig> {
     adminConfig.SiteConfig.DisableYellowFilter =
       process.env.NEXT_PUBLIC_DISABLE_YELLOW_FILTER === 'true';
 
-    // 合并文件中的源信息
-    fileConfig = runtimeConfig as unknown as ConfigFileStruct;
+    // 合并文件中的源信息（支持 CONFIG_URL 远程订阅）
+    fileConfig = await loadFileConfig();
     const apiSiteEntries = Object.entries(fileConfig.api_site);
     const sourceConfigMap = new Map(
       (adminConfig.SourceConfig || []).map((s) => [s.key, s])
@@ -398,20 +448,8 @@ export async function resetConfig() {
     }
   }
 
-  if (process.env.DOCKER_ENV === 'true') {
-    // eslint-disable-next-line @typescript-eslint/no-implied-eval
-    const _require = eval('require') as NodeRequire;
-    const fs = _require('fs') as typeof import('fs');
-    const path = _require('path') as typeof import('path');
-
-    const configPath = path.join(process.cwd(), 'config.json');
-    const raw = fs.readFileSync(configPath, 'utf-8');
-    fileConfig = JSON.parse(raw) as ConfigFileStruct;
-    console.log('load dynamic config success');
-  } else {
-    // 默认使用编译时生成的配置
-    fileConfig = runtimeConfig as unknown as ConfigFileStruct;
-  }
+  fileConfig = await loadFileConfig();
+  configBuiltAt = Date.now();
 
   const apiSiteEntries = Object.entries(fileConfig.api_site);
   const customCategories = fileConfig.custom_category || [];

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import { getCacheTime } from '@/lib/config';
+import { fetchDoubanJson } from '@/lib/douban-fetch';
 import { DoubanItem, DoubanResult } from '@/lib/types';
 
 interface DoubanCategoryApiResponse {
@@ -19,39 +20,61 @@ interface DoubanCategoryApiResponse {
   }>;
 }
 
-async function fetchDoubanData(
-  url: string
-): Promise<DoubanCategoryApiResponse> {
-  // 添加超时控制
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 10000); // 10秒超时
+interface DoubanSubjectsResponse {
+  subjects: Array<{
+    id: string;
+    title: string;
+    cover: string;
+    rate: string;
+  }>;
+}
 
-  // 设置请求选项，包括信号和头部
-  const fetchOptions = {
-    signal: controller.signal,
-    headers: {
-      'User-Agent':
-        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36',
-      Referer: 'https://movie.douban.com/',
-      Accept: 'application/json, text/plain, */*',
-      Origin: 'https://movie.douban.com',
-    },
-  };
+// rexxar 分类接口失败时的备用：用标签检索接口近似同一分类
+const CATEGORY_TAG_FALLBACK: Record<string, { tag: string; sort: string }> = {
+  热门: { tag: '热门', sort: 'recommend' },
+  最新: { tag: '最新', sort: 'time' },
+  豆瓣高分: { tag: '豆瓣高分', sort: 'rank' },
+  冷门佳片: { tag: '冷门佳片', sort: 'recommend' },
+};
+const TYPE_TAG_FALLBACK: Record<string, string> = {
+  华语: '华语',
+  欧美: '欧美',
+  韩国: '韩国',
+  日本: '日本',
+  tv_domestic: '国产剧',
+  tv_american: '美剧',
+  tv_japanese: '日剧',
+  tv_korean: '韩剧',
+  tv_animation: '动漫',
+  tv_documentary: '纪录片',
+  show_domestic: '综艺',
+  show_foreign: '综艺',
+};
 
-  try {
-    // 尝试直接访问豆瓣API
-    const response = await fetch(url, fetchOptions);
-    clearTimeout(timeoutId);
-
-    if (!response.ok) {
-      throw new Error(`HTTP error! Status: ${response.status}`);
-    }
-
-    return await response.json();
-  } catch (error) {
-    clearTimeout(timeoutId);
-    throw error;
-  }
+async function fetchCategoryFallback(
+  kind: string,
+  category: string,
+  type: string,
+  pageLimit: number,
+  pageStart: number
+): Promise<DoubanItem[] | null> {
+  const catFallback = CATEGORY_TAG_FALLBACK[category];
+  const typeTag = TYPE_TAG_FALLBACK[type];
+  const tag = typeTag && typeTag !== '全部' ? typeTag : catFallback?.tag;
+  if (!tag) return null;
+  const sort = catFallback?.sort || 'recommend';
+  const url = `https://movie.douban.com/j/search_subjects?type=${kind}&tag=${encodeURIComponent(
+    tag
+  )}&sort=${sort}&page_limit=${pageLimit}&page_start=${pageStart}`;
+  const data = await fetchDoubanJson<DoubanSubjectsResponse>(url);
+  if (!data || !Array.isArray(data.subjects)) return null;
+  return data.subjects.map((item) => ({
+    id: item.id,
+    title: item.title,
+    poster: item.cover,
+    rate: item.rate || '',
+    year: '',
+  }));
 }
 
 export const runtime = 'edge';
@@ -95,20 +118,41 @@ export async function GET(request: Request) {
     );
   }
 
-  const target = `https://m.douban.com/rexxar/api/v2/subject/recent_hot/${kind}?start=${pageStart}&limit=${pageLimit}&category=${category}&type=${type}`;
+  const target = `https://m.douban.com/rexxar/api/v2/subject/recent_hot/${kind}?start=${pageStart}&limit=${pageLimit}&category=${encodeURIComponent(
+    category
+  )}&type=${encodeURIComponent(type)}`;
 
   try {
-    // 调用豆瓣 API
-    const doubanData = await fetchDoubanData(target);
+    // 调用豆瓣 API（带重试与兜底缓存）
+    const doubanData =
+      await fetchDoubanJson<DoubanCategoryApiResponse>(target);
 
-    // 转换数据格式
-    const list: DoubanItem[] = doubanData.items.map((item) => ({
-      id: item.id,
-      title: item.title,
-      poster: item.pic?.normal || item.pic?.large || '',
-      rate: item.rating?.value ? item.rating.value.toFixed(1) : '',
-      year: item.card_subtitle?.match(/(\d{4})/)?.[1] || '',
-    }));
+    let list: DoubanItem[];
+    if (doubanData && Array.isArray(doubanData.items)) {
+      list = doubanData.items.map((item) => ({
+        id: item.id,
+        title: item.title,
+        poster: item.pic?.normal || item.pic?.large || '',
+        rate: item.rating?.value ? item.rating.value.toFixed(1) : '',
+        year: item.card_subtitle?.match(/(\d{4})/)?.[1] || '',
+      }));
+    } else {
+      // 主接口失败：切到标签检索备用接口
+      const fallback = await fetchCategoryFallback(
+        kind,
+        category,
+        type,
+        pageLimit,
+        pageStart
+      );
+      if (!fallback) {
+        return NextResponse.json(
+          { error: '获取豆瓣数据失败' },
+          { status: 502 }
+        );
+      }
+      list = fallback;
+    }
 
     const response: DoubanResult = {
       code: 200,

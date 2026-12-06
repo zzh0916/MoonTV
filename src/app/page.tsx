@@ -213,6 +213,48 @@ function HomeClient() {
               {/* 继续观看 */}
               <ContinueWatching />
 
+              {/* 分类浏览快捷入口 */}
+              <section className='mb-8'>
+                <div className='mb-4 flex items-center justify-between'>
+                  <h2 className='text-xl font-bold text-gray-800 dark:text-gray-200'>
+                    分类浏览
+                  </h2>
+                  <Link
+                    href='/browse'
+                    className='flex items-center text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'
+                  >
+                    查看全部
+                    <ChevronRight className='w-4 h-4 ml-1' />
+                  </Link>
+                </div>
+                <div className='flex flex-wrap gap-2'>
+                  {[
+                    '动作片',
+                    '喜剧片',
+                    '爱情片',
+                    '科幻片',
+                    '悬疑片',
+                    '国产剧',
+                    '港台剧',
+                    '日韩剧',
+                    '欧美剧',
+                    '综艺',
+                    '日本动漫',
+                    '国产动漫',
+                    '纪录片',
+                    '短剧',
+                  ].map((cat) => (
+                    <Link
+                      key={cat}
+                      href={`/browse?cat=${encodeURIComponent(cat)}`}
+                      className='px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-medium rounded-full bg-gray-200/60 dark:bg-gray-700/60 text-gray-700 dark:text-gray-300 hover:bg-green-500 hover:text-white transition-all duration-200'
+                    >
+                      {cat}
+                    </Link>
+                  ))}
+                </div>
+              </section>
+
               {/* 热门电影 */}
               <section className='mb-8'>
                 <div className='mb-4 flex items-center justify-between'>
