@@ -1441,13 +1441,26 @@ function PlayPageClient() {
               );
             };
 
-            // 起播看门狗：20 秒还没开始播放就自动换源
+            // 起播看门狗：15 秒还没开始播放就自动换源
+            // 注意：不能用 emptied 事件取消（HLS 初始化时会触发），只在真正 playing 时取消
+            const watchdogSource = currentSourceRef.current;
+            const watchdogId = currentIdRef.current;
             let startedPlaying = false;
             const onPlaying = () => {
               startedPlaying = true;
+              clearTimeout(watchdog);
+              video.removeEventListener('playing', onPlaying);
             };
             video.addEventListener('playing', onPlaying);
             const watchdog = setTimeout(() => {
+              video.removeEventListener('playing', onPlaying);
+              // 期间已手动换源/换集则不重复触发
+              if (
+                currentSourceRef.current !== watchdogSource ||
+                currentIdRef.current !== watchdogId
+              ) {
+                return;
+              }
               if (!startedPlaying) {
                 console.log('起播超时，自动换源');
                 fallbackToNextSource();
@@ -1456,7 +1469,7 @@ function PlayPageClient() {
             hls.on(Hls.Events.MANIFEST_PARSED, () => {
               fatalErrorCountRef.current = 0;
             });
-            video.addEventListener('emptied', () => {
+            hls.on(Hls.Events.DESTROYING, () => {
               clearTimeout(watchdog);
               video.removeEventListener('playing', onPlaying);
             });
