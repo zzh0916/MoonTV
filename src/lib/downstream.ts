@@ -41,10 +41,12 @@ export function mapSearchItem(
     return parenIndex > 0 ? link.substring(0, parenIndex) : link;
   });
 
+  const rawPoster = (item.vod_pic || '').trim();
+  const poster = rawPoster.startsWith('//') ? `https:${rawPoster}` : rawPoster;
   return {
-    id: item.vod_id.toString(),
-    title: item.vod_name.trim().replace(/\s+/g, ' '),
-    poster: item.vod_pic,
+    id: String(item.vod_id ?? ''),
+    title: (item.vod_name || '').trim().replace(/\s+/g, ' '),
+    poster,
     episodes,
     source: apiSite.key,
     source_name: apiSite.name,

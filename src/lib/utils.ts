@@ -11,8 +11,12 @@ export function getImageProxyUrl(): string | null {
   // 本地未开启图片代理，则不使用代理
   const enableImageProxy = localStorage.getItem('enableImageProxy');
   if (enableImageProxy !== null) {
-    if (!JSON.parse(enableImageProxy) as boolean) {
-      return null;
+    try {
+      if (!JSON.parse(enableImageProxy) as boolean) {
+        return null;
+      }
+    } catch {
+      // 本地存储值损坏时忽略，按默认处理
     }
   }
 
@@ -63,6 +67,12 @@ export function getProxiedImageUrl(originalUrl: string): string {
  */
 export function processImageUrl(originalUrl: string): string {
   if (!originalUrl) return originalUrl;
+  // 归一化异常海报地址，避免图片组件因非法 src 抛错
+  originalUrl = originalUrl.trim();
+  if (originalUrl.startsWith('//')) originalUrl = `https:${originalUrl}`;
+  if (!/^(https?:)?\/\//.test(originalUrl) && !originalUrl.startsWith('/')) {
+    return `/api/image-proxy?url=${encodeURIComponent(originalUrl)}`;
+  }
 
   const proxyUrl = getImageProxyUrl();
   if (proxyUrl) {
