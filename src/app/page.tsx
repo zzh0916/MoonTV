@@ -18,6 +18,7 @@ import { DoubanItem } from '@/lib/types';
 
 import CapsuleSwitch from '@/components/CapsuleSwitch';
 import ContinueWatching from '@/components/ContinueWatching';
+import { FollowUpdates, TodayUpdates } from '@/components/UpdatesSections';
 import PageLayout from '@/components/PageLayout';
 import ScrollableRow from '@/components/ScrollableRow';
 import { useSite } from '@/components/SiteProvider';
@@ -210,8 +211,14 @@ function HomeClient() {
           ) : (
             // 首页视图
             <>
+              {/* 追更提醒 */}
+              <FollowUpdates />
+
               {/* 继续观看 */}
               <ContinueWatching />
+
+              {/* 今日新更 */}
+              <TodayUpdates />
 
               {/* 智能筛选快捷入口 */}
               <section className='mb-8'>
