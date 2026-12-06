@@ -236,7 +236,22 @@ export async function queryCatalog(
       if (!mapped.poster || mapped.episodes.length === 0) continue;
       if (!/^https?:\/\//.test(mapped.poster)) continue;
       const year = (item.vod_year || '').trim();
-      const key = `${normalizeTitle(title)}|${year}`;
+      const titleKey = normalizeTitle(title);
+      // 无年份的条目并入同名分组，避免同一部片因年份缺失出现两次
+      let key = `${titleKey}|${year}`;
+      if (!year) {
+        for (const k of Array.from(groupsMap.keys())) {
+          if (k.startsWith(`${titleKey}|`)) {
+            key = k;
+            break;
+          }
+        }
+      } else if (!groupsMap.has(key) && groupsMap.has(`${titleKey}|`)) {
+        const merged = groupsMap.get(`${titleKey}|`)!;
+        groupsMap.delete(`${titleKey}|`);
+        merged.year = year;
+        groupsMap.set(key, merged);
+      }
       const score = parseFloat(item.vod_score || '') || 0;
       const existing = groupsMap.get(key);
       if (existing) {
@@ -251,7 +266,7 @@ export async function queryCatalog(
       } else {
         groupsMap.set(key, {
           title,
-          year,
+          year: year || key.split('|')[1] || '',
           poster: mapped.poster,
           rate: score > 0 ? score.toFixed(1) : '',
           sourceCount: 1,

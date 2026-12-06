@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 
 import type { Favorite, PlayRecord } from '@/lib/db.client';
 import {
@@ -35,6 +35,14 @@ function progressPct(record: PlayRecord): number {
 }
 
 export default function HistoryPage() {
+  return (
+    <Suspense>
+      <HistoryContent />
+    </Suspense>
+  );
+}
+
+function HistoryContent() {
   const [tab, setTab] = useState<Tab>('history');
   const [records, setRecords] = useState<(PlayRecord & { key: string })[]>([]);
   const [favorites, setFavorites] = useState<(Favorite & { key: string })[]>([]);
