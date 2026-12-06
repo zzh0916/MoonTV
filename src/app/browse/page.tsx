@@ -4,6 +4,7 @@
 
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 import {
   FILTER_AREAS,
@@ -312,8 +313,9 @@ function BrowsePageClient() {
     <PageLayout>
       <div className='px-4 sm:px-10 py-4 sm:py-8 overflow-visible'>
         {/* 吸顶摘要条：滑远后随时改条件/回顶部 */}
-        {showBar && (
-        <div className='fixed top-0 left-0 right-0 z-50'>
+        {showBar &&
+          createPortal(
+        <div className='fixed top-0 left-0 right-0 z-[100]'>
           <div className='mx-auto max-w-6xl px-3 sm:px-6 pt-2'>
             <div className='flex items-center gap-2 rounded-full bg-white/85 dark:bg-gray-900/85 backdrop-blur-xl shadow-lg border border-gray-200/60 dark:border-gray-700/60 px-3 py-2'>
               <span className='flex-1 min-w-0 truncate text-sm text-gray-700 dark:text-gray-200'>
@@ -334,19 +336,22 @@ function BrowsePageClient() {
               </button>
             </div>
           </div>
-        </div>
-        )}
+        </div>,
+            document.body
+          )}
 
         {/* 回顶部悬浮按钮 */}
-        {showBar && (
-          <button
-            onClick={scrollToTop}
-            aria-label='回到顶部'
-            className='fixed bottom-20 sm:bottom-8 right-4 sm:right-8 z-50 w-11 h-11 rounded-full bg-green-500 text-white shadow-lg flex items-center justify-center text-lg hover:bg-green-600'
-          >
-            ↑
-          </button>
-        )}
+        {showBar &&
+          createPortal(
+            <button
+              onClick={scrollToTop}
+              aria-label='回到顶部'
+              className='fixed bottom-20 sm:bottom-8 right-4 sm:right-8 z-[100] w-11 h-11 rounded-full bg-green-500 text-white shadow-lg flex items-center justify-center text-lg hover:bg-green-600'
+            >
+              ↑
+            </button>,
+            document.body
+          )}
 
         <div ref={panelRef} className='scroll-mt-4'>
         {/* 频道 */}
