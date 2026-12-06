@@ -2,7 +2,9 @@ import { NextResponse } from 'next/server';
 
 export const runtime = 'edge';
 
-// OrionTV 兼容接口
+// 图片代理：解决豆瓣图片防盗链（无 Referer 返回 418、本站 Referer 部分 403）
+// 与 http 图片在 https 页面被混合内容拦截的问题。
+// 豆瓣图片带豆瓣 Referer；其余图片带目标站自身 Referer，兼容多数 CDN 防盗链。
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const imageUrl = searchParams.get('url');
@@ -11,14 +13,35 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: 'Missing image URL' }, { status: 400 });
   }
 
+  let target: URL;
   try {
-    const imageResponse = await fetch(imageUrl, {
+    target = new URL(imageUrl);
+  } catch {
+    return NextResponse.json({ error: 'Invalid image URL' }, { status: 400 });
+  }
+  if (target.protocol !== 'http:' && target.protocol !== 'https:') {
+    return NextResponse.json({ error: 'Invalid image URL' }, { status: 400 });
+  }
+
+  const isDoubanImage = /(^|\.)doubanio\.com$/.test(target.hostname);
+  const referer = isDoubanImage
+    ? 'https://movie.douban.com/'
+    : `${target.protocol}//${target.host}/`;
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 10000);
+
+  try {
+    const imageResponse = await fetch(target.toString(), {
       headers: {
-        Referer: 'https://movie.douban.com/',
+        Referer: referer,
         'User-Agent':
           'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36',
       },
+      signal: controller.signal,
     });
+
+    clearTimeout(timeoutId);
 
     if (!imageResponse.ok) {
       return NextResponse.json(
@@ -53,6 +76,7 @@ export async function GET(request: Request) {
       headers,
     });
   } catch (error) {
+    clearTimeout(timeoutId);
     return NextResponse.json(
       { error: 'Error fetching image' },
       { status: 500 }

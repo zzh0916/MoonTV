@@ -199,11 +199,21 @@ networks:
     driver: bridge
 ```
 
-## 自动同步最近更改
+## 独立维护说明
 
-建议在 fork 的仓库中启用本仓库自带的 GitHub Actions 自动同步功能（见 `.github/workflows/sync.yml`）。
+本仓库自 2026-12 起独立维护，不再跟随上游：原上游仓库已迁移，上游自动同步 workflow 已删除，配置与代码的变更只来自本仓库。每次推送都会经过 `Validate` workflow 检查（`config.json` 合法性、类型检查、构建），坏配置无法进入部署。
 
-如需手动同步主仓库更新，也可以使用 GitHub 官方的 [Sync fork](https://docs.github.com/cn/github/collaborating-with-issues-and-pull-requests/syncing-a-fork) 功能。
+### Cloudflare 家庭部署清单
+
+部署在 Cloudflare Pages 给家人使用时，请确认以下环境变量（在 Pages 项目设置中配置，密钥类变量请设为密钥而非明文）：
+
+- `PASSWORD`：必须设置强密码，不要使用默认或弱密码。
+- `NEXT_PUBLIC_ENABLE_REGISTER`：设为 `false`，关闭公网注册，只给家人开账号。
+- `NEXT_PUBLIC_STORAGE_TYPE`：多设备同步收藏与播放记录时用 `d1` 或 `upstash`；注意非 localstorage 模式下，管理员面板中保存的源配置会参与运行时合并，改源时请同时核对面板与 `config.json`。
+- `SEARCH_MAX_SOURCES` / `SEARCH_SUBREQUEST_BUDGET`：Cloudflare 免费版每次请求子请求上限为 50 次，默认只搜前 45 个源、总预算 48 次；付费版或自托管可调大，设为 `0` 表示不限制。
+- `NEXT_PUBLIC_SEARCH_MAX_PAGE`：每个源最多补取的页数（默认 5，受子请求预算约束）。
+
+出问题时回滚：在 Cloudflare Pages 控制台的部署列表中回滚到上一个正常部署，或在 GitHub 上 revert 对应提交后重新部署。
 
 ## 环境变量
 
