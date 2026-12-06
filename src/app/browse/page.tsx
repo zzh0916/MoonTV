@@ -5,180 +5,313 @@
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 
-import { CATEGORY_GROUPS } from '@/lib/category-shared';
-import { SearchResult } from '@/lib/types';
+import {
+  FILTER_AREAS,
+  FILTER_CHANNELS,
+  FILTER_RATINGS,
+  FILTER_SORTS,
+  FILTER_YEARS,
+} from '@/lib/filter-shared';
+import { DoubanItem } from '@/lib/types';
 
 import DoubanCardSkeleton from '@/components/DoubanCardSkeleton';
 import PageLayout from '@/components/PageLayout';
 import VideoCard from '@/components/VideoCard';
 
-interface CategoryGroupResult extends SearchResult {
-  items: SearchResult[];
+interface FilterState {
+  channel: string;
+  genre: string;
+  area: string;
+  year: string;
+  rating: string;
+  sort: string;
+}
+
+function FilterRow({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: { value: string; label: string }[];
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  return (
+    <div className='flex items-start gap-2 py-1.5'>
+      <span className='shrink-0 mt-1 px-2.5 py-1 rounded-full text-xs font-medium bg-green-500/15 text-green-600 dark:text-green-400'>
+        {label}
+      </span>
+      <div className='flex flex-wrap gap-x-1 gap-y-1'>
+        {options.map((opt) => (
+          <button
+            key={opt.value}
+            onClick={() => onChange(opt.value)}
+            className={`px-2.5 py-1 rounded-full text-sm transition-colors ${
+              value === opt.value
+                ? 'bg-green-500 text-white font-medium'
+                : 'text-gray-600 dark:text-gray-300 hover:text-green-600 dark:hover:text-green-400'
+            }`}
+          >
+            {opt.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 function BrowsePageClient() {
   const searchParams = useSearchParams();
-  const initialCat = searchParams.get('cat') || '动作片';
-  const [activeGroup, setActiveGroup] = useState<string>(() => {
-    const g = CATEGORY_GROUPS.find((x) => x.categories.includes(initialCat));
-    return g ? g.group : CATEGORY_GROUPS[0].group;
-  });
-  const [activeCat, setActiveCat] = useState<string>(initialCat);
-  const [results, setResults] = useState<CategoryGroupResult[]>([]);
+  const [filters, setFilters] = useState<FilterState>(() => ({
+    channel: searchParams.get('channel') || 'all',
+    genre: searchParams.get('genre') || '全部',
+    area: searchParams.get('area') || 'all',
+    year: searchParams.get('year') || 'all',
+    rating: searchParams.get('rating') || 'all',
+    sort: searchParams.get('sort') || 'hot',
+  }));
+  const [results, setResults] = useState<DoubanItem[]>([]);
+  const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [error, setError] = useState(false);
   const loadingRef = useRef<HTMLDivElement>(null);
+  const requestSeq = useRef(0);
+
+  const channel =
+    FILTER_CHANNELS.find((c) => c.value === filters.channel) ||
+    FILTER_CHANNELS[0];
 
   const loadPage = useCallback(
-    async (cat: string, targetPage: number, append: boolean) => {
+    async (f: FilterState, targetPage: number, append: boolean) => {
+      const seq = ++requestSeq.current;
       if (append) setIsLoadingMore(true);
-      else setLoading(true);
+      else {
+        setLoading(true);
+        setError(false);
+      }
       try {
-        const resp = await fetch(
-          `/api/category?name=${encodeURIComponent(cat)}&page=${targetPage}`
-        );
+        const params = new URLSearchParams({
+          channel: f.channel,
+          genre: f.genre,
+          area: f.area,
+          year: f.year,
+          rating: f.rating,
+          sort: f.sort,
+          page: String(targetPage),
+        });
+        const resp = await fetch(`/api/filter?${params.toString()}`);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         const data = (await resp.json()) as {
-          results?: CategoryGroupResult[];
+          list?: DoubanItem[];
+          total?: number;
           hasMore?: boolean;
         };
-        const list = data.results || [];
+        if (seq !== requestSeq.current) return;
+        const list = data.list || [];
         setResults((prev) => {
           if (!append) return list;
-          const seen = new Set(prev.map((r) => `${r.title}__${r.year}`));
-          return [
-            ...prev,
-            ...list.filter((r) => !seen.has(`${r.title}__${r.year}`)),
-          ];
+          const seen = new Set(prev.map((r) => r.id));
+          return [...prev, ...list.filter((r) => !seen.has(r.id))];
         });
+        setTotal(data.total || 0);
         setHasMore(Boolean(data.hasMore) && list.length > 0);
+        setPage(targetPage);
       } catch (err) {
         console.error(err);
+        if (seq !== requestSeq.current) return;
+        if (!append) setError(true);
         setHasMore(false);
       } finally {
-        setLoading(false);
-        setIsLoadingMore(false);
+        if (seq === requestSeq.current) {
+          setLoading(false);
+          setIsLoadingMore(false);
+        }
       }
     },
     []
   );
 
   useEffect(() => {
-    setResults([]);
-    setPage(1);
-    setHasMore(true);
-    loadPage(activeCat, 1, false);
-  }, [activeCat, loadPage]);
+    loadPage(filters, 1, false);
+  }, [filters]);
 
+  // 无限滚动
   useEffect(() => {
-    if (page > 1) loadPage(activeCat, page, true);
-  }, [page]);
-
-  useEffect(() => {
-    if (!hasMore || isLoadingMore || loading || !loadingRef.current) return;
+    const el = loadingRef.current;
+    if (!el) return;
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0].isIntersecting) setPage((p) => p + 1);
+        if (
+          entries[0].isIntersecting &&
+          hasMore &&
+          !loading &&
+          !isLoadingMore
+        ) {
+          loadPage(filters, page + 1, true);
+        }
       },
       { threshold: 0.1 }
     );
-    observer.observe(loadingRef.current);
+    observer.observe(el);
     return () => observer.disconnect();
-  }, [hasMore, isLoadingMore, loading]);
+  }, [filters, page, hasMore, loading, isLoadingMore]);
 
-  const skeletonData = Array.from({ length: 25 }, (_, i) => i);
-  const activeCategories =
-    CATEGORY_GROUPS.find((g) => g.group === activeGroup)?.categories || [];
+  const update = (patch: Partial<FilterState>) => {
+    setFilters((prev) => {
+      const next = { ...prev, ...patch };
+      // 切频道时类型重置为全部（各频道类型集不同）
+      if (patch.channel && patch.channel !== prev.channel) {
+        next.genre = '全部';
+      }
+      return next;
+    });
+  };
+
+  const activeCount =
+    (filters.genre !== '全部' ? 1 : 0) +
+    (filters.area !== 'all' ? 1 : 0) +
+    (filters.year !== 'all' ? 1 : 0) +
+    (filters.rating !== 'all' ? 1 : 0);
 
   return (
-    <PageLayout activePath='/browse'>
+    <PageLayout>
       <div className='px-4 sm:px-10 py-4 sm:py-8 overflow-visible'>
-        <div className='mb-6 sm:mb-8 space-y-4 sm:space-y-6'>
-          <div>
-            <h1 className='text-2xl sm:text-3xl font-bold text-gray-800 mb-1 sm:mb-2 dark:text-gray-200'>
-              分类浏览
-            </h1>
-            <p className='text-sm sm:text-base text-gray-600 dark:text-gray-400'>
-              按类型聚合全部资源站的最新内容
-            </p>
-          </div>
+        {/* 频道 */}
+        <div className='flex flex-wrap gap-x-5 gap-y-2 mb-4'>
+          {FILTER_CHANNELS.map((c) => (
+            <button
+              key={c.value}
+              onClick={() => update({ channel: c.value })}
+              className={`pb-1 text-base sm:text-lg transition-colors ${
+                filters.channel === c.value
+                  ? 'text-green-500 font-semibold border-b-2 border-green-500'
+                  : 'text-gray-600 dark:text-gray-300 hover:text-green-500'
+              }`}
+            >
+              {c.label}
+            </button>
+          ))}
+        </div>
 
-          <div className='bg-white/60 dark:bg-gray-800/40 rounded-2xl p-4 sm:p-6 border border-gray-200/30 dark:border-gray-700/30 backdrop-blur-sm space-y-3 sm:space-y-4'>
-            <div className='flex flex-wrap gap-2'>
-              {CATEGORY_GROUPS.map((g) => (
+        {/* 筛选区 */}
+        <div className='rounded-2xl bg-gray-50 dark:bg-white/5 px-3 py-2 mb-4'>
+          <FilterRow
+            label='类型'
+            options={channel.genres.map((g) => ({ value: g, label: g }))}
+            value={filters.genre}
+            onChange={(v) => update({ genre: v })}
+          />
+          <FilterRow
+            label='地区'
+            options={FILTER_AREAS}
+            value={filters.area}
+            onChange={(v) => update({ area: v })}
+          />
+          <FilterRow
+            label='时间'
+            options={FILTER_YEARS}
+            value={filters.year}
+            onChange={(v) => update({ year: v })}
+          />
+          <FilterRow
+            label='评分'
+            options={FILTER_RATINGS}
+            value={filters.rating}
+            onChange={(v) => update({ rating: v })}
+          />
+          <div className='flex items-center justify-between pt-1.5 pb-1'>
+            <div className='flex items-center gap-1'>
+              {FILTER_SORTS.map((s) => (
                 <button
-                  key={g.group}
-                  onClick={() => {
-                    setActiveGroup(g.group);
-                    setActiveCat(g.categories[0]);
-                  }}
-                  className={`px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-medium rounded-full transition-all duration-200 ${
-                    activeGroup === g.group
-                      ? 'bg-green-500 text-white shadow-sm'
-                      : 'bg-gray-200/60 dark:bg-gray-700/60 text-gray-700 dark:text-gray-300 hover:bg-gray-300/60 dark:hover:bg-gray-600/60'
+                  key={s.value}
+                  onClick={() => update({ sort: s.value })}
+                  className={`px-2.5 py-1 rounded-full text-sm transition-colors ${
+                    filters.sort === s.value
+                      ? 'bg-green-500 text-white font-medium'
+                      : 'text-gray-600 dark:text-gray-300 hover:text-green-600 dark:hover:text-green-400'
                   }`}
                 >
-                  {g.group}
+                  {s.label}
                 </button>
               ))}
             </div>
-            <div className='flex flex-wrap gap-2'>
-              {activeCategories.map((cat) => (
-                <button
-                  key={cat}
-                  onClick={() => setActiveCat(cat)}
-                  className={`px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-medium rounded-full transition-all duration-200 ${
-                    activeCat === cat
-                      ? 'bg-gray-800 dark:bg-gray-100 text-white dark:text-gray-900 shadow-sm'
-                      : 'bg-gray-200/60 dark:bg-gray-700/60 text-gray-700 dark:text-gray-300 hover:bg-gray-300/60 dark:hover:bg-gray-600/60'
-                  }`}
-                >
-                  {cat}
-                </button>
-              ))}
-            </div>
+            {activeCount > 0 && (
+              <button
+                onClick={() =>
+                  update({ genre: '全部', area: 'all', year: 'all', rating: 'all' })
+                }
+                className='text-xs text-gray-500 dark:text-gray-400 hover:text-green-500'
+              >
+                已选 {activeCount} 个条件 · 清空
+              </button>
+            )}
           </div>
         </div>
 
-        <div className='max-w-[95%] mx-auto mt-8 overflow-visible'>
-          <div className='justify-start grid grid-cols-3 gap-x-2 gap-y-14 sm:gap-y-20 px-0 sm:px-2 sm:grid-cols-[repeat(auto-fill,_minmax(11rem,_1fr))] sm:gap-x-8'>
-            {loading
-              ? skeletonData.map((i) => <DoubanCardSkeleton key={i} />)
-              : results.map((item) => (
-                  <div
-                    key={`${item.source}-${item.id}`}
-                    className='w-full'
-                  >
-                    <VideoCard
-                      from='search'
-                      items={item.items}
-                      query=''
-                    />
-                  </div>
-                ))}
+        {/* 结果 */}
+        {loading ? (
+          <div className='grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 gap-3'>
+            {Array.from({ length: 21 }).map((_, i) => (
+              <DoubanCardSkeleton key={i} />
+            ))}
           </div>
-
-          {!loading && results.length === 0 && (
-            <div className='text-center text-gray-500 py-8'>
-              该分类暂时没有内容，换个分类试试
-            </div>
-          )}
-
-          {hasMore && !loading && (
-            <div ref={loadingRef} className='flex justify-center mt-12 py-8'>
-              {isLoadingMore && (
-                <div className='flex items-center gap-2'>
-                  <div className='animate-spin rounded-full h-6 w-6 border-b-2 border-green-500'></div>
-                  <span className='text-gray-600'>加载中...</span>
+        ) : error ? (
+          <div className='text-center py-16 text-gray-500 dark:text-gray-400'>
+            <p className='mb-3'>筛选数据获取失败</p>
+            <button
+              onClick={() => loadPage(filters, 1, false)}
+              className='px-4 py-2 rounded-full bg-green-500 text-white text-sm'
+            >
+              重试
+            </button>
+          </div>
+        ) : results.length === 0 ? (
+          <div className='text-center py-16 text-gray-500 dark:text-gray-400'>
+            <p className='mb-3'>这个组合下暂无内容，换个条件试试</p>
+            <button
+              onClick={() =>
+                update({ genre: '全部', area: 'all', year: 'all', rating: 'all' })
+              }
+              className='px-4 py-2 rounded-full bg-green-500 text-white text-sm'
+            >
+              清空筛选
+            </button>
+          </div>
+        ) : (
+          <>
+            <p className='text-xs text-gray-400 dark:text-gray-500 mb-3'>
+              共 {total} 部 · 数据来自豆瓣，点击后自动匹配播放源
+            </p>
+            <div className='grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 gap-3'>
+              {results.map((item) => (
+                <div key={item.id} className='w-full'>
+                  <VideoCard
+                    from='douban'
+                    title={item.title}
+                    poster={item.poster}
+                    douban_id={item.id}
+                    rate={item.rate}
+                    year={item.year}
+                    type={filters.channel === 'movie' ? 'movie' : ''}
+                  />
                 </div>
+              ))}
+            </div>
+            <div ref={loadingRef} className='py-6 text-center'>
+              {isLoadingMore && (
+                <span className='text-sm text-gray-400'>加载中…</span>
+              )}
+              {!hasMore && results.length > 0 && (
+                <span className='text-sm text-gray-400'>没有更多了</span>
               )}
             </div>
-          )}
-          {!hasMore && results.length > 0 && (
-            <div className='text-center text-gray-500 py-8'>已加载全部内容</div>
-          )}
-        </div>
+          </>
+        )}
       </div>
     </PageLayout>
   );

@@ -229,27 +229,26 @@ function HomeClient() {
                 </div>
                 <div className='flex flex-wrap gap-2'>
                   {[
-                    '动作片',
-                    '喜剧片',
-                    '爱情片',
-                    '科幻片',
-                    '悬疑片',
-                    '国产剧',
-                    '港台剧',
-                    '日韩剧',
-                    '欧美剧',
-                    '综艺',
-                    '日本动漫',
-                    '国产动漫',
-                    '纪录片',
-                    '短剧',
-                  ].map((cat) => (
+                    { label: '动作电影', href: '/browse?channel=movie&genre=动作' },
+                    { label: '喜剧电影', href: '/browse?channel=movie&genre=喜剧' },
+                    { label: '悬疑电影', href: '/browse?channel=movie&genre=悬疑' },
+                    { label: '高分电影', href: '/browse?channel=movie&rating=8&sort=rating' },
+                    { label: '国产剧', href: '/browse?channel=tv&area=cn' },
+                    { label: '韩剧', href: '/browse?channel=tv&area=kr' },
+                    { label: '古装剧', href: '/browse?channel=tv&genre=古装' },
+                    { label: '悬疑剧', href: '/browse?channel=tv&genre=悬疑' },
+                    { label: '真人秀', href: '/browse?channel=show&genre=真人秀' },
+                    { label: '日本动漫', href: '/browse?channel=anime&area=jp' },
+                    { label: '纪录片', href: '/browse?channel=doc' },
+                    { label: '短剧', href: '/browse?channel=short' },
+                    { label: '最新上映', href: '/browse?sort=latest' },
+                  ].map((chip) => (
                     <Link
-                      key={cat}
-                      href={`/browse?cat=${encodeURIComponent(cat)}`}
-                      className='px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-medium rounded-full bg-gray-200/60 dark:bg-gray-700/60 text-gray-700 dark:text-gray-300 hover:bg-green-500 hover:text-white transition-all duration-200'
+                      key={chip.label}
+                      href={chip.href}
+                      className='px-3 py-1.5 rounded-full text-sm bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-green-500 hover:text-white transition-colors'
                     >
-                      {cat}
+                      {chip.label}
                     </Link>
                   ))}
                 </div>
