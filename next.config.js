@@ -9,6 +9,24 @@ const nextConfig = {
   reactStrictMode: false,
   swcMinify: true,
 
+  // 家庭私有实例：禁止搜索引擎收录，并加上基础安全响应头
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          {
+            key: 'Referrer-Policy',
+            value: 'strict-origin-when-cross-origin',
+          },
+        ],
+      },
+    ];
+  },
+
   // Uncoment to add domain whitelist
   images: {
     unoptimized: true,
