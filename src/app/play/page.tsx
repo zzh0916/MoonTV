@@ -1414,6 +1414,11 @@ function PlayPageClient() {
                 });
               const next = candidates[0];
               if (!next || !handleSourceChangeRef.current) {
+                // 源列表可能还没加载完，等它就绪再重试一次
+                if (availableSourcesRef.current.length === 0) {
+                  setTimeout(fallbackToNextSource, 5000);
+                  return;
+                }
                 try {
                   hls.destroy();
                 } catch {
@@ -1447,7 +1452,7 @@ function PlayPageClient() {
                 console.log('起播超时，自动换源');
                 fallbackToNextSource();
               }
-            }, 20000);
+            }, 15000);
             hls.on(Hls.Events.MANIFEST_PARSED, () => {
               fatalErrorCountRef.current = 0;
             });
