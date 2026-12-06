@@ -5,10 +5,12 @@
  * 流程：
  * 1. 通过生产站 /api/source-health（Cloudflare 出口，与家人访问路径一致）
  *    分批验证 config.json 全部已配置源（每批 ≤12，批间隔 ≥65 秒）。
- * 2. 从社区配置池发现候选新源，去重、排除成人源后用 candidates 模式复验。
+ * 2. 从社区配置池发现候选新源，去重后用 candidates 模式复验。
  * 3. 增删规则（保守）：dead 立即删；blocked/transient 累计连续周数，
  *    满 3 周删，恢复 ok 清零；单次删除超 30% 中止删除（疑似整体故障）；
- *    新增只加验证 ok 的候选，总源数上限 50，按延迟优先。
+ *    新增只加验证 ok 的候选，总源数上限 50，按延迟优先。成人源允许加入
+ *    （站长 2026-12-07 决定）：普通源优先填位，成人源最多 5 个且名称
+ *    带「18+」前缀便于识别，不挤占普通源名额。
  * 4. 校验通过才写 config.json 与 ops/source-state.json；任一安全检查
  *    不过则不写任何文件并以非零码退出。
  *
@@ -30,6 +32,7 @@ const ONLY_KEYS = (process.env.ONLY_KEYS || '').split(',').map((s) => s.trim()).
 const GAP_MS = Number(process.env.GAP_MS || 65_000);
 const BATCH = 12;
 const MAX_SOURCES = 50;
+const MAX_ADULT_SOURCES = Number(process.env.MAX_ADULT_SOURCES || 5);
 const MIN_SOURCES = 10;
 const MAX_CANDIDATES_PER_RUN = Number(process.env.MAX_CANDIDATES || 36);
 const DELETE_RATIO_LIMIT = 0.3;
@@ -65,7 +68,8 @@ function normalizeApi(api) {
 
 function cleanName(name, fallback) {
   const cleaned = String(name || '')
-    .replace(/[🎬📺🎥🍿⭐️✨🔥💎🌟\uFE0F]/g, '')
+    .replace(/\p{Extended_Pictographic}/gu, '')
+    .replace(/[\uFE0F\uFFFD]/g, '')
     .replace(/^[\s\-—–·|]+|[\s\-—–·|]+$/g, '')
     .trim();
   return cleaned || fallback;
@@ -247,7 +251,7 @@ if (!SKIP_CANDIDATES) {
     seenApi.add(norm);
     if (existingApis.has(norm) || removedApis.has(norm)) continue;
     if (!/^https:\/\//i.test(e.api)) continue;
-    if (isAdult(e)) continue;
+    e.adult = isAdult(e);
     const blockedAt = state.deletedApis[norm];
     if (blockedAt && (Date.now() - new Date(blockedAt).getTime()) / 86400000 < READD_BLOCK_DAYS) continue;
     candidates.push(e);
@@ -272,11 +276,23 @@ if (!SKIP_CANDIDATES) {
       .filter((c) => candVerdicts.get(c.key)?.status === 'ok')
       .map((c) => ({ ...c, latencyMs: candVerdicts.get(c.key).latencyMs || 9999 }))
       .sort((a, b) => a.latencyMs - b.latencyMs);
-    for (const c of okCands.slice(0, slots)) {
+    // 普通源优先填位；成人源最多 MAX_ADULT_SOURCES 个（含现有），名称带 18+ 前缀
+    const existingAdult = survivors.filter((s) => isAdult(s)).length;
+    const adultSlots = Math.max(0, MAX_ADULT_SOURCES - existingAdult);
+    const chosen = [
+      ...okCands.filter((c) => !c.adult).slice(0, slots),
+    ];
+    const remaining = slots - chosen.length;
+    if (remaining > 0 && adultSlots > 0) {
+      chosen.push(...okCands.filter((c) => c.adult).slice(0, Math.min(adultSlots, remaining)));
+    }
+    console.log(`ok candidates: ${okCands.length} (adult ${okCands.filter((c) => c.adult).length}), existing adult sources: ${existingAdult}, adult slots: ${adultSlots}`);
+    for (const c of chosen) {
       let detail = c.detail;
       try { if (!/^https:\/\//i.test(detail)) detail = `https://${new URL(c.api).hostname}`; }
       catch { detail = ''; }
-      added.push({ key: c.key, name: c.name, api: c.api.replace(/\/+$/, ''), detail, latencyMs: c.latencyMs });
+      const name = c.adult && !c.name.startsWith('18+') ? `18+ ${c.name}` : c.name;
+      added.push({ key: c.key, name, api: c.api.replace(/\/+$/, ''), detail, latencyMs: c.latencyMs, adult: !!c.adult });
     }
   }
 }
@@ -317,7 +333,7 @@ const summaryLines = [
   ``,
   `- 验证 ${checkList.length} 个源：ok ${counts.ok}，dead ${counts.dead}，blocked ${counts.blocked}，transient ${counts.transient}`,
   `- 删除 ${finalRemoved.length} 个：${finalRemoved.map((r) => r.name).join('、') || '无'}`,
-  `- 新增 ${added.length} 个：${added.map((a) => a.name).join('、') || '无'}`,
+  `- 新增 ${added.length} 个：${added.map((a) => a.name).join('、') || '无'}${added.some((a) => a.adult) ? `（含 18+ 源 ${added.filter((a) => a.adult).length} 个）` : ''}`,
   `- 当前总源数：${finalCount}`,
   ...(deletionsAborted ? [`- ⚠️ 本周计划删除超过 30%，已中止删除（疑似整体故障），请人工核查`] : []),
   ...(DRY_RUN ? [`- （DRY_RUN 演练，未写文件）`] : []),
