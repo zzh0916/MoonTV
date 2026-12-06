@@ -285,6 +285,12 @@ export async function GET(request: Request) {
   const ratingValue = searchParams.get('rating') || 'all';
   const sort = searchParams.get('sort') || 'hot';
   const page = Math.max(1, parseInt(searchParams.get('page') || '1') || 1);
+  // known = 客户端已加载的分组数，服务端按增量分页续查（缺省按 page 推导）
+  const knownParam = parseInt(searchParams.get('known') || '');
+  const known =
+    Number.isFinite(knownParam) && knownParam >= 0
+      ? knownParam
+      : (page - 1) * PAGE_SIZE;
 
   const cond: Conditions = {
     channel:
@@ -309,7 +315,7 @@ export async function GET(request: Request) {
     yearValue,
     ratingValue,
     sort,
-    page,
+    known,
     config.SourceConfig.filter((site) => !site.disabled)
       .slice(0, 40)
       .map((site) => ({
@@ -319,7 +325,8 @@ export async function GET(request: Request) {
         detail: site.detail,
       }))
   );
-  if (catalog.groups.length > 0) {
+  // 增量分页结果与服务端查询进度相关，不走 CDN 缓存，避免翻页拿到旧切片
+  if (catalog.groups.length > 0 || known > 0) {
     return NextResponse.json(
       {
         code: 200,
@@ -328,12 +335,7 @@ export async function GET(request: Request) {
         hasMore: catalog.hasMore,
         total: catalog.totalApprox,
       },
-      {
-        headers: {
-          'Cache-Control': `public, max-age=${cacheTime}, s-maxage=${cacheTime}`,
-          'CDN-Cache-Control': `public, s-maxage=${cacheTime}`,
-        },
-      }
+      { headers: { 'Cache-Control': 'no-store' } }
     );
   }
 

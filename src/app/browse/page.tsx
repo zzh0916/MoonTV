@@ -94,6 +94,7 @@ function BrowsePageClient() {
   const loadingRef = useRef<HTMLDivElement>(null);
   const requestSeq = useRef(0);
   const loadingMoreRef = useRef(false);
+  const resultsRef = useRef<FilterGroup[]>([]);
 
   const channel =
     FILTER_CHANNELS.find((c) => c.value === filters.channel) ||
@@ -112,43 +113,66 @@ function BrowsePageClient() {
         setError(false);
       }
       try {
-        const params = new URLSearchParams({
-          channel: f.channel,
-          genre: f.genre,
-          area: f.area,
-          year: f.year,
-          rating: f.rating,
-          sort: f.sort,
-          page: String(targetPage),
-        });
-        const resp = await fetch(`/api/filter?${params.toString()}`);
-        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-        const data = (await resp.json()) as {
-          list?: FilterGroup[];
-          hasMore?: boolean;
-          total?: number;
-        };
-        if (seq !== requestSeq.current) return;
-        // 兼容旧版接口缓存返回的扁平结构，避免字段缺失导致整页崩溃
-        const list = (data.list || []).map((raw) => {
-          const item = raw as FilterGroup & { id?: string };
-          return {
-            title: item.title || '',
-            year: item.year || '',
-            poster: item.poster || '',
-            rate: item.rate || '',
-            sourceCount: item.sourceCount || 0,
-            items: Array.isArray(item.items) ? item.items : [],
-            doubanId: item.doubanId || item.id || '',
-          } as FilterGroup;
-        });
-        setResults((prev) => {
-          if (!append) return list;
-          const seen = new Set(prev.map((r) => `${r.title}|${r.year}`));
-          return [...prev, ...list.filter((r) => !seen.has(`${r.title}|${r.year}`))];
-        });
-        setHasMore(Boolean(data.hasMore) && list.length > 0);
-        if (!append) setTotal(data.total || 0);
+        // 增量分页：把已加载数量告诉服务端，服务端接着进度续查；
+        // 本轮没拿到新结果但服务端说还有时自动重试（服务端会继续深挖）
+        let attempts = 0;
+        let added = 0;
+        let more = false;
+        while (attempts < 3) {
+          attempts++;
+          const known = append ? resultsRef.current.length : 0;
+          const params = new URLSearchParams({
+            channel: f.channel,
+            genre: f.genre,
+            area: f.area,
+            year: f.year,
+            rating: f.rating,
+            sort: f.sort,
+            page: String(targetPage),
+            known: String(known),
+          });
+          const resp = await fetch(`/api/filter?${params.toString()}`);
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const data = (await resp.json()) as {
+            list?: FilterGroup[];
+            hasMore?: boolean;
+            total?: number;
+          };
+          if (seq !== requestSeq.current) return;
+          // 兼容旧版接口缓存返回的扁平结构，避免字段缺失导致整页崩溃
+          const list = (data.list || []).map((raw) => {
+            const item = raw as FilterGroup & { id?: string };
+            return {
+              title: item.title || '',
+              year: item.year || '',
+              poster: item.poster || '',
+              rate: item.rate || '',
+              sourceCount: item.sourceCount || 0,
+              items: Array.isArray(item.items) ? item.items : [],
+              doubanId: item.doubanId || item.id || '',
+            } as FilterGroup;
+          });
+          more = Boolean(data.hasMore);
+          if (!append) {
+            resultsRef.current = list;
+            setResults(list);
+            added = list.length;
+            setTotal(data.total || 0);
+          } else {
+            const seen = new Set(
+              resultsRef.current.map((r) => `${r.title}|${r.year}`)
+            );
+            const fresh = list.filter((r) => !seen.has(`${r.title}|${r.year}`));
+            added = fresh.length;
+            if (added > 0) {
+              resultsRef.current = [...resultsRef.current, ...fresh];
+              setResults(resultsRef.current);
+            }
+          }
+          if (added > 0 || !more) break;
+          await new Promise((r) => setTimeout(r, 600));
+        }
+        setHasMore(more && (added > 0 || resultsRef.current.length === 0));
         setPage(targetPage);
       } catch (err) {
         console.error(err);
