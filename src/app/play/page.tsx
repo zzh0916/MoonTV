@@ -392,23 +392,131 @@ function PlayPageClient() {
   };
 
   // 去广告相关函数
-  function filterAdsFromM3U8(m3u8Content: string): string {
-    if (!m3u8Content) return '';
-
-    // 按行分割M3U8内容
+  function filterAdsFromM3U8(m3u8Content: string, playlistUrl = ''): string {
+    if (!m3u8Content || !m3u8Content.includes('#EXT-X-DISCONTINUITY')) {
+      return m3u8Content;
+    }
     const lines = m3u8Content.split('\n');
-    const filteredLines = [];
 
+    // 按 DISCONTINUITY 切块（块首保留标记行下标）
+    interface Block {
+      start: number; // 块在 lines 中的起始下标（含 DISCONTINUITY 行，首块为 0）
+      end: number; // 结束下标（不含）
+      duration: number;
+      segCount: number;
+      prefix: string;
+      firstSeg: string;
+    }
+    const segPrefix = (seg: string): string => {
+      try {
+        const url = new URL(seg, playlistUrl || 'https://placeholder.local/');
+        const dir = url.pathname.split('/').slice(0, -1).join('/');
+        return `${url.origin}${dir}`;
+      } catch {
+        return seg.split('/').slice(0, -1).join('/');
+      }
+    };
+
+    const blocks: Block[] = [];
+    let current: Block = {
+      start: 0,
+      end: lines.length,
+      duration: 0,
+      segCount: 0,
+      prefix: '',
+      firstSeg: '',
+    };
+    const prefixDurations = new Map<string, number>();
     for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
-
-      // 只过滤#EXT-X-DISCONTINUITY标识
-      if (!line.includes('#EXT-X-DISCONTINUITY')) {
-        filteredLines.push(line);
+      const line = lines[i].trim();
+      if (line === '#EXT-X-DISCONTINUITY') {
+        current.end = i;
+        blocks.push(current);
+        current = {
+          start: i,
+          end: lines.length,
+          duration: 0,
+          segCount: 0,
+          prefix: '',
+          firstSeg: '',
+        };
+        continue;
+      }
+      if (line.startsWith('#EXTINF:')) {
+        current.duration += parseFloat(line.slice(8)) || 0;
+      } else if (line && !line.startsWith('#')) {
+        current.segCount++;
+        if (!current.firstSeg) {
+          current.firstSeg = line;
+          current.prefix = segPrefix(line);
+        }
       }
     }
+    blocks.push(current);
+    if (blocks.length <= 1) return m3u8Content;
 
-    return filteredLines.join('\n');
+    for (const block of blocks) {
+      if (block.prefix) {
+        prefixDurations.set(
+          block.prefix,
+          (prefixDurations.get(block.prefix) || 0) + block.duration
+        );
+      }
+    }
+    let mainPrefix = '';
+    let mainDuration = -1;
+    prefixDurations.forEach((dur, prefix) => {
+      if (dur > mainDuration) {
+        mainDuration = dur;
+        mainPrefix = prefix;
+      }
+    });
+    if (!mainPrefix) return m3u8Content;
+
+    // 广告块判定：路径与正片不同、时长短（<=90s）、分片少（<=40）
+    // 或与另一块首分片相同（同一广告重复插入）
+    const seenFirstSegs = new Map<string, number>();
+    const adBlocks = new Set<Block>();
+    for (const block of blocks) {
+      if (block.segCount === 0) continue;
+      const repeated =
+        block.firstSeg !== '' &&
+        (seenFirstSegs.get(block.firstSeg) || 0) > 0 &&
+        block.prefix !== mainPrefix;
+      seenFirstSegs.set(
+        block.firstSeg,
+        (seenFirstSegs.get(block.firstSeg) || 0) + 1
+      );
+      if (
+        block.prefix !== mainPrefix &&
+        block.duration <= 90 &&
+        block.segCount <= 40
+      ) {
+        adBlocks.add(block);
+      } else if (repeated && block.duration <= 90) {
+        adBlocks.add(block);
+      }
+    }
+    if (adBlocks.size === 0) return m3u8Content;
+
+    // 删除广告块的分片相关行，保留 DISCONTINUITY 标记维持时间戳连续性
+    const dropLines = new Set<number>();
+    adBlocks.forEach((block) => {
+      for (let i = block.start; i < block.end; i++) {
+        const line = lines[i].trim();
+        if (line === '#EXT-X-DISCONTINUITY') continue;
+        if (
+          line.startsWith('#EXTINF') ||
+          line.startsWith('#EXT-X-KEY') ||
+          line.startsWith('#EXT-X-MAP') ||
+          line.startsWith('#EXT-X-BYTERANGE') ||
+          (line && !line.startsWith('#'))
+        ) {
+          dropLines.add(i);
+        }
+      }
+    });
+    return lines.filter((_, i) => !dropLines.has(i)).join('\n');
   }
 
   // 跳过片头片尾配置相关函数
@@ -532,7 +640,7 @@ function PlayPageClient() {
             // 如果是m3u8文件，处理内容以移除广告分段
             if (response.data && typeof response.data === 'string') {
               // 过滤掉广告段 - 实现更精确的广告过滤逻辑
-              response.data = filterAdsFromM3U8(response.data);
+              response.data = filterAdsFromM3U8(response.data, context.url);
             }
             return onSuccess(response, stats, context, null);
           };
