@@ -213,11 +213,11 @@ function HomeClient() {
               {/* 继续观看 */}
               <ContinueWatching />
 
-              {/* 分类浏览快捷入口 */}
+              {/* 智能筛选快捷入口 */}
               <section className='mb-8'>
                 <div className='mb-4 flex items-center justify-between'>
                   <h2 className='text-xl font-bold text-gray-800 dark:text-gray-200'>
-                    分类浏览
+                    智能筛选
                   </h2>
                   <Link
                     href='/browse'
