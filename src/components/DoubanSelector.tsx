@@ -13,16 +13,20 @@ interface DoubanSelectorProps {
   type: 'movie' | 'tv' | 'show';
   primarySelection?: string;
   secondarySelection?: string;
+  tertiarySelection?: string;
   onPrimaryChange: (value: string) => void;
   onSecondaryChange: (value: string) => void;
+  onTertiaryChange?: (value: string) => void;
 }
 
 const DoubanSelector: React.FC<DoubanSelectorProps> = ({
   type,
   primarySelection,
   secondarySelection,
+  tertiarySelection,
   onPrimaryChange,
   onSecondaryChange,
+  onTertiaryChange,
 }) => {
   // 为不同的选择器创建独立的refs和状态
   const primaryContainerRef = useRef<HTMLDivElement>(null);
@@ -73,6 +77,83 @@ const DoubanSelector: React.FC<DoubanSelectorProps> = ({
     { label: '国内', value: 'show_domestic' },
     { label: '国外', value: 'show_foreign' },
   ];
+
+  // 题材选择器选项（豆瓣标签检索，与地区选择互斥）
+  const toTagOptions = (tags: string[]): SelectorOption[] =>
+    tags.map((t) => ({ label: t, value: t }));
+  const movieTagOptions = toTagOptions([
+    '全部',
+    '动作',
+    '喜剧',
+    '爱情',
+    '科幻',
+    '悬疑',
+    '犯罪',
+    '恐怖',
+    '剧情',
+    '战争',
+    '奇幻',
+    '冒险',
+    '动画',
+    '纪录片',
+    '武侠',
+    '古装',
+    '历史',
+    '传记',
+    '歌舞',
+    '家庭',
+    '灾难',
+    '短片',
+    '香港',
+    '台湾',
+    '泰国',
+    '印度',
+    '英国',
+    '法国',
+    '德国',
+  ]);
+  const tvTagOptions = toTagOptions([
+    '全部',
+    '悬疑',
+    '犯罪',
+    '爱情',
+    '喜剧',
+    '古装',
+    '都市',
+    '家庭',
+    '谍战',
+    '军旅',
+    '武侠',
+    '科幻',
+    '奇幻',
+    '青春',
+    '偶像',
+    '年代',
+    '港剧',
+    '台剧',
+    '泰剧',
+    '英剧',
+  ]);
+  const showTagOptions = toTagOptions([
+    '全部',
+    '真人秀',
+    '脱口秀',
+    '美食',
+    '旅行',
+    '音乐',
+    '访谈',
+    '晚会',
+    '选秀',
+    '情感',
+    '游戏',
+    '文化',
+  ]);
+  const tagOptions =
+    type === 'movie'
+      ? movieTagOptions
+      : type === 'tv'
+      ? tvTagOptions
+      : showTagOptions;
 
   // 更新指示器位置的通用函数
   const updateIndicatorPosition = (
@@ -320,6 +401,34 @@ const DoubanSelector: React.FC<DoubanSelectorProps> = ({
               onSecondaryChange,
               false
             )}
+          </div>
+        </div>
+      )}
+
+      {/* 题材选择器（豆瓣标签，与上方地区/类型选择互斥） */}
+      {onTertiaryChange && (
+        <div className='flex flex-col sm:flex-row sm:items-start gap-2'>
+          <span className='text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-400 min-w-[48px] pt-1.5'>
+            题材
+          </span>
+          <div className='flex flex-wrap gap-1.5 sm:gap-2'>
+            {tagOptions.map((option) => {
+              const isActive =
+                (tertiarySelection || '全部') === option.value;
+              return (
+                <button
+                  key={option.value}
+                  onClick={() => onTertiaryChange(option.value)}
+                  className={`px-2.5 py-1 sm:px-3.5 sm:py-1.5 text-xs sm:text-sm font-medium rounded-full transition-all duration-200 whitespace-nowrap ${
+                    isActive
+                      ? 'bg-green-500 text-white shadow-sm cursor-default'
+                      : 'bg-gray-200/60 dark:bg-gray-700/60 text-gray-700 dark:text-gray-300 hover:bg-gray-300/60 dark:hover:bg-gray-600/60 cursor-pointer'
+                  }`}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
           </div>
         </div>
       )}

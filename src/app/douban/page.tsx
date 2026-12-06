@@ -44,6 +44,8 @@ function DoubanPageClient() {
     if (type === 'show') return 'show';
     return '全部';
   });
+  // 题材（豆瓣标签）选择，与地区/类型选择互斥
+  const [tertiarySelection, setTertiarySelection] = useState<string>('全部');
 
   // 获取自定义分类数据
   useEffect(() => {
@@ -96,6 +98,7 @@ function DoubanPageClient() {
       }
     } else {
       // 原有逻辑
+      setTertiarySelection('全部');
       if (type === 'movie') {
         setPrimarySelection('热门');
         setSecondarySelection('全部');
@@ -148,13 +151,30 @@ function DoubanPageClient() {
     [type, primarySelection, secondarySelection]
   );
 
+  // 题材标签模式：选中题材后按豆瓣标签检索，排序沿用一级选择
+  const tagSort: 'recommend' | 'time' | 'rank' =
+    primarySelection === '最新'
+      ? 'time'
+      : primarySelection === '豆瓣高分'
+      ? 'rank'
+      : 'recommend';
+  const useTagMode = type !== 'custom' && tertiarySelection !== '全部';
+
   // 防抖的数据加载函数
   const loadInitialData = useCallback(async () => {
     try {
       setLoading(true);
       let data: DoubanResult;
 
-      if (type === 'custom') {
+      if (useTagMode) {
+        data = await getDoubanList({
+          tag: tertiarySelection,
+          type: type === 'movie' ? 'movie' : 'tv',
+          pageLimit: 25,
+          pageStart: 0,
+          sort: tagSort,
+        });
+      } else if (type === 'custom') {
         // 自定义分类模式：根据选中的一级和二级选项获取对应的分类
         const selectedCategory = customCategories.find(
           (cat) =>
@@ -189,6 +209,9 @@ function DoubanPageClient() {
     type,
     primarySelection,
     secondarySelection,
+    tertiarySelection,
+    useTagMode,
+    tagSort,
     getRequestParams,
     customCategories,
   ]);
@@ -227,6 +250,7 @@ function DoubanPageClient() {
     type,
     primarySelection,
     secondarySelection,
+    tertiarySelection,
     loadInitialData,
   ]);
 
@@ -238,7 +262,15 @@ function DoubanPageClient() {
           setIsLoadingMore(true);
 
           let data: DoubanResult;
-          if (type === 'custom') {
+          if (useTagMode) {
+            data = await getDoubanList({
+              tag: tertiarySelection,
+              type: type === 'movie' ? 'movie' : 'tv',
+              pageLimit: 25,
+              pageStart: currentPage * 25,
+              sort: tagSort,
+            });
+          } else if (type === 'custom') {
             // 自定义分类模式：根据选中的一级和二级选项获取对应的分类
             const selectedCategory = customCategories.find(
               (cat) =>
@@ -282,6 +314,9 @@ function DoubanPageClient() {
     type,
     primarySelection,
     secondarySelection,
+    tertiarySelection,
+    useTagMode,
+    tagSort,
     customCategories,
   ]);
 
@@ -349,9 +384,27 @@ function DoubanPageClient() {
       if (value !== secondarySelection) {
         setLoading(true);
         setSecondarySelection(value);
+        // 地区/类型与题材互斥：选了地区就退出题材模式
+        setTertiarySelection('全部');
       }
     },
     [secondarySelection]
+  );
+
+  const handleTertiaryChange = useCallback(
+    (value: string) => {
+      if (value !== tertiarySelection) {
+        setLoading(true);
+        setTertiarySelection(value);
+        // 选了题材就把地区/类型重置为默认
+        if (value !== '全部') {
+          if (type === 'movie') setSecondarySelection('全部');
+          else if (type === 'tv') setSecondarySelection('tv');
+          else if (type === 'show') setSecondarySelection('show');
+        }
+      }
+    },
+    [tertiarySelection, type]
   );
 
   const getPageTitle = () => {
@@ -396,8 +449,10 @@ function DoubanPageClient() {
                 type={type as 'movie' | 'tv' | 'show'}
                 primarySelection={primarySelection}
                 secondarySelection={secondarySelection}
+                tertiarySelection={tertiarySelection}
                 onPrimaryChange={handlePrimaryChange}
                 onSecondaryChange={handleSecondaryChange}
+                onTertiaryChange={handleTertiaryChange}
               />
             </div>
           ) : (

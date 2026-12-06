@@ -211,6 +211,10 @@ networks:
 - `NEXT_PUBLIC_ENABLE_REGISTER`：设为 `false`，关闭公网注册，只给家人开账号。
 - `NEXT_PUBLIC_STORAGE_TYPE`：多设备同步收藏与播放记录时用 `d1` 或 `upstash`；注意非 localstorage 模式下，管理员面板中保存的源配置会参与运行时合并，改源时请同时核对面板与 `config.json`。
 - `SEARCH_MAX_SOURCES` / `SEARCH_SUBREQUEST_BUDGET`：Cloudflare 免费版每次请求子请求上限为 50 次，默认只搜前 45 个源、总预算 48 次；付费版或自托管可调大，设为 `0` 表示不限制。
+- `CONFIG_URL`（可选，数据源订阅）：指向一份 `config.json` 格式配置的 URL（明文 JSON 或 base58 编码 JSON，兼容 LunaTV 订阅格式）。设置后站点会按配置里的 `cache_time` 周期拉取远程配置更新数据源与分类，无需重新部署；拉取或校验失败时自动回退到仓库内置 `config.json`。本仓库的每周数据源维护更新 `config.json` 后，把 `CONFIG_URL` 指向仓库的 raw 地址即可让更新更快生效。注意：只订阅你信任的配置，远程配置里的源会直接进入搜索与播放。
+- 分类浏览（`/browse`）：按统一分类（动作片/国产剧/日本动漫/短剧等 30 个）聚合全部资源站内容，服务端把各站的 `ac=list` 类型映射到统一分类后查询；`CATEGORY_MAX_SOURCES` 控制参与聚合的源数（默认 40）。
+- 数据源健康检查（`POST /api/source-health`）：从本站出口逐个验证资源站的搜索、详情与海报可用性，供每周自动维护调用；支持传入 `keys` 只查指定源，或 `candidates` 校验候选源（仅接受 vod 接口形态的域名 URL）。接口有 60 秒冷却，返回只含判定结果。
+- 豆瓣接口容错：服务端拉取豆瓣数据带重试、bid cookie 与内存兜底缓存；分类接口与标签接口互为备用，豆瓣偶发限流时页面不再直接报错。
 - `NEXT_PUBLIC_SEARCH_MAX_PAGE`：每个源最多补取的页数（默认 5，受子请求预算约束）。
 
 出问题时回滚：在 Cloudflare Pages 控制台的部署列表中回滚到上一个正常部署，或在 GitHub 上 revert 对应提交后重新部署。

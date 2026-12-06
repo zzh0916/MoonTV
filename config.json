@@ -102,10 +102,6 @@
       "api": "https://360zy.com/api.php/provide/vod",
       "name": "360资源"
     },
-    "maotaizy": {
-      "api": "https://caiji.maotaizy.cc/api.php/provide/vod",
-      "name": "茅台资源"
-    },
     "heimuer": {
       "api": "https://json.heimuer.xyz/api.php/provide/vod",
       "name": "黑木耳",
@@ -227,7 +223,7 @@
   },
   "custom_category": [
     {
-      "name": "华语",
+      "name": "华语电影",
       "type": "movie",
       "query": "华语"
     },
@@ -237,14 +233,79 @@
       "query": "豆瓣高分"
     },
     {
+      "name": "动作大片",
+      "type": "movie",
+      "query": "动作"
+    },
+    {
+      "name": "喜剧片",
+      "type": "movie",
+      "query": "喜剧"
+    },
+    {
+      "name": "科幻片",
+      "type": "movie",
+      "query": "科幻"
+    },
+    {
+      "name": "悬疑犯罪",
+      "type": "movie",
+      "query": "悬疑"
+    },
+    {
+      "name": "爱情片",
+      "type": "movie",
+      "query": "爱情"
+    },
+    {
       "name": "国产剧",
       "type": "tv",
       "query": "国产剧"
     },
     {
+      "name": "韩剧",
+      "type": "tv",
+      "query": "韩剧"
+    },
+    {
+      "name": "日剧",
+      "type": "tv",
+      "query": "日剧"
+    },
+    {
+      "name": "美剧",
+      "type": "tv",
+      "query": "美剧"
+    },
+    {
+      "name": "港剧",
+      "type": "tv",
+      "query": "港剧"
+    },
+    {
+      "name": "台剧",
+      "type": "tv",
+      "query": "台剧"
+    },
+    {
+      "name": "悬疑剧",
+      "type": "tv",
+      "query": "悬疑"
+    },
+    {
+      "name": "古装剧",
+      "type": "tv",
+      "query": "古装"
+    },
+    {
       "name": "日本动画",
       "type": "tv",
       "query": "日本动画"
+    },
+    {
+      "name": "国产动画",
+      "type": "tv",
+      "query": "国产动画"
     },
     {
       "name": "综艺",

@@ -15,7 +15,10 @@ interface ApiSearchItem {
   type_name?: string;
 }
 
-function mapSearchItem(item: ApiSearchItem, apiSite: ApiSite): SearchResult {
+export function mapSearchItem(
+  item: ApiSearchItem,
+  apiSite: ApiSite
+): SearchResult {
   let episodes: string[] = [];
 
   // 使用正则表达式从 vod_play_url 提取 m3u8 链接
