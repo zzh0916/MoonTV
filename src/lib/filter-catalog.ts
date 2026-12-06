@@ -111,6 +111,18 @@ interface Target {
   total: number;
 }
 
+// 查询进度缓存：同一筛选组合的分页请求接着上次的进度继续深挖，
+// 避免每页从头重算导致结果顺序漂移、翻页对不上
+interface CatalogState {
+  groupsMap: Map<string, CatalogGroup>;
+  targets: Target[];
+  seenSourceItem: Set<string>;
+  nextSourceOffset: number;
+  ts: number;
+}
+const STATE_TTL_MS = 10 * 60 * 1000;
+const stateCache = new Map<string, CatalogState>();
+
 export async function queryCatalog(
   channelValue: string,
   genre: string,
@@ -118,7 +130,7 @@ export async function queryCatalog(
   yearValue: string,
   ratingValue: string,
   sort: string,
-  page: number,
+  known: number,
   apiSites: ApiSite[]
 ): Promise<CatalogResult> {
   const channel =
@@ -167,10 +179,26 @@ export async function queryCatalog(
   };
 
   let budget = SUBREQUEST_BUDGET;
-  const need = page * PAGE_SIZE + 1;
-  const groupsMap = new Map<string, CatalogGroup>();
-  const seenSourceItem = new Set<string>();
-  const targets: Target[] = [];
+  const need = known + PAGE_SIZE + 1;
+
+  const stateKey = [channelValue, genre, areaValue, yearValue, ratingValue].join('|');
+  let state = stateCache.get(stateKey);
+  if (!state || Date.now() - state.ts > STATE_TTL_MS) {
+    state = {
+      groupsMap: new Map(),
+      targets: [],
+      seenSourceItem: new Set(),
+      nextSourceOffset: 0,
+      ts: Date.now(),
+    };
+    stateCache.set(stateKey, state);
+    if (stateCache.size > 20) {
+      const oldest = Array.from(stateCache.entries()).sort((a, b) => a[1].ts - b[1].ts)[0];
+      if (oldest) stateCache.delete(oldest[0]);
+    }
+  }
+  state.ts = Date.now();
+  const { groupsMap, targets, seenSourceItem } = state;
 
   const passes = (item: RawItem): boolean => {
     const vodArea = (item.vod_area || '').trim();
@@ -261,19 +289,27 @@ export async function queryCatalog(
     }
   };
 
-  // 分批扩源：每批先拉类型表组装目标并轮询查询，凑够当前页或预算耗尽为止
-  for (
-    let offset = 0;
-    offset < apiSites.length && budget > 0 && groupsMap.size < need;
-    offset += SOURCE_CHUNK
-  ) {
-    const chunk = apiSites.slice(offset, offset + SOURCE_CHUNK);
+  // 增量深挖：先轮询已有目标逐页拉取，不够再分批扩源组装新目标，
+  // 凑够 need 或预算耗尽为止；进度保存在 state 里供下一页续查
+  while (budget > 0 && groupsMap.size < need) {
+    const active = targets.filter((t) => !t.exhausted);
+    if (active.length > 0) {
+      const batch = active.slice(0, Math.max(1, Math.min(active.length, budget)));
+      await Promise.all(batch.map(fetchTargetPage));
+      budget -= batch.length;
+      continue;
+    }
+    if (state.nextSourceOffset >= apiSites.length) break;
+    const chunk = apiSites.slice(
+      state.nextSourceOffset,
+      state.nextSourceOffset + SOURCE_CHUNK
+    );
+    state.nextSourceOffset += chunk.length;
     const fetchedTypes = await Promise.all(
       chunk.map(async (site) => ({ site, ...(await getSourceTypes(site)) }))
     );
     budget -= fetchedTypes.filter((r) => r.fetched).length;
     if (budget <= 0) break;
-
     for (const { site, types } of fetchedTypes) {
       matchAllTypeIds(types)
         .sort((a, b) => hintScore(a.typeName) - hintScore(b.typeName))
@@ -282,15 +318,6 @@ export async function queryCatalog(
         );
     }
     targets.sort((a, b) => hintScore(a.typeName) - hintScore(b.typeName));
-
-    // 轮询目标逐页拉取：先把每个目标的第 1 页拉完（拿到 total），再按需深挖
-    while (budget > 0 && groupsMap.size < need) {
-      const active = targets.filter((t) => !t.exhausted);
-      if (active.length === 0) break;
-      const batch = active.slice(0, Math.max(1, Math.min(active.length, budget)));
-      await Promise.all(batch.map(fetchTargetPage));
-      budget -= batch.length;
-    }
   }
 
   if (targets.length === 0) return { groups: [], hasMore: false, totalApprox: 0 };
@@ -298,28 +325,36 @@ export async function queryCatalog(
   const totalApprox = targets.reduce((sum, t) => sum + t.total, 0);
 
   const groups = Array.from(groupsMap.values());
+  // 排序加标题兜底，保证跨请求顺序稳定
   if (sort === 'latest') {
     groups.sort(
       (a, b) =>
-        b.latestTime.localeCompare(a.latestTime) || b.sourceCount - a.sourceCount
+        b.latestTime.localeCompare(a.latestTime) ||
+        b.sourceCount - a.sourceCount ||
+        a.title.localeCompare(b.title)
     );
   } else if (sort === 'rating') {
     groups.sort(
       (a, b) =>
         (parseFloat(b.rate) || 0) - (parseFloat(a.rate) || 0) ||
-        b.sourceCount - a.sourceCount
+        b.sourceCount - a.sourceCount ||
+        a.title.localeCompare(b.title)
     );
   } else {
     groups.sort(
       (a, b) =>
         b.sourceCount - a.sourceCount ||
-        b.latestTime.localeCompare(a.latestTime)
+        b.latestTime.localeCompare(a.latestTime) ||
+        a.title.localeCompare(b.title)
     );
   }
 
   return {
-    groups: groups.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
-    hasMore: groups.length > page * PAGE_SIZE,
+    groups: groups.slice(known, known + PAGE_SIZE),
+    hasMore:
+      groups.length > known + PAGE_SIZE ||
+      targets.some((t) => !t.exhausted) ||
+      state.nextSourceOffset < apiSites.length,
     totalApprox,
   };
 }
