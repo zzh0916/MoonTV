@@ -32,7 +32,28 @@ interface RichItem extends DoubanItem {
 }
 
 const PAGE_SIZE = 30;
-const MAX_EXPLORE_PAGES = 6;
+// 探索接口单次请求子请求预算（Cloudflare 免费版约 50 次/请求，留足余量）
+const MAX_EXPLORE_FETCHES = 20;
+
+// 地区 -> 探索标签（选中地区时并入拉取，扩大数据池）
+const AREA_TAGS: Record<string, string> = {
+  cn: '中国大陆',
+  hk: '香港',
+  tw: '台湾',
+  us: '美国',
+  kr: '韩国',
+  jp: '日本',
+  th: '泰国',
+  uk: '英国',
+};
+
+// 综艺频道的内容守卫：只保留带综艺类题材的结果（探索接口会混入相关推荐的电视剧）
+const SHOW_GENRES = [
+  '真人秀', '脱口秀', '综艺', '选秀', '访谈', '旅行',
+  '文化', '游戏', '音乐', '晚会', '情感', '美食',
+];
+// 综艺频道额外并入的拉取标签
+const SHOW_EXTRA_TAGS = ['真人秀', '脱口秀', '选秀', '访谈'];
 
 function parseSubtitle(subtitle: string | undefined): {
   year: string;
@@ -150,11 +171,18 @@ export async function GET(request: Request) {
       }
     );
 
-  // 拉取底座数据：类型可作探索标签时直接按类型拉，否则拉频道基础标签
+  // 拉取底座数据：频道基础标签 + 类型标签 + 地区标签多路并入，扩大数据池
   const useGenreTag = genre !== '全部' && channel.genreAsTag;
-  const tags = useGenreTag ? [genre] : channel.baseTags;
-  const pagesPerTag =
-    tags.length > 1 ? Math.ceil(MAX_EXPLORE_PAGES / tags.length) : MAX_EXPLORE_PAGES;
+  const tagSet = new Set<string>(channel.baseTags);
+  if (useGenreTag) tagSet.add(genre);
+  if (channel.value === 'show') SHOW_EXTRA_TAGS.forEach((t) => tagSet.add(t));
+  const areaTag = AREA_TAGS[area.value];
+  if (areaTag) tagSet.add(areaTag);
+  const tags = Array.from(tagSet);
+  const pagesPerTag = Math.max(
+    2,
+    Math.min(8, Math.floor(MAX_EXPLORE_FETCHES / tags.length))
+  );
 
   const seen = new Set<string>();
   const rich: RichItem[] = [];
@@ -171,6 +199,20 @@ export async function GET(request: Request) {
       }
       const parsed = parseSubtitle(item.card_subtitle);
       if (channel.value === 'anime' && !parsed.genres.includes('动画')) continue;
+      if (
+        channel.value === 'show' &&
+        parsed.genres.length > 0 &&
+        !parsed.genres.some((g) => SHOW_GENRES.includes(g))
+      ) {
+        continue;
+      }
+      if (
+        channel.value === 'tv' &&
+        parsed.genres.length > 0 &&
+        parsed.genres.every((g) => SHOW_GENRES.includes(g))
+      ) {
+        continue;
+      }
       if (
         channel.value === 'doc' &&
         parsed.genres.length > 0 &&
