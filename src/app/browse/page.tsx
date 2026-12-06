@@ -72,8 +72,9 @@ function BrowsePageClient() {
     rating: searchParams.get('rating') || 'all',
     sort: searchParams.get('sort') || 'hot',
   }));
+  // staged：正在编辑的条件；applied：已点「查询」生效的条件。改条件不自动查询。
+  const [applied, setApplied] = useState<FilterState | null>(null);
   const [results, setResults] = useState<DoubanItem[]>([]);
-  const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
@@ -108,7 +109,6 @@ function BrowsePageClient() {
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         const data = (await resp.json()) as {
           list?: DoubanItem[];
-          total?: number;
           hasMore?: boolean;
         };
         if (seq !== requestSeq.current) return;
@@ -118,7 +118,6 @@ function BrowsePageClient() {
           const seen = new Set(prev.map((r) => r.id));
           return [...prev, ...list.filter((r) => !seen.has(r.id))];
         });
-        setTotal(data.total || 0);
         setHasMore(Boolean(data.hasMore) && list.length > 0);
         setPage(targetPage);
       } catch (err) {
@@ -136,9 +135,15 @@ function BrowsePageClient() {
     []
   );
 
+  // 首次进入自动查询一次；之后只有点「查询」才重新查
   useEffect(() => {
-    loadPage(filters, 1, false);
-  }, [filters]);
+    setApplied(filters);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (applied) loadPage(applied, 1, false);
+  }, [applied]);
 
   // 无限滚动
   useEffect(() => {
@@ -152,14 +157,14 @@ function BrowsePageClient() {
           !loading &&
           !isLoadingMore
         ) {
-          loadPage(filters, page + 1, true);
+          if (applied) loadPage(applied, page + 1, true);
         }
       },
       { threshold: 0.1 }
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, [filters, page, hasMore, loading, isLoadingMore]);
+  }, [applied, page, hasMore, loading, isLoadingMore]);
 
   const update = (patch: Partial<FilterState>) => {
     setFilters((prev) => {
@@ -177,6 +182,17 @@ function BrowsePageClient() {
     (filters.area !== 'all' ? 1 : 0) +
     (filters.year !== 'all' ? 1 : 0) +
     (filters.rating !== 'all' ? 1 : 0);
+
+  const dirty =
+    applied !== null &&
+    (applied.channel !== filters.channel ||
+      applied.genre !== filters.genre ||
+      applied.area !== filters.area ||
+      applied.year !== filters.year ||
+      applied.rating !== filters.rating ||
+      applied.sort !== filters.sort);
+
+  const runQuery = () => setApplied({ ...filters });
 
   return (
     <PageLayout>
@@ -240,16 +256,31 @@ function BrowsePageClient() {
                 </button>
               ))}
             </div>
-            {activeCount > 0 && (
+            <div className='flex items-center gap-3'>
+              {activeCount > 0 && (
+                <button
+                  onClick={() =>
+                    update({ genre: '全部', area: 'all', year: 'all', rating: 'all' })
+                  }
+                  className='text-xs text-gray-500 dark:text-gray-400 hover:text-green-500'
+                >
+                  已选 {activeCount} 个条件 · 清空
+                </button>
+              )}
               <button
-                onClick={() =>
-                  update({ genre: '全部', area: 'all', year: 'all', rating: 'all' })
-                }
-                className='text-xs text-gray-500 dark:text-gray-400 hover:text-green-500'
+                onClick={runQuery}
+                className={`relative px-5 py-1.5 rounded-full text-sm font-medium transition-colors ${
+                  dirty
+                    ? 'bg-green-500 text-white hover:bg-green-600'
+                    : 'bg-green-500/20 text-green-600 dark:text-green-400'
+                }`}
               >
-                已选 {activeCount} 个条件 · 清空
+                查询
+                {dirty && (
+                  <span className='absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-orange-500' />
+                )}
               </button>
-            )}
+            </div>
           </div>
         </div>
 
@@ -264,7 +295,7 @@ function BrowsePageClient() {
           <div className='text-center py-16 text-gray-500 dark:text-gray-400'>
             <p className='mb-3'>筛选数据获取失败</p>
             <button
-              onClick={() => loadPage(filters, 1, false)}
+              onClick={() => applied && loadPage(applied, 1, false)}
               className='px-4 py-2 rounded-full bg-green-500 text-white text-sm'
             >
               重试
@@ -274,9 +305,17 @@ function BrowsePageClient() {
           <div className='text-center py-16 text-gray-500 dark:text-gray-400'>
             <p className='mb-3'>这个组合下暂无内容，换个条件试试</p>
             <button
-              onClick={() =>
-                update({ genre: '全部', area: 'all', year: 'all', rating: 'all' })
-              }
+              onClick={() => {
+                const cleared = {
+                  ...filters,
+                  genre: '全部',
+                  area: 'all',
+                  year: 'all',
+                  rating: 'all',
+                };
+                setFilters(cleared);
+                setApplied(cleared);
+              }}
               className='px-4 py-2 rounded-full bg-green-500 text-white text-sm'
             >
               清空筛选
@@ -285,7 +324,7 @@ function BrowsePageClient() {
         ) : (
           <>
             <p className='text-xs text-gray-400 dark:text-gray-500 mb-3'>
-              共 {total} 部 · 数据来自豆瓣，点击后自动匹配播放源
+              数据来自豆瓣，点击后自动匹配播放源
             </p>
             <div className='grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 gap-3'>
               {results.map((item) => (
