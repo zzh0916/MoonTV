@@ -29,15 +29,51 @@ export function getImageProxyUrl(): string | null {
 }
 
 /**
- * 处理图片 URL，如果设置了图片代理则使用代理
+ * 是否应默认走本站图片代理：
+ * - 豆瓣图片（doubanio.com）对无 Referer 返回 418、对本站 Referer 部分返回 403，
+ *   只有带豆瓣 Referer 才能加载，必须经服务端代理；
+ * - http 图片在 https 页面会被浏览器按混合内容拦截，也必须经代理转 https。
+ * 该判断只依赖 URL 本身，服务端与浏览器端结果一致，不会造成水合不一致。
+ */
+export function shouldProxyImageByDefault(originalUrl: string): boolean {
+  try {
+    const url = new URL(originalUrl);
+    if (url.protocol === 'http:') return true;
+    return /(^|\.)doubanio\.com$/.test(url.hostname);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * 本站图片代理地址（直连失败时的回退也用它）
+ */
+export function getProxiedImageUrl(originalUrl: string): string {
+  if (!originalUrl) return originalUrl;
+  const proxyUrl = getImageProxyUrl();
+  if (proxyUrl) {
+    return `${proxyUrl}${encodeURIComponent(originalUrl)}`;
+  }
+  return `/api/image-proxy?url=${encodeURIComponent(originalUrl)}`;
+}
+
+/**
+ * 处理图片 URL：如果设置了自定义图片代理则使用它；
+ * 否则豆瓣图片与 http 图片默认走本站图片代理，其余直连。
  */
 export function processImageUrl(originalUrl: string): string {
   if (!originalUrl) return originalUrl;
 
   const proxyUrl = getImageProxyUrl();
-  if (!proxyUrl) return originalUrl;
+  if (proxyUrl) {
+    return `${proxyUrl}${encodeURIComponent(originalUrl)}`;
+  }
 
-  return `${proxyUrl}${encodeURIComponent(originalUrl)}`;
+  if (shouldProxyImageByDefault(originalUrl)) {
+    return `/api/image-proxy?url=${encodeURIComponent(originalUrl)}`;
+  }
+
+  return originalUrl;
 }
 
 /**
