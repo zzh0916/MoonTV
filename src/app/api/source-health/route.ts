@@ -199,7 +199,7 @@ export async function POST(request: Request) {
   }
 
   if (Array.isArray(body.candidates)) {
-    for (const cand of body.candidates.slice(0, 60)) {
+    for (const cand of body.candidates.slice(0, 12)) {
       if (
         cand &&
         typeof cand.key === 'string' &&
@@ -215,9 +215,20 @@ export async function POST(request: Request) {
     return NextResponse.json({ results: [] });
   }
 
-  // 并发探测，单源失败不影响其他源
-  const results = await Promise.all(
-    targets.map((t) => probeSource(t.key, t.api))
+  // Cloudflare 免费版单次请求子请求上限约 50：每源约 3 次请求，
+  // 单次最多测 12 个源，调用方分批（批间等冷却）即可覆盖全部。
+  const batch = targets.slice(0, 12);
+
+  // 小并发探测，单源失败不影响其他源
+  const results: ProbeResult[] = [];
+  const queue = [...batch];
+  await Promise.all(
+    Array.from({ length: Math.min(4, queue.length) }, async () => {
+      while (queue.length > 0) {
+        const t = queue.shift()!;
+        results.push(await probeSource(t.key, t.api));
+      }
+    })
   );
   return NextResponse.json({ results, checkedAt: new Date().toISOString() });
 }
