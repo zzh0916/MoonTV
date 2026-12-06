@@ -3,14 +3,11 @@
 'use client';
 
 import {
-  Clover,
-  Film,
   Home,
-  LayoutGrid,
   Menu,
   Search,
-  Star,
-  Tv,
+  SlidersHorizontal,
+  Trophy,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -133,42 +130,19 @@ const Sidebar = ({ onToggle, activePath = '/' }: SidebarProps) => {
     isCollapsed,
   };
 
-  const [menuItems, setMenuItems] = useState([
+  // 导航合并：筛选（自由组合找片）+ 榜单（豆瓣精选，含电影/剧集/综艺/自定义页内切换）
+  const [menuItems] = useState([
     {
-      icon: Film,
-      label: '电影',
-      href: '/douban?type=movie',
-    },
-    {
-      icon: Tv,
-      label: '剧集',
-      href: '/douban?type=tv',
-    },
-    {
-      icon: Clover,
-      label: '综艺',
-      href: '/douban?type=show',
-    },
-    {
-      icon: LayoutGrid,
-      label: '分类',
+      icon: SlidersHorizontal,
+      label: '筛选',
       href: '/browse',
     },
+    {
+      icon: Trophy,
+      label: '榜单',
+      href: '/douban?type=movie',
+    },
   ]);
-
-  useEffect(() => {
-    const runtimeConfig = (window as any).RUNTIME_CONFIG;
-    if (runtimeConfig?.CUSTOM_CATEGORIES?.length > 0) {
-      setMenuItems((prevItems) => [
-        ...prevItems,
-        {
-          icon: Star,
-          label: '自定义',
-          href: '/douban?type=custom',
-        },
-      ]);
-    }
-  }, []);
 
   return (
     <SidebarContext.Provider value={contextValue}>
@@ -262,7 +236,7 @@ const Sidebar = ({ onToggle, activePath = '/' }: SidebarProps) => {
                   const isActive =
                     decodedActive === decodedItemHref ||
                     (decodedActive.startsWith('/douban') &&
-                      decodedActive.includes(`type=${typeMatch}`));
+                      decodedItemHref.startsWith('/douban'));
                   const Icon = item.icon;
                   return (
                     <Link

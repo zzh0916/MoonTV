@@ -2,7 +2,7 @@
 
 'use client';
 
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -16,6 +16,7 @@ import PageLayout from '@/components/PageLayout';
 import VideoCard from '@/components/VideoCard';
 
 function DoubanPageClient() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const [doubanData, setDoubanData] = useState<DoubanItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -440,6 +441,30 @@ function DoubanPageClient() {
             <p className='text-sm sm:text-base text-gray-600 dark:text-gray-400'>
               来自豆瓣的精选内容
             </p>
+          </div>
+
+          {/* 榜单频道切换（原左侧导航的电影/剧集/综艺/自定义合并到这里） */}
+          <div className='flex flex-wrap gap-x-5 gap-y-2'>
+            {[
+              { label: '电影', value: 'movie' },
+              { label: '剧集', value: 'tv' },
+              { label: '综艺', value: 'show' },
+              ...(customCategories.length > 0
+                ? [{ label: '自定义', value: 'custom' }]
+                : []),
+            ].map((tab) => (
+              <button
+                key={tab.value}
+                onClick={() => router.push(`/douban?type=${tab.value}`)}
+                className={`pb-1 text-base sm:text-lg transition-colors ${
+                  type === tab.value
+                    ? 'text-green-500 font-semibold border-b-2 border-green-500'
+                    : 'text-gray-600 dark:text-gray-300 hover:text-green-500'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
           </div>
 
           {/* 选择器组件 */}
