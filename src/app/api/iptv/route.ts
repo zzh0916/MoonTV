@@ -157,7 +157,7 @@ function parseM3u(text: string, source: string): RawEntry[] {
     const rawName = /[\u4e00-\u9fff]/.test(tvgName) ? tvgName : display;
     const cleaned = cleanName(rawName);
     if (!cleaned) continue;
-    if (lineScore(url) === 0) continue;
+    // score 0 = http 非标准端口：浏览器与 CF 都连不上，但 VPS 中继可以，保留排最后
     // 已知挂错台标的线路（标称 CCTV-1 实为花垣综合），直接丢弃
     if (url.includes('liveplay-srs.voc.com.cn/hls/tv/134_180adf')) continue;
     out.push({
