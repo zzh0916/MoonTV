@@ -114,17 +114,36 @@ async function probeVideo(
   playUrl: string
 ): Promise<{ videoStatus: 'ok' | 'fail' | 'skipped'; videoReason: string }> {
   const m = playUrl.match(/https?:\/\/[^\s"'$]+?\.m3u8[^\s"'$]*/i);
-  if (!m) return { videoStatus: 'skipped', videoReason: 'no_m3u8' };
-  const m3u8Url = m[0];
+  // 有些源的播放地址不带 .m3u8 后缀（分享页式地址，抓取后直接返回播放列表），
+  // 兜底取首个 http 地址试抓，下面用 #EXTM3U 判定是不是播放列表。
+  const fallback = playUrl.match(/https?:\/\/[^\s"'$#]+/i);
+  if (!m && !fallback) return { videoStatus: 'skipped', videoReason: 'no_m3u8' };
+  const m3u8Url = (m || fallback)![0];
   if (!isAllowedMediaUrl(m3u8Url)) {
     return { videoStatus: 'skipped', videoReason: 'media_url_rejected' };
   }
-  const pl = await timedFetch(m3u8Url, 6000);
-  if (!pl || pl.status >= 400 || !pl.text.includes('#EXTM3U')) {
+  let pl = await timedFetch(m3u8Url, 6000);
+  let resolvedUrl = m3u8Url;
+  if (!pl || pl.status >= 400) {
     return { videoStatus: 'fail', videoReason: 'playlist_failed' };
   }
+  if (!pl.text.includes('#EXTM3U')) {
+    // 分享页式地址：页面里嵌着真实播放列表地址，提取后继续验证
+    const embedded = pl.text.match(
+      /https?:\/\/[^\s"'\\]+?\.m3u8[^\s"'\\]*/i
+    );
+    if (!embedded || !isAllowedMediaUrl(embedded[0])) {
+      return { videoStatus: 'skipped', videoReason: 'not_playlist' };
+    }
+    const real = await timedFetch(embedded[0], 6000);
+    if (!real || real.status >= 400 || !real.text.includes('#EXTM3U')) {
+      return { videoStatus: 'fail', videoReason: 'playlist_failed' };
+    }
+    pl = real;
+    resolvedUrl = embedded[0];
+  }
   let playlistText = pl.text;
-  let playlistUrl = m3u8Url;
+  let playlistUrl = resolvedUrl;
   const lines = playlistText.split(/\r?\n/).map((l) => l.trim());
   const streamIdx = lines.findIndex((l) => l.startsWith('#EXT-X-STREAM-INF'));
   if (streamIdx >= 0) {
