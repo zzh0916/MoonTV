@@ -30,7 +30,7 @@ const DRY_RUN = process.env.DRY_RUN === '1';
 const SKIP_CANDIDATES = process.env.SKIP_CANDIDATES === '1';
 const ONLY_KEYS = (process.env.ONLY_KEYS || '').split(',').map((s) => s.trim()).filter(Boolean);
 const GAP_MS = Number(process.env.GAP_MS || 65_000);
-const BATCH = 12;
+const BATCH = 8; // 带视频抽查，单批 8 个源控制子请求数
 const MAX_SOURCES = 50;
 const MAX_ADULT_SOURCES = Number(process.env.MAX_ADULT_SOURCES || 5);
 const MIN_SOURCES = 10;
@@ -202,16 +202,22 @@ const missing = checkList.filter((s) => !verdicts.has(s.key)).map((s) => s.key);
 if (missing.length) fail(`missing verdicts for: ${missing.join(', ')} (config drift?)`);
 
 const counts = { ok: 0, dead: 0, blocked: 0, transient: 0 };
-for (const s of checkList) counts[verdicts.get(s.key).status] = (counts[verdicts.get(s.key).status] || 0) + 1;
+let videoFail = 0;
+for (const s of checkList) {
+  counts[verdicts.get(s.key).status] = (counts[verdicts.get(s.key).status] || 0) + 1;
+  if (verdicts.get(s.key).videoStatus === 'fail') videoFail += 1;
+}
 console.log(`verdicts: ${JSON.stringify(counts)}`);
 if (counts.ok === 0) fail('all sources non-ok, suspected egress failure; no changes made');
 
 // ---------- deletion decisions ----------
 // 异常周数按日期推进：距上次判定不足 5 天的重跑不重复累计，
 // 避免同周多次运行（定时+手动）把 3 周规则压缩成几天。
-function nextWeeks(key) {
+function nextWeeks(key, statusType) {
   const prev = state.sources[key];
   if (!prev) return 1;
+  // 状态类型变了（比如从 transient 变 video_fail）重新计数
+  if (statusType && prev.status && prev.status !== statusType) return 1;
   const prevChecked = prev.lastChecked || state.updatedAt || '';
   const days = prevChecked
     ? (new Date(today()).getTime() - new Date(prevChecked).getTime()) / 86400000
@@ -223,11 +229,14 @@ const removed = [];
 const keptState = {};
 for (const s of checkList) {
   const v = verdicts.get(s.key);
-  if (v.status === 'ok') continue; // clear counter
+  if (v.status === 'ok' && v.videoStatus !== 'fail') continue; // clear counter
   if (v.status === 'dead') { removed.push({ ...s, why: `dead:${v.reason}` }); continue; }
-  const weeks = nextWeeks(s.key);
-  if (weeks >= 3) removed.push({ ...s, why: `${v.status} x${weeks}:${v.reason}` });
-  else keptState[s.key] = { status: v.status, weeks, reason: v.reason, lastChecked: today() };
+  // 接口活着但视频 CDN 死了：按 video_fail 累计，满 3 周删除
+  const statusType = v.status === 'ok' ? 'video_fail' : v.status;
+  const reason = v.status === 'ok' ? `video:${v.videoReason || 'fail'}` : v.reason;
+  const weeks = nextWeeks(s.key, statusType);
+  if (weeks >= 3) removed.push({ ...s, why: `${statusType} x${weeks}:${reason}` });
+  else keptState[s.key] = { status: statusType, weeks, reason, lastChecked: today() };
 }
 
 let deletionsAborted = false;
@@ -236,10 +245,12 @@ if (removed.length > enabled.length * DELETE_RATIO_LIMIT) {
   deletionsAborted = true;
   finalRemoved = [];
   for (const r of removed) {
+    const rv = verdicts.get(r.key);
+    const rType = rv.status === 'ok' ? 'video_fail' : rv.status;
     keptState[r.key] = {
-      status: verdicts.get(r.key).status,
-      weeks: nextWeeks(r.key),
-      reason: verdicts.get(r.key).reason,
+      status: rType,
+      weeks: nextWeeks(r.key, rType),
+      reason: rv.status === 'ok' ? `video:${rv.videoReason || 'fail'}` : rv.reason,
       lastChecked: today(),
     };
   }
@@ -285,7 +296,7 @@ if (!SKIP_CANDIDATES) {
     try { candVerdicts = await checkBatches(prepared, 'candidates'); }
     catch (e) { fail(`candidate verification failed: ${e.message}`); }
     const okCands = prepared
-      .filter((c) => candVerdicts.get(c.key)?.status === 'ok')
+      .filter((c) => candVerdicts.get(c.key)?.status === 'ok' && candVerdicts.get(c.key)?.videoStatus === 'ok')
       .map((c) => ({ ...c, latencyMs: candVerdicts.get(c.key).latencyMs || 9999 }))
       .sort((a, b) => a.latencyMs - b.latencyMs);
     // 普通源优先填位；成人源最多 MAX_ADULT_SOURCES 个（含现有），名称带 18+ 前缀
@@ -323,7 +334,7 @@ if (finalCount < MIN_SOURCES) fail(`final source count ${finalCount} below safet
 
 const newState = {
   updatedAt: today(),
-  note: '每周维护状态：dead 立即删除；blocked/transient 累计连续周数，满 3 周删除；恢复 ok 清零。单次删除超 30% 中止并报告。',
+  note: '每周维护状态：dead 立即删除；blocked/transient/video_fail（接口活但视频 CDN 死）累计连续周数，满 3 周删除；恢复 ok 且视频抽查通过清零。单次删除超 30% 中止并报告。',
   sources: keptState,
   deletedApis: {
     ...state.deletedApis,
@@ -332,7 +343,7 @@ const newState = {
   lastRun: {
     date: today(),
     checked: checkList.length,
-    ok: counts.ok, dead: counts.dead, blocked: counts.blocked, transient: counts.transient,
+    ok: counts.ok, dead: counts.dead, blocked: counts.blocked, transient: counts.transient, videoFail,
     removed: finalRemoved.map((r) => r.name),
     added: added.map((a) => a.name),
     deletionsAborted,
@@ -343,7 +354,7 @@ const newState = {
 const summaryLines = [
   `## MoonTV 数据源每周更新 ${today()}`,
   ``,
-  `- 验证 ${checkList.length} 个源：ok ${counts.ok}，dead ${counts.dead}，blocked ${counts.blocked}，transient ${counts.transient}`,
+  `- 验证 ${checkList.length} 个源：ok ${counts.ok}，dead ${counts.dead}，blocked ${counts.blocked}，transient ${counts.transient}，视频抽查失败 ${videoFail}`,
   `- 删除 ${finalRemoved.length} 个：${finalRemoved.map((r) => r.name).join('、') || '无'}`,
   `- 新增 ${added.length} 个：${added.map((a) => a.name).join('、') || '无'}${added.some((a) => a.adult) ? `（含 18+ 源 ${added.filter((a) => a.adult).length} 个）` : ''}`,
   `- 当前总源数：${finalCount}`,

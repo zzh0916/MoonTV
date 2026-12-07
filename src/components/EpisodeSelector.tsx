@@ -14,6 +14,7 @@ import {
   getVideoResolutionFromM3u8,
   parseSpeedKbps,
   processImageUrl,
+  adjustedScore,
   scoreVideoInfo,
 } from '@/lib/utils';
 
@@ -495,10 +496,10 @@ const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
                     const aInfo = videoInfoMap.get(`${a.source}-${a.id}`);
                     const bInfo = videoInfoMap.get(`${b.source}-${b.id}`);
                     const aScore = aInfo
-                      ? scoreVideoInfo(aInfo, maxSpeed)
+                      ? adjustedScore(aInfo, maxSpeed, a.source)
                       : -2;
                     const bScore = bInfo
-                      ? scoreVideoInfo(bInfo, maxSpeed)
+                      ? adjustedScore(bInfo, maxSpeed, b.source)
                       : -2;
                     return bScore - aScore;
                   })
