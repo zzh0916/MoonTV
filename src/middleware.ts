@@ -12,6 +12,15 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
+  // 每周探活任务：带正确令牌时放行频道列表与预检接口（只读探活）
+  if (
+    (pathname === '/api/iptv' || pathname === '/api/iptv-probe') &&
+    process.env.PROBE_TOKEN &&
+    request.headers.get('x-probe-token') === process.env.PROBE_TOKEN
+  ) {
+    return NextResponse.next();
+  }
+
   const storageType = process.env.NEXT_PUBLIC_STORAGE_TYPE || 'localstorage';
 
   if (!process.env.PASSWORD) {

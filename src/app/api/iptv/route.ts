@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 
+import liveProbe from '../../../../ops/live-probe.json';
+
 export const runtime = 'edge';
 
 /**
