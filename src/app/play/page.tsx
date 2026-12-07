@@ -85,6 +85,8 @@ function PlayPageClient() {
 
   // 跳过检查的时间间隔控制
   const lastSkipCheckRef = useRef(0);
+  const preloadedForRef = useRef('');
+  const lastPreloadCheckRef = useRef(0);
 
   // 去广告开关（从 localStorage 继承，默认 true）
   const [blockAdEnabled, setBlockAdEnabled] = useState<boolean>(() => {
@@ -1373,6 +1375,99 @@ function PlayPageClient() {
       Artplayer.PLAYBACK_RATE = [0.5, 0.75, 1, 1.25, 1.5, 2, 3];
       Artplayer.USE_RAF = true;
 
+      // 投屏：AirPlay（Safari）→ Chromecast 默认接收器 → Remote Playback → 复制地址兜底
+      const castToTv = () => {
+        const art = artPlayerRef.current;
+        if (!art) return;
+        const video = art.video as any;
+        const notice = (msg: string) => {
+          art.notice.show = msg;
+        };
+        // AirPlay
+        if (typeof video.webkitShowPlaybackTargetPicker === 'function') {
+          try {
+            video.webkitShowPlaybackTargetPicker();
+            return;
+          } catch {
+            /* 继续尝试其他方式 */
+          }
+        }
+        const startCast = () => {
+          const cast = (window as any).cast;
+          const chromeCast = (window as any).chrome?.cast;
+          if (!cast?.framework || !chromeCast) return false;
+          try {
+            const context = cast.framework.CastContext.getInstance();
+            context.setOptions({
+              receiverApplicationId: 'CC1AD845',
+              autoJoinPolicy: chromeCast.AutoJoinPolicy.ORIGIN_SCOPED,
+            });
+            context
+              .requestSession()
+              .then((session: any) => {
+                const mediaInfo = new chromeCast.media.MediaInfo(
+                  videoUrl,
+                  'application/x-mpegURL'
+                );
+                mediaInfo.metadata = new chromeCast.media.GenericMediaMetadata();
+                mediaInfo.metadata.title = videoTitleRef.current || 'MoonTV';
+                const request = new chromeCast.media.LoadRequest(mediaInfo);
+                request.currentTime = art.currentTime || 0;
+                return session.loadMedia(request);
+              })
+              .then(() => {
+                art.pause();
+                notice('已投屏到电视，电视上继续播放');
+              })
+              .catch(() => notice('投屏失败，请确认电视与手机在同一 Wi-Fi'));
+            return true;
+          } catch {
+            return false;
+          }
+        };
+        if ((window as any).chrome?.cast) {
+          if (startCast()) return;
+        }
+        // 尝试加载 Cast SDK 后再投屏
+        if ((window as any).chrome && !(window as any).__castSdkLoading) {
+          (window as any).__castSdkLoading = true;
+          (window as any).__onGCastApiAvailable = (available: boolean) => {
+            if (available && startCast()) return;
+            fallbackCast();
+          };
+          const script = document.createElement('script');
+          script.src =
+            'https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1';
+          script.onerror = () => fallbackCast();
+          document.head.appendChild(script);
+          return;
+        }
+        fallbackCast();
+
+        function fallbackCast() {
+          if (video.remote && typeof video.remote.prompt === 'function') {
+            video.remote
+              .prompt()
+              .then(() => notice('已连接投屏设备'))
+              .catch(() => copyCastUrl());
+            return;
+          }
+          copyCastUrl();
+        }
+        function copyCastUrl() {
+          if (navigator.clipboard?.writeText) {
+            navigator.clipboard
+              .writeText(videoUrl)
+              .then(() =>
+                notice('已复制播放地址，可粘贴到电视的投屏应用播放')
+              )
+              .catch(() => notice('当前浏览器不支持投屏'));
+          } else {
+            notice('当前浏览器不支持投屏');
+          }
+        }
+      };
+
       artPlayerRef.current = new Artplayer({
         container: artRef.current,
         url: videoUrl,
@@ -1622,6 +1717,15 @@ function PlayPageClient() {
         // 控制栏配置
         controls: [
           {
+            position: 'right',
+            index: 21,
+            html: '<i class="art-icon flex"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 18v3h3c0-1.66-1.34-3-3-3zm0-4v2c2.76 0 5 2.24 5 5h2c0-3.87-3.13-7-7-7zm0-4v2c4.97 0 9 4.03 9 9h2c0-6.08-4.93-11-11-11zm20-7H3c-1.1 0-2 .9-2 2v3h2V5h18v14h-7v2h7c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z" fill="currentColor"/></svg></i>',
+            tooltip: '投屏到电视',
+            click: function () {
+              castToTv();
+            },
+          },
+          {
             position: 'left',
             index: 13,
             html: '<i class="art-icon flex"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" fill="currentColor"/></svg></i>',
@@ -1636,6 +1740,81 @@ function PlayPageClient() {
       // 监听播放器事件
       artPlayerRef.current.on('ready', () => {
         setError(null);
+        const art = artPlayerRef.current;
+        const video = art?.video as HTMLVideoElement | undefined;
+        const container = artRef.current;
+        if (!art || !video || !container) return;
+
+        // 长按 2 倍速：按住 0.5 秒进入，松开恢复；长按后的点击不触发暂停
+        let pressTimer: ReturnType<typeof setTimeout> | null = null;
+        let longPressActive = false;
+        let suppressClick = false;
+        const startPress = () => {
+          if (video.paused) return;
+          pressTimer = setTimeout(() => {
+            longPressActive = true;
+            suppressClick = true;
+            video.playbackRate = 2;
+            art.notice.show = '2 倍速播放中，松开恢复';
+          }, 500);
+        };
+        const endPress = () => {
+          if (pressTimer) clearTimeout(pressTimer);
+          pressTimer = null;
+          if (longPressActive) {
+            longPressActive = false;
+            video.playbackRate = lastPlaybackRateRef.current || 1;
+            setTimeout(() => {
+              suppressClick = false;
+            }, 350);
+          }
+        };
+        const clickGuard = (e: Event) => {
+          if (suppressClick) {
+            e.stopPropagation();
+            e.preventDefault();
+          }
+        };
+        video.addEventListener('touchstart', startPress, { passive: true });
+        video.addEventListener('touchend', endPress);
+        video.addEventListener('touchcancel', endPress);
+        video.addEventListener('mousedown', startPress);
+        video.addEventListener('mouseup', endPress);
+        video.addEventListener('mouseleave', endPress);
+        container.addEventListener('click', clickGuard, true);
+        art.on('destroy', () => {
+          container.removeEventListener('click', clickGuard, true);
+        });
+      });
+
+      // 下一集预加载：距结尾 90 秒时预热下一集播放列表与连接
+      artPlayerRef.current.on('video:timeupdate', () => {
+        const now = Date.now();
+        if (now - lastPreloadCheckRef.current < 5000) return;
+        lastPreloadCheckRef.current = now;
+        const art = artPlayerRef.current;
+        if (!art) return;
+        const duration = art.duration || 0;
+        const currentTime = art.currentTime || 0;
+        if (duration < 120 || currentTime < duration - 90) return;
+        const nextIndex = currentEpisodeIndexRef.current + 1;
+        const nextUrl = detailRef.current?.episodes?.[nextIndex];
+        if (!nextUrl) return;
+        const key = `${currentSourceRef.current}-${currentIdRef.current}-${nextIndex}`;
+        if (preloadedForRef.current === key) return;
+        preloadedForRef.current = key;
+        try {
+          const host = new URL(nextUrl).origin;
+          const link = document.createElement('link');
+          link.rel = 'preconnect';
+          link.href = host;
+          document.head.appendChild(link);
+        } catch {
+          /* ignore */
+        }
+        fetch(nextUrl, { mode: 'no-cors', credentials: 'omit' }).catch(
+          () => undefined
+        );
       });
 
       artPlayerRef.current.on('video:volumechange', () => {
