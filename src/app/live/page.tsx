@@ -96,6 +96,7 @@ function LiveContent() {
   const currentRef = useRef<LiveChannel | null>(null);
   const watchdogRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const candidateStartRef = useRef(0);
+  const selectSeqRef = useRef(0);
   const playingRef = useRef(false);
 
   // ---------- 频道数据 ----------
@@ -265,19 +266,61 @@ function LiveContent() {
   }, []);
 
   const selectChannel = useCallback(
-    (ch: LiveChannel) => {
+    async (ch: LiveChannel) => {
       setCurrent(ch);
       currentRef.current = ch;
       setChannelError('');
-      candidatesRef.current = playCandidates(ch.urls, ch.name);
       try {
         localStorage.setItem(LAST_KEY, ch.name);
       } catch {
         /* ignore */
       }
-      tryCandidate(0);
       window.scrollTo({ top: 0, behavior: 'smooth' });
       document.body.scrollTo({ top: 0, behavior: 'smooth' });
+      const seq = ++selectSeqRef.current;
+      // 先并行预检各线路，把能播的排最前，避免逐条试错
+      let ordered = playCandidates(ch.urls, ch.name);
+      try {
+        const resp = await fetch('/api/iptv-probe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ urls: ch.urls }),
+        });
+        const data = (await resp.json()) as {
+          results?: { url: string; ok: boolean; cors: boolean }[];
+        };
+        if (seq !== selectSeqRef.current) return; // 已切到别的频道
+        if (data.results && data.results.length > 0) {
+          const byUrl = new Map(data.results.map((r) => [r.url, r]));
+          const scored = ch.urls.map((u) => {
+            const r = byUrl.get(u);
+            const direct =
+              u.startsWith('https://') && r?.ok && r?.cors
+                ? u
+                : null;
+            const proxied = r?.ok
+              ? `/api/iptv-proxy?u=${encodeURIComponent(u)}`
+              : null;
+            return { u, direct, proxied, ok: !!r?.ok };
+          });
+          const front: string[] = [];
+          for (const item of scored) if (item.direct) front.push(item.direct);
+          for (const item of scored) {
+            if (item.proxied && !front.includes(item.proxied)) {
+              front.push(item.proxied);
+            }
+          }
+          ordered = [
+            ...front,
+            ...ordered.filter((c) => !front.includes(c)),
+          ];
+        }
+      } catch {
+        /* 预检失败就按原顺序试 */
+      }
+      if (seq !== selectSeqRef.current) return;
+      candidatesRef.current = ordered;
+      tryCandidate(0);
     },
     [tryCandidate]
   );

@@ -44,6 +44,8 @@ const SOURCES: { tag: string; url: string; cap?: number }[] = [
   { tag: 'mo', url: 'https://raw.githubusercontent.com/iptv-org/iptv/master/streams/mo.m3u' },
   { tag: 'tw', url: 'https://raw.githubusercontent.com/iptv-org/iptv/master/streams/tw.m3u' },
   { tag: 'burning', url: 'https://raw.githubusercontent.com/BurningC4/Chinese-IPTV/master/TV-IPV4.m3u' },
+  { tag: 'cn', url: 'https://raw.githubusercontent.com/jk2024988/TV2024/main/A005HB.m3u' },
+  { tag: 'cn', url: 'https://raw.githubusercontent.com/jk2024988/TV2024/main/02655.m3u' },
   { tag: 'yuechan', url: 'https://raw.githubusercontent.com/YueChan/Live/main/IPTV.m3u' },
   { tag: 'fan', url: 'https://raw.githubusercontent.com/fanmingming/live/main/tv/m3u/index.m3u' },
 ];
