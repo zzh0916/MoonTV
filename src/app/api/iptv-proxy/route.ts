@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 
+import { tunnelFetch } from '@/lib/vless';
+
 export const runtime = 'edge';
 
 /**
@@ -78,65 +80,45 @@ function rewritePlaylist(text: string, baseUrl: string, origin: string): string 
     .join('\n');
 }
 
-const CF_FETCH_PORTS = new Set([
-  '',
-  '80',
-  '443',
-  '8080',
-  '8443',
-  '2052',
-  '2053',
-  '2082',
-  '2083',
-  '2086',
-  '2087',
-  '2095',
-  '2096',
-]);
-
-function relayPassthrough(relayed: Response): Response {
-  const headers = new Headers();
-  const ctype = relayed.headers.get('content-type') || 'video/MP2T';
-  headers.set('Content-Type', ctype);
-  headers.set(
-    'Cache-Control',
-    ctype.includes('mpegurl') ? 'no-store' : 'public, max-age=60'
-  );
-  const cl = relayed.headers.get('content-length');
-  if (cl) headers.set('Content-Length', cl);
-  const cr = relayed.headers.get('content-range');
-  if (cr) headers.set('Content-Range', cr);
-  return new Response(relayed.body, { status: relayed.status, headers });
-}
-
-async function fetchViaRelay(
+async function tunnelPassthrough(
   target: URL,
   reqUrl: URL,
   range: string | null
 ): Promise<Response | null> {
-  const relayUrl = process.env.RELAY_URL;
-  const relayKey = process.env.RELAY_KEY;
-  if (!relayUrl || !relayKey) return null;
-  const cb = `${reqUrl.origin}/api/iptv-proxy?u=`;
-  const relayTarget = `${relayUrl.replace(/\/$/, '')}/r?u=${encodeURIComponent(
-    target.toString()
-  )}&cb=${encodeURIComponent(cb)}`;
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 25000);
-  try {
-    const headers: Record<string, string> = { 'X-Relay-Key': relayKey };
-    if (range) headers.Range = range;
-    const resp = await fetch(relayTarget, {
-      headers,
-      signal: controller.signal,
-    });
-    if (!resp.ok && resp.status !== 206) return null;
-    return resp;
-  } catch {
+  const resp = await tunnelFetch(target, range);
+  if (!resp) return null;
+  if (resp.status !== 200 && resp.status !== 206) {
+    try {
+      await resp.body.cancel();
+    } catch {
+      // ignore
+    }
     return null;
-  } finally {
-    clearTimeout(timer);
   }
+  const ctype = resp.headers.get('content-type') || '';
+  const looksPlaylist =
+    ctype.includes('mpegurl') ||
+    target.pathname.toLowerCase().endsWith('.m3u8');
+  if (looksPlaylist) {
+    const text = await new Response(resp.body).text();
+    if (text.includes('#EXTM3U')) {
+      const rewritten = rewritePlaylist(text, target.toString(), reqUrl.origin);
+      return new NextResponse(rewritten, {
+        headers: {
+          'Content-Type': 'application/vnd.apple.mpegurl',
+          'Cache-Control': 'no-store',
+        },
+      });
+    }
+  }
+  const headers = new Headers();
+  headers.set('Content-Type', ctype || 'video/MP2T');
+  headers.set('Cache-Control', 'public, max-age=60');
+  const cl = resp.headers.get('content-length');
+  if (cl) headers.set('Content-Length', cl);
+  const cr = resp.headers.get('content-range');
+  if (cr) headers.set('Content-Range', cr);
+  return new Response(resp.body, { status: resp.status, headers });
 }
 
 export async function GET(request: Request) {
@@ -146,35 +128,14 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: 'invalid_url' }, { status: 400 });
   }
 
-  // 非标准端口 CF 直连必失败，直接走 VPS 中继
-  if (!CF_FETCH_PORTS.has(target.port)) {
-    const relayed = await fetchViaRelay(
+  // http 目标优先走 VLESS 隧道（任意端口、VPS 出口），失败再回退 CF 直连
+  if (target.protocol === 'http:') {
+    const tunneled = await tunnelPassthrough(
       target,
       reqUrl,
       request.headers.get('range')
     );
-    if (relayed) {
-      const headers = new Headers();
-      headers.set(
-        'Content-Type',
-        relayed.headers.get('content-type') || 'video/MP2T'
-      );
-      headers.set(
-        'Cache-Control',
-        relayed.headers.get('content-type')?.includes('mpegurl')
-          ? 'no-store'
-          : 'public, max-age=60'
-      );
-      const cl = relayed.headers.get('content-length');
-      if (cl) headers.set('Content-Length', cl);
-      const cr = relayed.headers.get('content-range');
-      if (cr) headers.set('Content-Range', cr);
-      return new Response(relayed.body, {
-        status: relayed.status,
-        headers,
-      });
-    }
-    return NextResponse.json({ error: 'relay_unavailable' }, { status: 502 });
+    if (tunneled) return tunneled;
   }
 
   const controller = new AbortController();
@@ -195,23 +156,11 @@ export async function GET(request: Request) {
     });
   } catch {
     clearTimeout(timer);
-    const relayed = await fetchViaRelay(
-      target,
-      reqUrl,
-      request.headers.get('range')
-    );
-    if (relayed) return relayPassthrough(relayed);
     return NextResponse.json({ error: 'fetch_failed' }, { status: 502 });
   }
   clearTimeout(timer);
 
   if (!upstream.ok && upstream.status !== 206) {
-    const relayed = await fetchViaRelay(
-      target,
-      reqUrl,
-      request.headers.get('range')
-    );
-    if (relayed) return relayPassthrough(relayed);
     return NextResponse.json(
       { error: `upstream_${upstream.status}` },
       { status: 502 }
