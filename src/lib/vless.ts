@@ -109,6 +109,7 @@ export interface TunnelResponse {
   status: number;
   headers: Map<string, string>;
   body: ReadableStream<Uint8Array>;
+  finalUrl: string;
 }
 
 async function tunnelOnce(
@@ -250,7 +251,7 @@ async function tunnelOnce(
           headDone = true;
           clearTimeout(timer);
           settled = true;
-          resolve({ status, headers, body: stream });
+          resolve({ status, headers, body: stream, finalUrl: target.toString() });
           const rest = headBuf.slice(sep + 4);
           if (rest.length > 0) await processBody(rest);
           return;
@@ -333,6 +334,7 @@ export async function tunnelFetch(
     } catch {
       return null;
     }
+    resp.finalUrl = current.toString();
     if (resp.status >= 300 && resp.status < 400) {
       const loc = resp.headers.get('location');
       // 排空重定向响应体
@@ -366,7 +368,7 @@ export async function tunnelProbe(url: string): Promise<boolean> {
   } catch {
     return false;
   }
-  const resp = await tunnelFetch(target, null, 7000);
+  const resp = await tunnelFetch(target, null, 10000);
   if (!resp || resp.status !== 200) return false;
   const reader = resp.body.getReader();
   let text = '';
@@ -385,7 +387,12 @@ export async function tunnelProbe(url: string): Promise<boolean> {
     // ignore
   }
   if (!text.includes('#EXTM3U')) return false;
-  const finalBase = target;
+  let finalBase = target;
+  try {
+    finalBase = new URL(resp.finalUrl);
+  } catch {
+    // ignore
+  }
   let playlistText = text;
   let base = finalBase;
   if (playlistText.includes('#EXT-X-STREAM-INF')) {
@@ -399,9 +406,14 @@ export async function tunnelProbe(url: string): Promise<boolean> {
     } catch {
       return false;
     }
-    const vresp = await tunnelFetch(base, null, 7000);
+    const vresp = await tunnelFetch(base, null, 10000);
     if (!vresp || vresp.status !== 200) return false;
     playlistText = await new Response(vresp.body).text();
+    try {
+      base = new URL(vresp.finalUrl);
+    } catch {
+      // ignore
+    }
   }
   const segment = playlistText
     .split('\n')
@@ -410,7 +422,7 @@ export async function tunnelProbe(url: string): Promise<boolean> {
   if (!segment) return false;
   try {
     const segUrl = new URL(segment, base);
-    const sresp = await tunnelFetch(segUrl, 'bytes=0-65535', 7000);
+    const sresp = await tunnelFetch(segUrl, 'bytes=0-65535', 10000);
     if (!sresp) return false;
     const ok = sresp.status === 200 || sresp.status === 206;
     try {
