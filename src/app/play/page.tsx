@@ -27,6 +27,9 @@ import {
   getVideoResolutionFromM3u8,
   parseSpeedKbps,
   processImageUrl,
+  adjustedScore,
+  recordSourceFail,
+  recordSourceSuccess,
   scoreVideoInfo,
   setCachedSpeed,
   VideoProbeInfo,
@@ -257,8 +260,8 @@ function PlayPageClient() {
       );
       ok.sort(
         (a, b) =>
-          scoreVideoInfo(b.testResult, maxSpeed) -
-          scoreVideoInfo(a.testResult, maxSpeed)
+          adjustedScore(b.testResult, maxSpeed, b.source.source) -
+          adjustedScore(a.testResult, maxSpeed, a.source.source)
       );
       return ok[0].source;
     };
@@ -974,13 +977,19 @@ function PlayPageClient() {
   const fallbackToNextSource = useCallback(() => {
     const curKey = `${currentSourceRef.current}-${currentIdRef.current}`;
     triedSourcesRef.current.add(curKey);
+    // 记一次失败：这个源以后选源时排得更靠后
+    if (currentSourceRef.current) recordSourceFail(currentSourceRef.current);
     const candidates = availableSourcesRef.current
       .filter((src) => !triedSourcesRef.current.has(`${src.source}-${src.id}`))
       .sort((a, b) => {
         const ia = precomputedVideoInfoRef.current.get(`${a.source}-${a.id}`);
         const ib = precomputedVideoInfoRef.current.get(`${b.source}-${b.id}`);
-        const sa = ia ? scoreVideoInfo(ia, parseSpeedKbps(ia.loadSpeed)) : -1;
-        const sb = ib ? scoreVideoInfo(ib, parseSpeedKbps(ib.loadSpeed)) : -1;
+        const sa = ia
+          ? adjustedScore(ia, parseSpeedKbps(ia.loadSpeed), a.source)
+          : -1;
+        const sb = ib
+          ? adjustedScore(ib, parseSpeedKbps(ib.loadSpeed), b.source)
+          : -1;
         return sb - sa;
       });
     const next = candidates[0];
@@ -1449,6 +1458,10 @@ function PlayPageClient() {
             const onPlaying = () => {
               startedPlaying = true;
               clearTimeout(watchdog);
+              // 播放成功：这个源的失败计数减一
+              if (currentSourceRef.current) {
+                recordSourceSuccess(currentSourceRef.current);
+              }
               video.removeEventListener('playing', onPlaying);
             };
             video.addEventListener('playing', onPlaying);

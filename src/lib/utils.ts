@@ -189,6 +189,73 @@ export function scoreVideoInfo(
   return qualityScore * 0.4 + speedScore * 0.4 + pingScore * 0.2;
 }
 
+// ---------- 播放失败学习（localStorage） ----------
+// 记录每个源站的实际播放失败次数：越失败的源选源时排得越靠后，
+// 播放成功一次减一，7 天前的记录自动失效。只存源 key 与次数，不含个人信息。
+const SOURCE_FAIL_KEY = 'moontv_source_fails_v1';
+const SOURCE_FAIL_TTL = 7 * 24 * 60 * 60 * 1000;
+
+interface SourceFailRecord {
+  fails: number;
+  last: number;
+}
+
+function readSourceFails(): Record<string, SourceFailRecord> {
+  try {
+    const raw = localStorage.getItem(SOURCE_FAIL_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as Record<string, SourceFailRecord>;
+    const now = Date.now();
+    const fresh: Record<string, SourceFailRecord> = {};
+    for (const [k, v] of Object.entries(parsed)) {
+      if (v && now - v.last < SOURCE_FAIL_TTL && v.fails > 0) fresh[k] = v;
+    }
+    return fresh;
+  } catch {
+    return {};
+  }
+}
+
+export function recordSourceFail(sourceKey: string): void {
+  try {
+    const all = readSourceFails();
+    const prev = all[sourceKey];
+    all[sourceKey] = { fails: (prev?.fails || 0) + 1, last: Date.now() };
+    localStorage.setItem(SOURCE_FAIL_KEY, JSON.stringify(all));
+  } catch {
+    /* ignore */
+  }
+}
+
+export function recordSourceSuccess(sourceKey: string): void {
+  try {
+    const all = readSourceFails();
+    const prev = all[sourceKey];
+    if (!prev) return;
+    if (prev.fails <= 1) delete all[sourceKey];
+    else all[sourceKey] = { fails: prev.fails - 1, last: Date.now() };
+    localStorage.setItem(SOURCE_FAIL_KEY, JSON.stringify(all));
+  } catch {
+    /* ignore */
+  }
+}
+
+/** 失败惩罚分：每次失败扣 15 分，最多扣 45 分 */
+export function sourceFailPenalty(sourceKey: string): number {
+  const rec = readSourceFails()[sourceKey];
+  return rec ? Math.min(45, rec.fails * 15) : 0;
+}
+
+/** 综合评分减去失败惩罚后的排序分 */
+export function adjustedScore(
+  info: VideoProbeInfo,
+  maxSpeedKbps: number,
+  sourceKey: string
+): number {
+  const base = scoreVideoInfo(info, maxSpeedKbps);
+  return base < 0 ? base : base - sourceFailPenalty(sourceKey);
+}
+
 // 按主机缓存测速结果（sessionStorage，30 分钟有效），重复选源时秒开
 const SPEED_CACHE_KEY = 'moontv_speed_cache_v1';
 const SPEED_CACHE_TTL = 30 * 60 * 1000;
