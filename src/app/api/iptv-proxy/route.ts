@@ -85,7 +85,17 @@ async function tunnelPassthrough(
   reqUrl: URL,
   range: string | null
 ): Promise<Response | null> {
-  const resp = await tunnelFetch(target, range);
+  let resp = await tunnelFetch(target, range);
+  if (!resp || (resp.status !== 200 && resp.status !== 206)) {
+    if (resp) {
+      try {
+        await resp.body.cancel();
+      } catch {
+        // ignore
+      }
+    }
+    resp = await tunnelFetch(target, range);
+  }
   if (!resp) return null;
   if (resp.status !== 200 && resp.status !== 206) {
     try {
