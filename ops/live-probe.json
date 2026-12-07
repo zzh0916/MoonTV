@@ -1,4 +1,4403 @@
 {
-  "generatedAt": "2026-12-07T15:05:58.940Z",
-  "results": {}
+  "generatedAt": "2026-12-07T15:22:04.730Z",
+  "results": {
+    "360": {
+      "ok": false,
+      "okUrls": []
+    },
+    "CCTV-1 综合": {
+      "ok": true,
+      "okUrls": [
+        "http://74.91.26.218:82/live/cctv1hd.m3u8"
+      ],
+      "ms": 5
+    },
+    "CCTV-2 财经": {
+      "ok": true,
+      "okUrls": [
+        "http://74.91.26.218:82/live/cctv2hd.m3u8"
+      ],
+      "ms": 343
+    },
+    "CCTV-3 综艺": {
+      "ok": false,
+      "okUrls": []
+    },
+    "CCTV-4 中文国际": {
+      "ok": false,
+      "okUrls": []
+    },
+    "CCTV-5 体育": {
+      "ok": false,
+      "okUrls": []
+    },
+    "CCTV-5+ 体育赛事": {
+      "ok": false,
+      "okUrls": []
+    },
+    "CCTV-6 电影": {
+      "ok": false,
+      "okUrls": []
+    },
+    "CCTV-7 国防军事": {
+      "ok": true,
+      "okUrls": [
+        "http://74.91.26.218:82/live/cctv7hd.m3u8"
+      ],
+      "ms": 26
+    },
+    "CCTV-8 电视剧": {
+      "ok": true,
+      "okUrls": [
+        "http://192.151.150.154/live/cctv8k.m3u8",
+        "http://74.91.26.218:82/live/cctv8hd.m3u8"
+      ],
+      "ms": 398
+    },
+    "CCTV-9 纪录": {
+      "ok": false,
+      "okUrls": []
+    },
+    "CCTV-10 科教": {
+      "ok": true,
+      "okUrls": [
+        "http://74.91.26.218:82/live/cctv10hd.m3u8"
+      ],
+      "ms": 2
+    },
+    "CCTV-16 奥林匹克": {
+      "ok": false,
+      "okUrls": []
+    },
+    "CCTV-17 农业农村": {
+      "ok": true,
+      "okUrls": [
+        "http://74.91.26.218:82/live/cctv17hd.m3u8"
+      ],
+      "ms": 1
+    },
+    "CCTV+ 1": {
+      "ok": true,
+      "okUrls": [
+        "https://cd-live-stream.news.cctvplus.com/live/smil:CHANNEL1.smil/playlist.m3u8",
+        "https://cd-live-stream.news.cctvplus.com/live/smil:CHANNEL2.smil/playlist.m3u8"
+      ],
+      "ms": 1696
+    },
+    "CCTV-Billiards": {
+      "ok": true,
+      "okUrls": [
+        "http://38.75.136.137:98/gslb/dsdqpub/ystq.m3u8?auth=testpub"
+      ],
+      "ms": 1
+    },
+    "CCTV-Culture of Quality SD": {
+      "ok": true,
+      "okUrls": [
+        "http://38.75.136.137:98/gslb/dsdqpub/ysjp.m3u8?auth=testpub"
+      ],
+      "ms": 2
+    },
+    "CCTV-Golf & Tennis": {
+      "ok": true,
+      "okUrls": [
+        "http://38.75.136.137:98/gslb/dsdqpub/gefwq.m3u8?auth=testpub"
+      ],
+      "ms": 2
+    },
+    "CCTV-Health": {
+      "ok": true,
+      "okUrls": [
+        "http://38.75.136.137:98/gslb/dsdqpub/wsjk.m3u8?auth=testpub"
+      ],
+      "ms": 2
+    },
+    "CCTV-Nostalgia Theater": {
+      "ok": true,
+      "okUrls": [
+        "http://38.75.136.137:98/gslb/dsdqpub/hjjc.m3u8?auth=testpub"
+      ],
+      "ms": 2
+    },
+    "CCTV-Storm Football": {
+      "ok": true,
+      "okUrls": [
+        "http://38.75.136.137:98/gslb/dsdqpub/fyzq.m3u8?auth=testpub"
+      ],
+      "ms": 2
+    },
+    "CCTV-11 戏曲": {
+      "ok": true,
+      "okUrls": [
+        "http://74.91.26.218:82/live/cctv11hd.m3u8"
+      ],
+      "ms": 2
+    },
+    "CCTV-12 社会与法": {
+      "ok": true,
+      "okUrls": [
+        "http://74.91.26.218:82/live/cctv12hd.m3u8"
+      ],
+      "ms": 3
+    },
+    "CCTV-13 新闻": {
+      "ok": true,
+      "okUrls": [
+        "http://74.91.26.218:82/live/cctv13hd.m3u8"
+      ],
+      "ms": 1
+    },
+    "CCTV-14 少儿": {
+      "ok": true,
+      "okUrls": [
+        "http://74.91.26.218:82/live/cctv14hd.m3u8"
+      ],
+      "ms": 1
+    },
+    "CCTV-15 音乐": {
+      "ok": true,
+      "okUrls": [
+        "http://74.91.26.218:82/live/cctv15hd.m3u8"
+      ],
+      "ms": 1
+    },
+    "中央十四套移动": {
+      "ok": false,
+      "okUrls": []
+    },
+    "中央十七套移动": {
+      "ok": false,
+      "okUrls": []
+    },
+    "安徽卫视": {
+      "ok": true,
+      "okUrls": [
+        "https://restream.pdtvhd.com/memfs/c1cd2ed0-3b2b-4c25-af98-a7fb0b1eb130.m3u8"
+      ],
+      "ms": 3002
+    },
+    "北京卫视": {
+      "ok": false,
+      "okUrls": []
+    },
+    "北京卫视剧场": {
+      "ok": true,
+      "okUrls": [
+        "http://36.110.54.118:866/hls/20/index.m3u8"
+      ],
+      "ms": 2
+    },
+    "兵团卫视": {
+      "ok": false,
+      "okUrls": []
+    },
+    "CCTV-Storm Music": {
+      "ok": true,
+      "okUrls": [
+        "http://38.75.136.137:98/gslb/dsdqpub/fyyy.m3u8?auth=testpub"
+      ],
+      "ms": 2
+    },
+    "CCTV-Storm Theater": {
+      "ok": true,
+      "okUrls": [
+        "http://38.75.136.137:98/gslb/dsdqpub/fyjc.m3u8?auth=testpub"
+      ],
+      "ms": 2
+    },
+    "CCTV-The First Theater": {
+      "ok": true,
+      "okUrls": [
+        "http://38.75.136.137:98/gslb/dsdqpub/dyjc.m3u8?auth=testpub"
+      ],
+      "ms": 2
+    },
+    "CCTV-Weapon & Technology": {
+      "ok": true,
+      "okUrls": [
+        "http://38.75.136.137:98/gslb/dsdqpub/gfjs.m3u8?auth=testpub"
+      ],
+      "ms": 3
+    },
+    "CCTV-Women's Fashion SD": {
+      "ok": true,
+      "okUrls": [
+        "http://38.75.136.137:98/gslb/dsdqpub/nxss.m3u8?auth=testpub"
+      ],
+      "ms": 3
+    },
+    "CCTV-World Geography SD": {
+      "ok": true,
+      "okUrls": [
+        "http://38.75.136.137:98/gslb/dsdqpub/sjdl.m3u8?auth=testpub"
+      ],
+      "ms": 3
+    },
+    "CCTV-新闻": {
+      "ok": true,
+      "okUrls": [
+        "http://221.7.175.154:8445/tsfile/live/1011_1.m3u8?key=txiptv&playlive=1&authid=0"
+      ],
+      "ms": 3
+    },
+    "中央十二套移动": {
+      "ok": false,
+      "okUrls": []
+    },
+    "中央二套移动": {
+      "ok": true,
+      "okUrls": [
+        "http://39.165.39.49:19901/tsfile/live/1002_1.m3u8"
+      ],
+      "ms": 3
+    },
+    "中央四套移动": {
+      "ok": false,
+      "okUrls": []
+    },
+    "中央六套移动": {
+      "ok": false,
+      "okUrls": []
+    },
+    "中央十套移动": {
+      "ok": true,
+      "okUrls": [
+        "http://39.165.39.49:19901/tsfile/live/1010_1.m3u8"
+      ],
+      "ms": 3
+    },
+    "重庆卫视": {
+      "ok": false,
+      "okUrls": []
+    },
+    "东方卫视": {
+      "ok": false,
+      "okUrls": []
+    },
+    "东方卫视***": {
+      "ok": false,
+      "okUrls": []
+    },
+    "东方卫视4K": {
+      "ok": true,
+      "okUrls": [
+        "http://bp-resource-dfl.bestv.cn/148/3/video.m3u8"
+      ],
+      "ms": 6000
+    },
+    "东南卫视": {
+      "ok": false,
+      "okUrls": []
+    },
+    "甘肃卫视": {
+      "ok": false,
+      "okUrls": []
+    },
+    "广西卫视": {
+      "ok": false,
+      "okUrls": []
+    },
+    "贵州卫视": {
+      "ok": false,
+      "okUrls": []
+    },
+    "海南卫视": {
+      "ok": false,
+      "okUrls": []
+    },
+    "河北卫视": {
+      "ok": false,
+      "okUrls": []
+    },
+    "河南卫视": {
+      "ok": false,
+      "okUrls": []
+    },
+    "黑龙江卫视": {
+      "ok": false,
+      "okUrls": []
+    },
+    "黑龙卫视": {
+      "ok": false,
+      "okUrls": []
+    },
+    "湖北卫视": {
+      "ok": false,
+      "okUrls": []
+    },
+    "湖南卫视": {
+      "ok": false,
+      "okUrls": []
+    },
+    "湖南卫视4k": {
+      "ok": true,
+      "okUrls": [
+        "http://hlsal-ldvt.qing.mgtv.com/nn_live/nn_x64/Y2RuZXhfaWQ9YWxfaGxzX2xkdnQmZT02OTE0NjA0JnY9MSZpZD1ITldTWkdTVCZzPTcwN2RiYTc2YzJjNmJmMTQ4MmUyZGYzOWU2NWM3YWFi/HNWSZGST.m3u8",
+        "http://hlsal-ldvt.qing.mgtv.com/nn_live/nn_x64/dWlwPTEyNy4wLjAuMSZ1aWQ9cWluZy1jbXMmbm5fdGltZXpvbmU9OCZjZG5leF9pZD1hbF9obHNfbGR2dCZ1dWlkPTliODY4NmU5ZTM2YzYwMmMmZT02OTE0NjA0JnY9MSZpZD1ITldTWkdTVCZzPTcwN2RiYTc2YzJjNmJmMTQ4MmUyZGYzOWU2NWM3YWFi/HNWSZGST.m3u8"
+      ],
+      "ms": 4105
+    },
+    "湖南卫视4K******": {
+      "ok": true,
+      "okUrls": [
+        "https://hlsal-ldvt.qing.mgtv.com/nn_live/nn_x64/dWlwPTEyNy4wLjAuMSZ1aWQ9cWluZy1jbXMmbm5fdGltZXpvbmU9OCZjZG5leF9pZD1hbF9obHNfbGR2dCZ1dWlkPTliODY4NmU5ZTM2YzYwMmMmZT02OTE0NjA0JnY9MSZpZD1ITldTWkdTVCZzPTcwN2RiYTc2YzJjNmJmMTQ4MmUyZGYzOWU2NWM3YWFi/HNWSZGST.m3u8"
+      ],
+      "ms": 4117
+    },
+    "吉林卫视": {
+      "ok": false,
+      "okUrls": []
+    },
+    "江苏卫视": {
+      "ok": false,
+      "okUrls": []
+    },
+    "江西卫视": {
+      "ok": false,
+      "okUrls": []
+    },
+    "康巴卫视": {
+      "ok": false,
+      "okUrls": []
+    },
+    "辽宁卫视": {
+      "ok": false,
+      "okUrls": []
+    },
+    "内蒙古卫视": {
+      "ok": false,
+      "okUrls": []
+    },
+    "山东卫视": {
+      "ok": false,
+      "okUrls": []
+    },
+    "山西卫视": {
+      "ok": true,
+      "okUrls": [
+        "http://221.7.175.154:8445/tsfile/live/0118_1.m3u8?key=txiptv&playlive=1&authid=0",
+        "http://119.39.9.8:9901/tsfile/live/0118_1.m3u8"
+      ],
+      "ms": 1
+    },
+    "陕西卫视": {
+      "ok": false,
+      "okUrls": []
+    },
+    "四川卫视": {
+      "ok": false,
+      "okUrls": []
+    },
+    "天津卫视": {
+      "ok": false,
+      "okUrls": []
+    },
+    "宁夏卫视": {
+      "ok": false,
+      "okUrls": []
+    },
+    "青海卫视": {
+      "ok": false,
+      "okUrls": []
+    },
+    "三沙卫视": {
+      "ok": false,
+      "okUrls": []
+    },
+    "厦门卫视": {
+      "ok": false,
+      "okUrls": []
+    },
+    "西藏卫视": {
+      "ok": false,
+      "okUrls": []
+    },
+    "新疆卫视": {
+      "ok": false,
+      "okUrls": []
+    },
+    "延边卫视": {
+      "ok": false,
+      "okUrls": []
+    },
+    "云南卫视": {
+      "ok": false,
+      "okUrls": []
+    },
+    "广东卫视": {
+      "ok": true,
+      "okUrls": [
+        "https://h5cul1yar48um3t.wcetv.com/hls/gdsatellite.m3u8"
+      ],
+      "ms": 3887
+    },
+    "广州台": {
+      "ok": true,
+      "okUrls": [
+        "https://tencentplaybusiness.gztv.com/live/zonghes.m3u8"
+      ],
+      "ms": 4477
+    },
+    "河源综合": {
+      "ok": false,
+      "okUrls": []
+    },
+    "嘉佳卡通 (广东)": {
+      "ok": false,
+      "okUrls": []
+    },
+    "深圳卫视": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Chaozhou Public Channel": {
+      "ok": true,
+      "okUrls": [
+        "http://113.64.146.48:1688/hls/4/index.m3u8"
+      ],
+      "ms": 320
+    },
+    "Dongguan Comprehensive News Channel": {
+      "ok": true,
+      "okUrls": [
+        "https://stream.sun0769.com/dgrtv1/mp4tv1_800/index.m3u8"
+      ],
+      "ms": 4101
+    },
+    "浙江卫视": {
+      "ok": true,
+      "okUrls": [
+        "http://ali-m-l.cztv.com/channels/lantian/channel001/1080p.m3u8"
+      ],
+      "ms": 5273
+    },
+    "浙江卫视4K": {
+      "ok": true,
+      "okUrls": [
+        "https://ali-xwl.cztv.com/live/channel4k2160p.m3u8",
+        "http://ali-xwl.cztv.com/live/channel4k2160p.m3u8"
+      ],
+      "ms": 6228
+    },
+    "BRTV 北京卫视": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Ningxia Satellite Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "广东 Ⅰ 韶关公共台": {
+      "ok": false,
+      "okUrls": []
+    },
+    "广东 Ⅰ 韶关综合台": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Celestial Movies": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Hong Kong International Business Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "HOY International Business Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "HOY TV": {
+      "ok": false,
+      "okUrls": []
+    },
+    "HOY资讯台": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Mei Ah Movie Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Pet Club TV": {
+      "ok": true,
+      "okUrls": [
+        "https://petclub-samsungaus.amagi.tv/playlist.m3u8"
+      ],
+      "ms": 2124
+    },
+    "RTHK TV 31 (港台電視31)": {
+      "ok": false,
+      "okUrls": []
+    },
+    "凤凰资讯": {
+      "ok": false,
+      "okUrls": []
+    },
+    "港台电视31": {
+      "ok": false,
+      "okUrls": []
+    },
+    "港台电视32": {
+      "ok": false,
+      "okUrls": []
+    },
+    "港台电视33": {
+      "ok": false,
+      "okUrls": []
+    },
+    "港台电视34": {
+      "ok": false,
+      "okUrls": []
+    },
+    "港台电视35": {
+      "ok": false,
+      "okUrls": []
+    },
+    "耀才財經台": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Asian Drama": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Bloomberg TV Asia": {
+      "ok": true,
+      "okUrls": [
+        "https://bloomberg.com/media-manifest/streams/asia.m3u8"
+      ],
+      "ms": 600
+    },
+    "Bloomberg TV Asia Live Event": {
+      "ok": true,
+      "okUrls": [
+        "https://bloomberg.com/media-manifest/streams/asia-event.m3u8"
+      ],
+      "ms": 629
+    },
+    "BSTV (Hong Kong)": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Foshan News TV": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Guangdong TV America": {
+      "ok": true,
+      "okUrls": [
+        "https://h5cul1yar48um3t.wcetv.com/hls/gdtv.m3u8"
+      ],
+      "ms": 590
+    },
+    "翡翠台": {
+      "ok": false,
+      "okUrls": []
+    },
+    "凤凰卫视": {
+      "ok": true,
+      "okUrls": [
+        "http://221.7.175.154:8445/tsfile/live/1020_1.m3u8?key=txiptv&playlive=1&authid=0"
+      ],
+      "ms": 27
+    },
+    "凤凰卫视中文台": {
+      "ok": false,
+      "okUrls": []
+    },
+    "凤凰卫视资讯台": {
+      "ok": false,
+      "okUrls": []
+    },
+    "凤凰香港": {
+      "ok": false,
+      "okUrls": []
+    },
+    "凤凰中文": {
+      "ok": false,
+      "okUrls": []
+    },
+    "RTHK TV 32 (港台電視32)": {
+      "ok": false,
+      "okUrls": []
+    },
+    "RTHK TV 33 (港台電視33)": {
+      "ok": false,
+      "okUrls": []
+    },
+    "RTHK TV 34 (港台電視34)": {
+      "ok": false,
+      "okUrls": []
+    },
+    "RTHK TV 35 (港台電視35)": {
+      "ok": false,
+      "okUrls": []
+    },
+    "RTHK TV 36 (港台電視36)": {
+      "ok": false,
+      "okUrls": []
+    },
+    "TVBS News": {
+      "ok": false,
+      "okUrls": []
+    },
+    "TVBS News (TVBS新聞台)": {
+      "ok": false,
+      "okUrls": []
+    },
+    "TVBS-Asia": {
+      "ok": true,
+      "okUrls": [
+        "http://38.64.72.148/hls/modn/list/4005/playlist.m3u8"
+      ],
+      "ms": 137
+    },
+    "ViuTV": {
+      "ok": true,
+      "okUrls": [
+        "http://php.jdshipin.com/TVOD/iptv.php?id=viutv"
+      ],
+      "ms": 732
+    },
+    "澳门台": {
+      "ok": false,
+      "okUrls": []
+    },
+    "澳门卫视": {
+      "ok": false,
+      "okUrls": []
+    },
+    "澳视澳门": {
+      "ok": false,
+      "okUrls": []
+    },
+    "TDM Sports Ch. 93": {
+      "ok": false,
+      "okUrls": []
+    },
+    "台视": {
+      "ok": false,
+      "okUrls": []
+    },
+    "唯心電視": {
+      "ok": true,
+      "okUrls": [
+        "https://mobile.ccdntech.com/transcoder/_definst_/vod164_Live/live/chunklist_w1177047531.m3u8"
+      ],
+      "ms": 1251
+    },
+    "Animax Asia Taiwan": {
+      "ok": false,
+      "okUrls": []
+    },
+    "AXN Asia Taiwan": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Beautiful Life TV": {
+      "ok": true,
+      "okUrls": [
+        "https://5ddce30eb4b55.streamlock.net/bltvhd/bltv1/playlist.m3u8"
+      ],
+      "ms": 1236
+    },
+    "CGNTV Chinese": {
+      "ok": true,
+      "okUrls": [
+        "https://d3e05csss9c272.cloudfront.net/out/v1/f0bf71c57581470fb9379f603e8f5d83/CGNWebLiveCN.m3u8"
+      ],
+      "ms": 1200
+    },
+    "Cinemax Asia Taiwan": {
+      "ok": false,
+      "okUrls": []
+    },
+    "CTi Variety": {
+      "ok": false,
+      "okUrls": []
+    },
+    "CTi Variety (中天綜合台)": {
+      "ok": false,
+      "okUrls": []
+    },
+    "CTS News": {
+      "ok": false,
+      "okUrls": []
+    },
+    "CTS News (華視新聞資訊)": {
+      "ok": false,
+      "okUrls": []
+    },
+    "澳视体育": {
+      "ok": false,
+      "okUrls": []
+    },
+    "澳视娱乐": {
+      "ok": false,
+      "okUrls": []
+    },
+    "澳视资讯": {
+      "ok": false,
+      "okUrls": []
+    },
+    "立法會直播 (Legislative Council Live)": {
+      "ok": false,
+      "okUrls": []
+    },
+    "莲花卫视": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Canal Macau Ch. 92": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Directo das Reuniões da Assembleia de Macau": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Ou-Mun Macau Satellite Ch. 96": {
+      "ok": false,
+      "okUrls": []
+    },
+    "TDM Entertainment Ch. 95": {
+      "ok": false,
+      "okUrls": []
+    },
+    "TDM Info. Macau": {
+      "ok": false,
+      "okUrls": []
+    },
+    "TDM Ou Mun Macau Ch. 91": {
+      "ok": false,
+      "okUrls": []
+    },
+    "GOOD TV CH17 大衛鮑森": {
+      "ok": false,
+      "okUrls": []
+    },
+    "GOOD TV CH18 國際講員": {
+      "ok": false,
+      "okUrls": []
+    },
+    "GOOD TV CH2 真理台": {
+      "ok": true,
+      "okUrls": [
+        "https://live.streamingfast.net/osmflivech2.m3u8"
+      ],
+      "ms": 1426
+    },
+    "GOOD TV CH20 恩典時分": {
+      "ok": false,
+      "okUrls": []
+    },
+    "GOOD TV CH21 華語講員": {
+      "ok": false,
+      "okUrls": []
+    },
+    "GOOD TV CH24 劉三講古": {
+      "ok": false,
+      "okUrls": []
+    },
+    "GOOD TV CH27 空中聖經學院": {
+      "ok": false,
+      "okUrls": []
+    },
+    "GOOD TV CH28 現代詩歌": {
+      "ok": false,
+      "okUrls": []
+    },
+    "GOOD TV CH29 經典音樂河": {
+      "ok": false,
+      "okUrls": []
+    },
+    "GOOD TV CH3 真情部落格 短版": {
+      "ok": false,
+      "okUrls": []
+    },
+    "GOOD TV CH30 天堂敬拜": {
+      "ok": false,
+      "okUrls": []
+    },
+    "GOOD TV CH31 福音佈道音樂會": {
+      "ok": false,
+      "okUrls": []
+    },
+    "FTV (民視)": {
+      "ok": false,
+      "okUrls": []
+    },
+    "FTV (Taiwan)": {
+      "ok": false,
+      "okUrls": []
+    },
+    "FTV One": {
+      "ok": false,
+      "okUrls": []
+    },
+    "FTV One (民視第一台)": {
+      "ok": false,
+      "okUrls": []
+    },
+    "FTV Taiwan (民視台灣台)": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Good 2": {
+      "ok": true,
+      "okUrls": [
+        "https://live.streamingfast.net/osmflivech2.m3u8"
+      ],
+      "ms": 1490
+    },
+    "Good TV (Taiwan)": {
+      "ok": true,
+      "okUrls": [
+        "https://live.streamingfast.net/osmflivech1.m3u8"
+      ],
+      "ms": 1513
+    },
+    "GOOD TV CH1 綜合台": {
+      "ok": true,
+      "okUrls": [
+        "https://live.streamingfast.net/osmflivech1.m3u8"
+      ],
+      "ms": 1513
+    },
+    "GOOD TV CH12 維他命施": {
+      "ok": false,
+      "okUrls": []
+    },
+    "GOOD TV CH14 真情部落格": {
+      "ok": false,
+      "okUrls": []
+    },
+    "GOOD TV CH15 真情之夜": {
+      "ok": false,
+      "okUrls": []
+    },
+    "GOOD TV CH16 葉光明": {
+      "ok": false,
+      "okUrls": []
+    },
+    "DaAi 1": {
+      "ok": false,
+      "okUrls": []
+    },
+    "DaAi 2": {
+      "ok": false,
+      "okUrls": []
+    },
+    "DaAi1 (大愛1)": {
+      "ok": false,
+      "okUrls": []
+    },
+    "DaAi2 (大愛2)": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Dali TV": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Dali TV (大立電視台)": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Discovery Asia Taiwan": {
+      "ok": false,
+      "okUrls": []
+    },
+    "EBC Financial News": {
+      "ok": false,
+      "okUrls": []
+    },
+    "EBC Financial News (東森財經新聞台)": {
+      "ok": false,
+      "okUrls": []
+    },
+    "EBC Foreign Movie": {
+      "ok": false,
+      "okUrls": []
+    },
+    "EBC News": {
+      "ok": false,
+      "okUrls": []
+    },
+    "EBC News (東森新聞台)": {
+      "ok": false,
+      "okUrls": []
+    },
+    "GOOD TV CH32 特會系列：禱告與轉化": {
+      "ok": false,
+      "okUrls": []
+    },
+    "GOOD TV CH33 特會系列：研經培靈": {
+      "ok": false,
+      "okUrls": []
+    },
+    "GOOD TV CH38 特會系列：青年特會": {
+      "ok": false,
+      "okUrls": []
+    },
+    "GOOD TV CH40 家庭8點檔轉轉發現愛": {
+      "ok": false,
+      "okUrls": []
+    },
+    "GOOD TV CH45 卡通": {
+      "ok": false,
+      "okUrls": []
+    },
+    "GOOD TV CH47 牧者頻道": {
+      "ok": false,
+      "okUrls": []
+    },
+    "GOOD TV CH49 禱告頻道": {
+      "ok": false,
+      "okUrls": []
+    },
+    "GOOD TV CH5 共享觀點 短版": {
+      "ok": false,
+      "okUrls": []
+    },
+    "GOOD TV CH50 國際講員 中文發音": {
+      "ok": false,
+      "okUrls": []
+    },
+    "GOOD TV CH6 親近神 詩歌音樂": {
+      "ok": false,
+      "okUrls": []
+    },
+    "GOOD TV CH7 禱告大軍 信息": {
+      "ok": false,
+      "okUrls": []
+    },
+    "GOOD TV CH9 愛+好醫生 短版": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Hakka TV": {
+      "ok": true,
+      "okUrls": [
+        "https://h5cul1yar48um3t.wcetv.com/hls/hakkatv.m3u8"
+      ],
+      "ms": 572
+    },
+    "HBO Asia Taiwan": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Indigenous TV": {
+      "ok": false,
+      "okUrls": []
+    },
+    "NTD TV Asia-Pacific": {
+      "ok": true,
+      "okUrls": [
+        "https://live.ntdtv.com/aplive200/playlist.m3u8"
+      ],
+      "ms": 570
+    },
+    "PTS 3": {
+      "ok": false,
+      "okUrls": []
+    },
+    "SET News": {
+      "ok": false,
+      "okUrls": []
+    },
+    "SET News (三立新聞)": {
+      "ok": false,
+      "okUrls": []
+    },
+    "SJTV": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Supreme Master TV": {
+      "ok": true,
+      "okUrls": [
+        "https://lbs-us1.suprememastertv.com/720p.m3u8"
+      ],
+      "ms": 630
+    },
+    "Taiwan Indigenous TV": {
+      "ok": true,
+      "okUrls": [
+        "https://streamipcfapp.akamaized.net/live/_definst_/live_720/key_b1500.m3u8"
+      ],
+      "ms": 3516
+    },
+    "TTV (Taiwan)": {
+      "ok": false,
+      "okUrls": []
+    },
+    "TTV News": {
+      "ok": false,
+      "okUrls": []
+    },
+    "WXTV": {
+      "ok": true,
+      "okUrls": [
+        "https://mobile.ccdntech.com/transcoder/_definst_/vod164_Live/live/chunklist_w1177047531.m3u8"
+      ],
+      "ms": 2876
+    },
+    "爱情喜剧": {
+      "ok": false,
+      "okUrls": []
+    },
+    "安徽 Ⅰ 郎溪综合台": {
+      "ok": false,
+      "okUrls": []
+    },
+    "安徽 Ⅰ 铜陵公共": {
+      "ok": false,
+      "okUrls": []
+    },
+    "安徽 Ⅰ 铜陵综合": {
+      "ok": false,
+      "okUrls": []
+    },
+    "霸州公共頻道": {
+      "ok": false,
+      "okUrls": []
+    },
+    "霸州少兒頻道": {
+      "ok": false,
+      "okUrls": []
+    },
+    "白城新闻综合": {
+      "ok": true,
+      "okUrls": [
+        "https://stream2.jlntv.cn/baicheng1/sd/live.m3u8"
+      ],
+      "ms": 2872
+    },
+    "白山新闻综合": {
+      "ok": true,
+      "okUrls": [
+        "https://stream2.jlntv.cn/baishan1/sd/live.m3u8"
+      ],
+      "ms": 3552
+    },
+    "白银文化教育ᴴᴰ": {
+      "ok": false,
+      "okUrls": []
+    },
+    "百事通体育1": {
+      "ok": false,
+      "okUrls": []
+    },
+    "百事通体育2": {
+      "ok": false,
+      "okUrls": []
+    },
+    "百事通体育3": {
+      "ok": false,
+      "okUrls": []
+    },
+    "百事通体育5": {
+      "ok": false,
+      "okUrls": []
+    },
+    "百事通体育7": {
+      "ok": false,
+      "okUrls": []
+    },
+    "北碚综合": {
+      "ok": false,
+      "okUrls": []
+    },
+    "北京财经": {
+      "ok": false,
+      "okUrls": []
+    },
+    "北京纪实": {
+      "ok": false,
+      "okUrls": []
+    },
+    "北京紀實": {
+      "ok": false,
+      "okUrls": []
+    },
+    "北京青年": {
+      "ok": false,
+      "okUrls": []
+    },
+    "北京衛視": {
+      "ok": false,
+      "okUrls": []
+    },
+    "滨海都市": {
+      "ok": false,
+      "okUrls": []
+    },
+    "滨海新闻": {
+      "ok": false,
+      "okUrls": []
+    },
+    "大冶一套": {
+      "ok": false,
+      "okUrls": []
+    },
+    "电白视窗": {
+      "ok": false,
+      "okUrls": []
+    },
+    "电白综合": {
+      "ok": false,
+      "okUrls": []
+    },
+    "电视指南": {
+      "ok": false,
+      "okUrls": []
+    },
+    "东方财经": {
+      "ok": false,
+      "okUrls": []
+    },
+    "动画王国": {
+      "ok": false,
+      "okUrls": []
+    },
+    "动作电影": {
+      "ok": false,
+      "okUrls": []
+    },
+    "动作电影 高清": {
+      "ok": false,
+      "okUrls": []
+    },
+    "敦煌电视台": {
+      "ok": false,
+      "okUrls": []
+    },
+    "亳州农村": {
+      "ok": false,
+      "okUrls": []
+    },
+    "亳州新聞頻道": {
+      "ok": false,
+      "okUrls": []
+    },
+    "潮妈辣婆": {
+      "ok": false,
+      "okUrls": []
+    },
+    "滁州市广播电视台 公共频道": {
+      "ok": false,
+      "okUrls": []
+    },
+    "滁州市广播电视台 科教频道": {
+      "ok": false,
+      "okUrls": []
+    },
+    "滁州市广播电视台 新闻综合频道": {
+      "ok": false,
+      "okUrls": []
+    },
+    "纯享4K": {
+      "ok": false,
+      "okUrls": []
+    },
+    "哒啵电竞": {
+      "ok": false,
+      "okUrls": []
+    },
+    "哒啵赛事": {
+      "ok": false,
+      "okUrls": []
+    },
+    "大爱海外": {
+      "ok": false,
+      "okUrls": []
+    },
+    "大悟综合": {
+      "ok": false,
+      "okUrls": []
+    },
+    "大冶二套": {
+      "ok": false,
+      "okUrls": []
+    },
+    "黑莓电影": {
+      "ok": false,
+      "okUrls": []
+    },
+    "黑莓动画": {
+      "ok": false,
+      "okUrls": []
+    },
+    "华数": {
+      "ok": false,
+      "okUrls": []
+    },
+    "华亭电视台": {
+      "ok": false,
+      "okUrls": []
+    },
+    "积石山电视台": {
+      "ok": false,
+      "okUrls": []
+    },
+    "吉林市新闻综合": {
+      "ok": true,
+      "okUrls": [
+        "https://stream2.jlntv.cn/jilin1/sd/live.m3u8"
+      ],
+      "ms": 2010
+    },
+    "吉州新聞綜合": {
+      "ok": false,
+      "okUrls": []
+    },
+    "集安综合": {
+      "ok": true,
+      "okUrls": [
+        "https://stream2.jlntv.cn/ja/sd/live.m3u8"
+      ],
+      "ms": 1985
+    },
+    "纪实人文": {
+      "ok": false,
+      "okUrls": []
+    },
+    "继续教育": {
+      "ok": false,
+      "okUrls": []
+    },
+    "家庭剧场": {
+      "ok": false,
+      "okUrls": []
+    },
+    "家庭理财": {
+      "ok": false,
+      "okUrls": []
+    },
+    "发现之旅": {
+      "ok": false,
+      "okUrls": []
+    },
+    "风尚购物": {
+      "ok": false,
+      "okUrls": []
+    },
+    "福山生活": {
+      "ok": false,
+      "okUrls": []
+    },
+    "福州电视台少儿频道 (FZTV-少儿)": {
+      "ok": true,
+      "okUrls": [
+        "http://live.zohi.tv/video/s10001-fztv-4/index.m3u8"
+      ],
+      "ms": 5608
+    },
+    "福州广播电视台都市生活频道 (FZTV-3)": {
+      "ok": true,
+      "okUrls": [
+        "http://live.zohi.tv/video/s10001-fztv-3/index.m3u8"
+      ],
+      "ms": 5078
+    },
+    "福州广播电视台新闻综合频道 (FZTV-1)": {
+      "ok": true,
+      "okUrls": [
+        "http://live.zohi.tv/video/s10001-fztv-1/index.m3u8"
+      ],
+      "ms": 6000
+    },
+    "抚州公共": {
+      "ok": false,
+      "okUrls": []
+    },
+    "撫州綜合頻道": {
+      "ok": false,
+      "okUrls": []
+    },
+    "甘肃公共": {
+      "ok": false,
+      "okUrls": []
+    },
+    "甘肃移动": {
+      "ok": false,
+      "okUrls": []
+    },
+    "高清电影": {
+      "ok": false,
+      "okUrls": []
+    },
+    "高台电视台": {
+      "ok": false,
+      "okUrls": []
+    },
+    "古装剧场": {
+      "ok": false,
+      "okUrls": []
+    },
+    "广水新闻综合": {
+      "ok": false,
+      "okUrls": []
+    },
+    "国学频道": {
+      "ok": false,
+      "okUrls": []
+    },
+    "海西州综合": {
+      "ok": false,
+      "okUrls": []
+    },
+    "邗江资讯": {
+      "ok": false,
+      "okUrls": []
+    },
+    "和政电视台": {
+      "ok": false,
+      "okUrls": []
+    },
+    "鹤壁新闻综合": {
+      "ok": false,
+      "okUrls": []
+    },
+    "鹤峰综合": {
+      "ok": false,
+      "okUrls": []
+    },
+    "黑龙江": {
+      "ok": false,
+      "okUrls": []
+    },
+    "黑龙江卫": {
+      "ok": false,
+      "okUrls": []
+    },
+    "江苏公共": {
+      "ok": false,
+      "okUrls": []
+    },
+    "江苏教育": {
+      "ok": false,
+      "okUrls": []
+    },
+    "江苏体育": {
+      "ok": false,
+      "okUrls": []
+    },
+    "江苏影视": {
+      "ok": false,
+      "okUrls": []
+    },
+    "交城電視台": {
+      "ok": false,
+      "okUrls": []
+    },
+    "金昌公共頻道": {
+      "ok": false,
+      "okUrls": []
+    },
+    "金昌綜合頻道": {
+      "ok": false,
+      "okUrls": []
+    },
+    "金牌综艺": {
+      "ok": false,
+      "okUrls": []
+    },
+    "家庭影院": {
+      "ok": false,
+      "okUrls": []
+    },
+    "家有购物": {
+      "ok": false,
+      "okUrls": []
+    },
+    "嘉佳卡通": {
+      "ok": false,
+      "okUrls": []
+    },
+    "建安电视台": {
+      "ok": false,
+      "okUrls": []
+    },
+    "建设兵团": {
+      "ok": false,
+      "okUrls": []
+    },
+    "江津经济生活": {
+      "ok": true,
+      "okUrls": [
+        "http://222.179.155.21:1935/ch0.m3u8"
+      ],
+      "ms": 305
+    },
+    "江津新闻综合": {
+      "ok": true,
+      "okUrls": [
+        "http://222.179.155.21:1935/ch1.m3u8"
+      ],
+      "ms": 367
+    },
+    "江苏 Ⅰ 连云港公共": {
+      "ok": false,
+      "okUrls": []
+    },
+    "江苏 Ⅰ 连云港综合": {
+      "ok": false,
+      "okUrls": []
+    },
+    "江苏城市": {
+      "ok": false,
+      "okUrls": []
+    },
+    "金鹰纪实": {
+      "ok": false,
+      "okUrls": []
+    },
+    "金鹰卡通": {
+      "ok": false,
+      "okUrls": []
+    },
+    "金鹰卡通 (湖南)": {
+      "ok": false,
+      "okUrls": []
+    },
+    "晋中公共": {
+      "ok": false,
+      "okUrls": []
+    },
+    "京视剧场": {
+      "ok": false,
+      "okUrls": []
+    },
+    "经典电影": {
+      "ok": false,
+      "okUrls": []
+    },
+    "惊悚悬疑": {
+      "ok": false,
+      "okUrls": []
+    },
+    "睛彩竞技": {
+      "ok": false,
+      "okUrls": []
+    },
+    "利川新闻综合": {
+      "ok": false,
+      "okUrls": []
+    },
+    "辽源新闻综合": {
+      "ok": true,
+      "okUrls": [
+        "https://stream2.jlntv.cn/liaoyuan1/sd/live.m3u8"
+      ],
+      "ms": 2222
+    },
+    "灵台新闻综合": {
+      "ok": false,
+      "okUrls": []
+    },
+    "娄底综合": {
+      "ok": false,
+      "okUrls": []
+    },
+    "鹿泉二套": {
+      "ok": false,
+      "okUrls": []
+    },
+    "鹿泉一套": {
+      "ok": false,
+      "okUrls": []
+    },
+    "罗山电视台": {
+      "ok": false,
+      "okUrls": []
+    },
+    "孟州电视台": {
+      "ok": false,
+      "okUrls": []
+    },
+    "岷县电视台": {
+      "ok": false,
+      "okUrls": []
+    },
+    "南国都市": {
+      "ok": true,
+      "okUrls": [
+        "https://tencentplay.gztv.com/live/nanguodushi.m3u8?txSecret=550af55c0ea34ce492748481415b6dfa&txTime=1903e7b17de"
+      ],
+      "ms": 4280
+    },
+    "南京教科": {
+      "ok": false,
+      "okUrls": []
+    },
+    "莒縣電視二套": {
+      "ok": false,
+      "okUrls": []
+    },
+    "莒縣電視一套": {
+      "ok": false,
+      "okUrls": []
+    },
+    "莒縣圖文頻道": {
+      "ok": false,
+      "okUrls": []
+    },
+    "军旅剧场": {
+      "ok": false,
+      "okUrls": []
+    },
+    "军事评论": {
+      "ok": false,
+      "okUrls": []
+    },
+    "卡酷卡通": {
+      "ok": true,
+      "okUrls": [
+        "http://221.7.175.154:8445/tsfile/live/1015_1.m3u8?key=txiptv&playlive=1&authid=0"
+      ],
+      "ms": 297
+    },
+    "卡酷少儿": {
+      "ok": false,
+      "okUrls": []
+    },
+    "篮球资讯": {
+      "ok": false,
+      "okUrls": []
+    },
+    "乐清生活": {
+      "ok": false,
+      "okUrls": []
+    },
+    "乐清新闻": {
+      "ok": false,
+      "okUrls": []
+    },
+    "利川公共": {
+      "ok": false,
+      "okUrls": []
+    },
+    "睛彩篮球": {
+      "ok": false,
+      "okUrls": []
+    },
+    "睛彩青少": {
+      "ok": false,
+      "okUrls": []
+    },
+    "精品大剧": {
+      "ok": false,
+      "okUrls": []
+    },
+    "精品电影": {
+      "ok": false,
+      "okUrls": []
+    },
+    "精品萌宠": {
+      "ok": false,
+      "okUrls": []
+    },
+    "景县电视一套": {
+      "ok": false,
+      "okUrls": []
+    },
+    "靖江新闻綜合": {
+      "ok": true,
+      "okUrls": [
+        "http://visit.jjbctv.com:1935/live/xwzhmb/playlist.m3u8"
+      ],
+      "ms": 6000
+    },
+    "静宁综合": {
+      "ok": false,
+      "okUrls": []
+    },
+    "酒泉新闻综合": {
+      "ok": false,
+      "okUrls": []
+    },
+    "萍鄉教育頻道": {
+      "ok": false,
+      "okUrls": []
+    },
+    "萍鄉新聞綜合": {
+      "ok": false,
+      "okUrls": []
+    },
+    "气象频道": {
+      "ok": false,
+      "okUrls": []
+    },
+    "前郭综合": {
+      "ok": true,
+      "okUrls": [
+        "https://stream2.jlntv.cn/qg/sd/live.m3u8"
+      ],
+      "ms": 2494
+    },
+    "热播精选": {
+      "ok": false,
+      "okUrls": []
+    },
+    "荣昌综合": {
+      "ok": true,
+      "okUrls": [
+        "http://183.64.181.25:40023/rongchang01.m3u8"
+      ],
+      "ms": 1
+    },
+    "山东教育": {
+      "ok": false,
+      "okUrls": []
+    },
+    "山东居家购物": {
+      "ok": false,
+      "okUrls": []
+    },
+    "山东农科": {
+      "ok": false,
+      "okUrls": []
+    },
+    "山东齐鲁": {
+      "ok": false,
+      "okUrls": []
+    },
+    "山东生活": {
+      "ok": false,
+      "okUrls": []
+    },
+    "山东体育": {
+      "ok": false,
+      "okUrls": []
+    },
+    "南京少儿": {
+      "ok": false,
+      "okUrls": []
+    },
+    "南京十八": {
+      "ok": false,
+      "okUrls": []
+    },
+    "南阳新闻": {
+      "ok": false,
+      "okUrls": []
+    },
+    "南陽公共頻道": {
+      "ok": false,
+      "okUrls": []
+    },
+    "南陽科教頻道": {
+      "ok": false,
+      "okUrls": []
+    },
+    "内蒙古": {
+      "ok": false,
+      "okUrls": []
+    },
+    "农安新闻综合": {
+      "ok": true,
+      "okUrls": [
+        "https://stream2.jlntv.cn/naxw/sd/live.m3u8"
+      ],
+      "ms": 4155
+    },
+    "农业致富": {
+      "ok": false,
+      "okUrls": []
+    },
+    "女性时尚": {
+      "ok": false,
+      "okUrls": []
+    },
+    "蓬安新闻综合": {
+      "ok": false,
+      "okUrls": []
+    },
+    "萍鄉公共頻道": {
+      "ok": false,
+      "okUrls": []
+    },
+    "山东文旅": {
+      "ok": false,
+      "okUrls": []
+    },
+    "山东影视": {
+      "ok": false,
+      "okUrls": []
+    },
+    "上虞1新闻综合": {
+      "ok": true,
+      "okUrls": [
+        "https://l.cztvcloud.com/channels/lantian/SXshangyu1/720p.m3u8"
+      ],
+      "ms": 5509
+    },
+    "上虞3新商都": {
+      "ok": true,
+      "okUrls": [
+        "https://l.cztvcloud.com/channels/lantian/SXshangyu3/720p.m3u8"
+      ],
+      "ms": 5538
+    },
+    "上虞經濟文化": {
+      "ok": true,
+      "okUrls": [
+        "https://l.cztvcloud.com/channels/lantian/SXshangyu2/720p.m3u8"
+      ],
+      "ms": 5311
+    },
+    "生活": {
+      "ok": false,
+      "okUrls": []
+    },
+    "嵊州综合": {
+      "ok": true,
+      "okUrls": [
+        "https://l.cztvcloud.com/channels/lantian/SXshengzhou1/720p.m3u8"
+      ],
+      "ms": 5904
+    },
+    "石景山电视台": {
+      "ok": false,
+      "okUrls": []
+    },
+    "四川 Ⅰ 巴中综合台": {
+      "ok": false,
+      "okUrls": []
+    },
+    "四川 Ⅰ 达州公共台": {
+      "ok": false,
+      "okUrls": []
+    },
+    "四川 Ⅰ 达州综合台": {
+      "ok": false,
+      "okUrls": []
+    },
+    "四川 Ⅰ 四川新闻台": {
+      "ok": false,
+      "okUrls": []
+    },
+    "四川 Ⅰ 四川影视台": {
+      "ok": false,
+      "okUrls": []
+    },
+    "四川 Ⅰ 星空购物台": {
+      "ok": false,
+      "okUrls": []
+    },
+    "四川妇女儿童": {
+      "ok": false,
+      "okUrls": []
+    },
+    "四平新闻综合": {
+      "ok": true,
+      "okUrls": [
+        "https://stream2.jlntv.cn/sptv/sd/live.m3u8"
+      ],
+      "ms": 1270
+    },
+    "松原新闻综合": {
+      "ok": true,
+      "okUrls": [
+        "https://stream2.jlntv.cn/sytv/sd/live.m3u8"
+      ],
+      "ms": 1617
+    },
+    "苏州4k": {
+      "ok": true,
+      "okUrls": [
+        "https://tylive.kan0512.com/norecord/csztv4k_fhd.m3u8"
+      ],
+      "ms": 5279
+    },
+    "苏州4K台": {
+      "ok": true,
+      "okUrls": [
+        "https://live-auth.51kandianshi.com/szgd/csztv4k_hd.m3u8"
+      ],
+      "ms": 3173
+    },
+    "肃州电视台": {
+      "ok": false,
+      "okUrls": []
+    },
+    "宿迁公共": {
+      "ok": false,
+      "okUrls": []
+    },
+    "宿州公共": {
+      "ok": false,
+      "okUrls": []
+    },
+    "宿州科教": {
+      "ok": false,
+      "okUrls": []
+    },
+    "宿州新闻综合": {
+      "ok": false,
+      "okUrls": []
+    },
+    "隨州農村": {
+      "ok": false,
+      "okUrls": []
+    },
+    "隨州綜合": {
+      "ok": false,
+      "okUrls": []
+    },
+    "通化新闻": {
+      "ok": true,
+      "okUrls": [
+        "https://stream2.jlntv.cn/tonghua1/sd/live.m3u8"
+      ],
+      "ms": 2711
+    },
+    "完美游戏": {
+      "ok": false,
+      "okUrls": []
+    },
+    "万州三峡移民": {
+      "ok": false,
+      "okUrls": []
+    },
+    "万州影视": {
+      "ok": false,
+      "okUrls": []
+    },
+    "万州综合": {
+      "ok": false,
+      "okUrls": []
+    },
+    "萬州科教頻道": {
+      "ok": false,
+      "okUrls": []
+    },
+    "萬州三峽移民": {
+      "ok": false,
+      "okUrls": []
+    },
+    "萬州影視文藝": {
+      "ok": false,
+      "okUrls": []
+    },
+    "萬州綜合頻道": {
+      "ok": false,
+      "okUrls": []
+    },
+    "网络棋牌": {
+      "ok": true,
+      "okUrls": [
+        "http://221.7.175.154:8445/tsfile/live/1019_1.m3u8?key=txiptv&playlive=1&authid=0"
+      ],
+      "ms": 1
+    },
+    "文山综合": {
+      "ok": false,
+      "okUrls": []
+    },
+    "文物宝库|": {
+      "ok": false,
+      "okUrls": []
+    },
+    "涡阳新闻综合": {
+      "ok": false,
+      "okUrls": []
+    },
+    "吴江新闻综合": {
+      "ok": false,
+      "okUrls": []
+    },
+    "五星体育": {
+      "ok": false,
+      "okUrls": []
+    },
+    "武进生活": {
+      "ok": true,
+      "okUrls": [
+        "https://live.wjyanghu.com/live/CH2.m3u8"
+      ],
+      "ms": 3223
+    },
+    "星空衛視": {
+      "ok": false,
+      "okUrls": []
+    },
+    "兴隆综合": {
+      "ok": true,
+      "okUrls": [
+        "https://jwcdnqx.hebyun.com.cn/live/xlzh/1500k/tzwj_video.m3u8"
+      ],
+      "ms": 4534
+    },
+    "徐州-1": {
+      "ok": false,
+      "okUrls": []
+    },
+    "徐州-3": {
+      "ok": false,
+      "okUrls": []
+    },
+    "徐州-4": {
+      "ok": false,
+      "okUrls": []
+    },
+    "徐州公共頻道": {
+      "ok": false,
+      "okUrls": []
+    },
+    "徐州贾汪旅游": {
+      "ok": false,
+      "okUrls": []
+    },
+    "徐州經濟生活": {
+      "ok": false,
+      "okUrls": []
+    },
+    "徐州新聞綜合": {
+      "ok": false,
+      "okUrls": []
+    },
+    "炫动卡通": {
+      "ok": false,
+      "okUrls": []
+    },
+    "炫舞未来": {
+      "ok": false,
+      "okUrls": []
+    },
+    "武进新闻": {
+      "ok": false,
+      "okUrls": []
+    },
+    "西安白鸽": {
+      "ok": false,
+      "okUrls": []
+    },
+    "西安乐购购物": {
+      "ok": false,
+      "okUrls": []
+    },
+    "西安商务资讯": {
+      "ok": false,
+      "okUrls": []
+    },
+    "西安丝路": {
+      "ok": false,
+      "okUrls": []
+    },
+    "西安新闻": {
+      "ok": false,
+      "okUrls": []
+    },
+    "西安影视": {
+      "ok": false,
+      "okUrls": []
+    },
+    "湘潭公共": {
+      "ok": false,
+      "okUrls": []
+    },
+    "湘潭新闻综合": {
+      "ok": false,
+      "okUrls": []
+    },
+    "萧山新闻综合": {
+      "ok": false,
+      "okUrls": []
+    },
+    "蕭山生活頻道": {
+      "ok": false,
+      "okUrls": []
+    },
+    "辛集生活頻道": {
+      "ok": false,
+      "okUrls": []
+    },
+    "辛集新聞頻道": {
+      "ok": false,
+      "okUrls": []
+    },
+    "新昌新聞綜合": {
+      "ok": true,
+      "okUrls": [
+        "https://l.cztvcloud.com/channels/lantian/SXxinchang1/720p.m3u8"
+      ],
+      "ms": 6519
+    },
+    "新昌休闲影视": {
+      "ok": true,
+      "okUrls": [
+        "https://l.cztvcloud.com/channels/lantian/SXxinchang2/720p.m3u8"
+      ],
+      "ms": 6237
+    },
+    "新泰生活": {
+      "ok": false,
+      "okUrls": []
+    },
+    "新泰乡村党建": {
+      "ok": false,
+      "okUrls": []
+    },
+    "新泰鄉村黨建": {
+      "ok": false,
+      "okUrls": []
+    },
+    "新泰影視頻道": {
+      "ok": false,
+      "okUrls": []
+    },
+    "新泰综合": {
+      "ok": false,
+      "okUrls": []
+    },
+    "新郑综合": {
+      "ok": false,
+      "okUrls": []
+    },
+    "延边新闻综合": {
+      "ok": true,
+      "okUrls": [
+        "https://stream2.jlntv.cn/jlyb/sd/live.m3u8"
+      ],
+      "ms": 1987
+    },
+    "耀才财经": {
+      "ok": false,
+      "okUrls": []
+    },
+    "怡伴健康": {
+      "ok": false,
+      "okUrls": []
+    },
+    "弈坛春秋": {
+      "ok": false,
+      "okUrls": []
+    },
+    "影迷电影": {
+      "ok": false,
+      "okUrls": []
+    },
+    "优漫卡通": {
+      "ok": false,
+      "okUrls": []
+    },
+    "余姚新闻综合": {
+      "ok": true,
+      "okUrls": [
+        "https://l.cztvcloud.com/channels/lantian/SXyuyao1/720p.m3u8"
+      ],
+      "ms": 3266
+    },
+    "余姚姚江文化": {
+      "ok": true,
+      "okUrls": [
+        "https://l.cztvcloud.com/channels/lantian/SXyuyao3/720p.m3u8"
+      ],
+      "ms": 3622
+    },
+    "餘姚姚江文化": {
+      "ok": true,
+      "okUrls": [
+        "https://l.cztvcloud.com/channels/lantian/SXyuyao2/720p.m3u8"
+      ],
+      "ms": 6772
+    },
+    "岳阳公共": {
+      "ok": false,
+      "okUrls": []
+    },
+    "云南 Ⅰ 文山公共台": {
+      "ok": false,
+      "okUrls": []
+    },
+    "云南 Ⅰ 文山综合台": {
+      "ok": false,
+      "okUrls": []
+    },
+    "张家界1": {
+      "ok": false,
+      "okUrls": []
+    },
+    "张家界2台": {
+      "ok": false,
+      "okUrls": []
+    },
+    "漳州新闻综合": {
+      "ok": false,
+      "okUrls": []
+    },
+    "长春综合": {
+      "ok": false,
+      "okUrls": []
+    },
+    "长乐综合": {
+      "ok": false,
+      "okUrls": []
+    },
+    "长沙地铁移动": {
+      "ok": false,
+      "okUrls": []
+    },
+    "长沙购物": {
+      "ok": false,
+      "okUrls": []
+    },
+    "长沙经贸": {
+      "ok": false,
+      "okUrls": []
+    },
+    "长沙女性": {
+      "ok": false,
+      "okUrls": []
+    },
+    "长沙新闻": {
+      "ok": false,
+      "okUrls": []
+    },
+    "长沙政法": {
+      "ok": false,
+      "okUrls": []
+    },
+    "浙江 Ⅰ 绍兴影视": {
+      "ok": false,
+      "okUrls": []
+    },
+    "浙江 Ⅰ 绍兴综合": {
+      "ok": false,
+      "okUrls": []
+    },
+    "浙江公共": {
+      "ok": false,
+      "okUrls": []
+    },
+    "浙江国际": {
+      "ok": true,
+      "okUrls": [
+        "https://ali-m-l.cztv.com/channels/lantian/channel010/1080p.m3u8"
+      ],
+      "ms": 3963
+    },
+    "浙江教科": {
+      "ok": true,
+      "okUrls": [
+        "https://ali-m-l.cztv.com/channels/lantian/channel004/1080p.m3u8"
+      ],
+      "ms": 3993
+    },
+    "浙江经济": {
+      "ok": true,
+      "okUrls": [
+        "https://ali-m-l.cztv.com/channels/lantian/channel003/1080p.m3u8"
+      ],
+      "ms": 3928
+    },
+    "浙江民生": {
+      "ok": true,
+      "okUrls": [
+        "https://ali-m-l.cztv.com/channels/lantian/channel006/1080p.m3u8"
+      ],
+      "ms": 4057
+    },
+    "浙江钱江": {
+      "ok": true,
+      "okUrls": [
+        "https://ali-m-l.cztv.com/channels/lantian/channel002/1080p.m3u8"
+      ],
+      "ms": 4700
+    },
+    "浙江新闻": {
+      "ok": true,
+      "okUrls": [
+        "https://ali-m-l.cztv.com/channels/lantian/channel007/1080p.m3u8",
+        "http://ali-m-l.cztv.com/channels/lantian/channel008/1080p.m3u8"
+      ],
+      "ms": 4701
+    },
+    "之江纪录": {
+      "ok": true,
+      "okUrls": [
+        "https://ali-m-l.cztv.com/channels/lantian/channel012/1080p.m3u8"
+      ],
+      "ms": 4782
+    },
+    "CETV-3": {
+      "ok": false,
+      "okUrls": []
+    },
+    "CETV-4": {
+      "ok": false,
+      "okUrls": []
+    },
+    "CGTN Documentary": {
+      "ok": true,
+      "okUrls": [
+        "https://amg00405-rakutentv-cgtndocumentary-rakuten-0ql8j.amagi.tv/master.m3u8",
+        "https://hlspackager.akamaized.net/live/DB/CGTN_DOCUMENTARY/HLS/CGTN_DOCUMENTARY.m3u8"
+      ],
+      "ms": 1257
+    },
+    "CGTN Spanish": {
+      "ok": true,
+      "okUrls": [
+        "https://cdnbarinas.tvzamora.com/cgtn/index.m3u8",
+        "http://45.186.106.147:8880/play/a06f/index.m3u8"
+      ],
+      "ms": 1
+    },
+    "CHC Action": {
+      "ok": false,
+      "okUrls": []
+    },
+    "CHC Home Theater": {
+      "ok": false,
+      "okUrls": []
+    },
+    "CHC家庭影院": {
+      "ok": false,
+      "okUrls": []
+    },
+    "CHC影迷电影": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Anshun Comprehensive News Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Baicheng TV": {
+      "ok": true,
+      "okUrls": [
+        "https://stream2.jlntv.cn/baicheng1/sd/live.m3u8"
+      ],
+      "ms": 4012
+    },
+    "Beijing Traffic Radio TV": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Beijing Youth Radio": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Bread TV": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Bread TV面包台": {
+      "ok": false,
+      "okUrls": []
+    },
+    "BRTV Kaku Childrens Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "CETV-1": {
+      "ok": false,
+      "okUrls": []
+    },
+    "CETV-2": {
+      "ok": false,
+      "okUrls": []
+    },
+    "智慧教育": {
+      "ok": false,
+      "okUrls": []
+    },
+    "置业": {
+      "ok": false,
+      "okUrls": []
+    },
+    "中国功夫": {
+      "ok": false,
+      "okUrls": []
+    },
+    "中国教育": {
+      "ok": false,
+      "okUrls": []
+    },
+    "中国教育-1": {
+      "ok": false,
+      "okUrls": []
+    },
+    "中国教育移动": {
+      "ok": false,
+      "okUrls": []
+    },
+    "中国气象": {
+      "ok": false,
+      "okUrls": []
+    },
+    "重温经典": {
+      "ok": true,
+      "okUrls": [
+        "http://221.7.175.154:8445/tsfile/live/0136_1.m3u8?key=txiptv&playlive=1&authid=0"
+      ],
+      "ms": 1
+    },
+    "ABN China": {
+      "ok": true,
+      "okUrls": [
+        "https://mediaserver.abnvideos.com/streams/abnchina.m3u8"
+      ],
+      "ms": 1302
+    },
+    "Ando TV": {
+      "ok": true,
+      "okUrls": [
+        "http://play.kankanlive.com/live/1711956137852982.m3u8"
+      ],
+      "ms": 4663
+    },
+    "Angel TV Chinese": {
+      "ok": true,
+      "okUrls": [
+        "https://janya-digimix.akamaized.net/vglive-sk-999451/chinese/ngrp:angelchinese_all/playlist.m3u8"
+      ],
+      "ms": 1779
+    },
+    "Dunhuang TV": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Fengshang Shopping Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Fujian Children's Channel": {
+      "ok": true,
+      "okUrls": [
+        "http://ip1.xiaomidadi.cn:8004/pull/gxKimx73f16rgA4w/hls.m3u8"
+      ],
+      "ms": 2103
+    },
+    "Fujian Comprehensive Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Fujian Straits TV": {
+      "ok": true,
+      "okUrls": [
+        "http://ip1.xiaomidadi.cn:8004/pull/Jz1noGIw0vdIts18/hls.m3u8"
+      ],
+      "ms": 2295
+    },
+    "Golden Eagle Cartoon": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Guangxi Variety & Travel Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Guizhou TV": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Harbin Comprehensive News Channel": {
+      "ok": true,
+      "okUrls": [
+        "https://stream.hrbtv.net/xwzh/playlist.m3u8?_upt=ef41dd531755913594"
+      ],
+      "ms": 3045
+    },
+    "Harbin Movie Channel": {
+      "ok": true,
+      "okUrls": [
+        "https://stream.hrbtv.net/yspd/playlist.m3u8"
+      ],
+      "ms": 3159
+    },
+    "Hebei TV": {
+      "ok": true,
+      "okUrls": [
+        "https://event.pull.hebtv.com/live/live101.m3u8",
+        "https://restream.pdtvhd.com/memfs/1db8c005-9365-4b32-94a4-3736987b5646.m3u8"
+      ],
+      "ms": 4736
+    },
+    "Hebi News Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Heilongjiang TV": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Hezheng TV": {
+      "ok": false,
+      "okUrls": []
+    },
+    "High Channel TV": {
+      "ok": false,
+      "okUrls": []
+    },
+    "HomePlus": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Hunan Economy Channel": {
+      "ok": true,
+      "okUrls": [
+        "https://p8.vzan.com/slowlive/415983998730568937/live.m3u8"
+      ],
+      "ms": 4516
+    },
+    "Hunan News Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Hunan Politics & Law Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Hunan TV": {
+      "ok": true,
+      "okUrls": [
+        "http://hlsal-ldvt.qing.mgtv.com/nn_live/nn_x64/dWlwPTEyNy4wLjAuMSZ1aWQ9cWluZy1jbXMmbm5fdGltZXpvbmU9OCZjZG5leF9pZD1hbF9obHNfbGR2dCZ1dWlkPTliODY4NmU5ZTM2YzYwMmMmZT02OTE0NjA0JnY9MSZpZD1ITldTWkdTVCZzPTcwN2RiYTc2YzJjNmJmMTQ4MmUyZGYzOWU2NWM3YWFi/HNWSZGST.m3u8"
+      ],
+      "ms": 4460
+    },
+    "Hunan Womens Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Jiangsu City Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Chifeng Comprehensive News Chanel": {
+      "ok": true,
+      "okUrls": [
+        "http://play1-qk.nmtv.cn/live/1735546697341033.m3u8"
+      ],
+      "ms": 7146
+    },
+    "China Weather Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Chuxiong News Channel": {
+      "ok": true,
+      "okUrls": [
+        "http://hwapi.yntv.net/ew265l/848y54.m3u8"
+      ],
+      "ms": 6561
+    },
+    "Chuzhou News Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Chuzhou Public Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Chuzhou Science & Education Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "CND Film Discovery Channel": {
+      "ok": true,
+      "okUrls": [
+        "http://38.75.136.137:98/gslb/dsdqpub/fxzl.m3u8?auth=testpub"
+      ],
+      "ms": 1
+    },
+    "CND Film Middle School Channel": {
+      "ok": true,
+      "okUrls": [
+        "http://live-play.zxstv.com.cn/zhongxuesheng/zhongxuesheng.m3u8"
+      ],
+      "ms": 6000
+    },
+    "Documentary Humanities Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Dragon TV International": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Jilin City Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Jilin Lifestyle Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Jilin Movie Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Jilin Rural Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Jingmen Comprehensive News Channel": {
+      "ok": true,
+      "okUrls": [
+        "https://stream.jmtv.com.cn/xwzh/sd/live.m3u8?_upt=341f4b8e1791883036"
+      ],
+      "ms": 3048
+    },
+    "Jiuquan TV News Comprehensive Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Kangba TV": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Lanzhou Comprehensive News Channel": {
+      "ok": true,
+      "okUrls": [
+        "https://liveplus.lzr.com.cn/xwzh/HD/live.m3u8"
+      ],
+      "ms": 3476
+    },
+    "Lanzhou Culture & Tourism Channel": {
+      "ok": true,
+      "okUrls": [
+        "https://liveplus.lzr.com.cn/wlpd/HD/live.m3u8"
+      ],
+      "ms": 3472
+    },
+    "Liangshan TV": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Liaoning TV": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Nanchang News & Generalist Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Nei Monggol TV": {
+      "ok": true,
+      "okUrls": [
+        "http://play1-qk.nmtv.cn/live/1769652018126032.m3u8"
+      ],
+      "ms": 3535
+    },
+    "Nei Monggol TV 2 Mongolian Culture Channel": {
+      "ok": true,
+      "okUrls": [
+        "http://play1-qk.nmtv.cn/live/1769652109096027.m3u8"
+      ],
+      "ms": 3485
+    },
+    "Pingxiang TV News Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Qinghai TV": {
+      "ok": true,
+      "okUrls": [
+        "https://hls-qhmh.lanzhousobey.cn/qhmh/mhds.m3u8"
+      ],
+      "ms": 5447
+    },
+    "QTV-1": {
+      "ok": true,
+      "okUrls": [
+        "http://video10.qtv.com.cn/drm/qtv1at/manifest.m3u8"
+      ],
+      "ms": 3570
+    },
+    "QTV-2": {
+      "ok": true,
+      "okUrls": [
+        "http://video10.qtv.com.cn/drm/qtv2at/manifest.m3u8"
+      ],
+      "ms": 3390
+    },
+    "QTV-3": {
+      "ok": true,
+      "okUrls": [
+        "http://video10.qtv.com.cn/drm/qtv3at/manifest.m3u8"
+      ],
+      "ms": 4051
+    },
+    "Jiangsu Educational Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Jiangsu Movie Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Jiangsu Public & News Channel": {
+      "ok": true,
+      "okUrls": [
+        "https://jiangning-tv-playing-t.cm.jstv.com/jiangning-tv/jnxwzh.m3u8"
+      ],
+      "ms": 4264
+    },
+    "Jiangsu Sports & Leisure Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Jiangsu Variety Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Jiangxi Children's Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Jiangxi City Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Jiangxi Economy & Life Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Jiangxi Movie Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Jiangxi Public & Agriculture Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Jiangxi TV": {
+      "ok": false,
+      "okUrls": []
+    },
+    "QTV-4": {
+      "ok": true,
+      "okUrls": [
+        "http://video10.qtv.com.cn/drm/qtv4at/manifest.m3u8"
+      ],
+      "ms": 2984
+    },
+    "QTV-5": {
+      "ok": true,
+      "okUrls": [
+        "http://video10.qtv.com.cn/drm/qtv5at/manifest.m3u8"
+      ],
+      "ms": 3048
+    },
+    "QTV-6": {
+      "ok": true,
+      "okUrls": [
+        "http://video10.qtv.com.cn/drm/qtv6at/manifest.m3u8"
+      ],
+      "ms": 4148
+    },
+    "Shandong TV": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Shandong TV Agricultural Science Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Shandong TV Children's Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Shandong TV Life Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Shandong TV Qilu Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Shandong TV Sports Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Shandong TV Variety Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Sichuan TV Women and Children Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Siping TV": {
+      "ok": true,
+      "okUrls": [
+        "http://stream2.jlntv.cn/sptv/sd/live.m3u8?_upt=f27750421743154598"
+      ],
+      "ms": 1188
+    },
+    "Tianjin TV": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Tonghua TV": {
+      "ok": false,
+      "okUrls": []
+    },
+    "TV BRICS Chinese": {
+      "ok": true,
+      "okUrls": [
+        "https://chibrics.mediacdn.ru/cdn/brics/chinese/playlist.m3u8"
+      ],
+      "ms": 4634
+    },
+    "VoA TV China": {
+      "ok": true,
+      "okUrls": [
+        "https://voa-ingest.akamaized.net/hls/live/2033878/tvmc08/playlist.m3u8"
+      ],
+      "ms": 799
+    },
+    "VOA美国之音": {
+      "ok": true,
+      "okUrls": [
+        "https://voa-ingest.akamaized.net/hls/live/2033878/tvmc08/playlist.m3u8"
+      ],
+      "ms": 799
+    },
+    "Xi'an Business Information Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Xi'an Silk Road Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Xiamen Star TV China": {
+      "ok": true,
+      "okUrls": [
+        "http://ip1.xiaomidadi.cn:8004/pull/7PXtTuHrH6KsOblC/hls.m3u8"
+      ],
+      "ms": 2939
+    },
+    "Xinjiang TV 1": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Xinjiang TV 2": {
+      "ok": true,
+      "okUrls": [
+        "https://hls.quklive.com/live/play-sh-21.quklive.com/1777511615189085.m3u8?auth_key=2092871636-a39d8614688744d0b170b856b086ba80-0-33900446b83fa0b5befeb6bedbcd51a0",
+        "https://infolive.hongshannet.cn/RedHillEye/1781077833267957853648adb1cc9957853648adb1cc9.m3u8?auth_key=1812613833-0-0-4dabcc60fbe41e40712b37dbf24dc877"
+      ],
+      "ms": 3118
+    },
+    "Xinjiang TV 3": {
+      "ok": true,
+      "okUrls": [
+        "http://120.70.60.179:9901/tsfile/live/1006_1.m3u8?authid=0&key=txiptv&playlive=1"
+      ],
+      "ms": 2
+    },
+    "Xinjiang TV 5": {
+      "ok": true,
+      "okUrls": [
+        "http://120.70.60.179:9901/tsfile/live/1002_1.m3u8?key=txiptv&playlive=1&authid=0"
+      ],
+      "ms": 2
+    },
+    "Xinjiang TV 8": {
+      "ok": true,
+      "okUrls": [
+        "http://120.70.60.179:9901/tsfile/live/1002_1.m3u8?authid=0&key=txiptv&playlive=1"
+      ],
+      "ms": 3
+    },
+    "Xizang TV Chinese": {
+      "ok": true,
+      "okUrls": [
+        "https://pili-live-hls-zdzz-tv.zzxwcm.cn/zdzz-tv/nqzh.m3u8"
+      ],
+      "ms": 5119
+    },
+    "Xizang TV Tibetan": {
+      "ok": true,
+      "okUrls": [
+        "https://live.vtibet.cn/live/ZYWS20261016.stream.m3u8"
+      ],
+      "ms": 6531
+    },
+    "365 News": {
+      "ok": true,
+      "okUrls": [
+        "https://cdn4.mjunoon.tv:8087/streamtest/140M/chunks.m3u8"
+      ],
+      "ms": 1071
+    },
+    "3AW": {
+      "ok": false,
+      "okUrls": []
+    },
+    "3Cat Exclusiu 1": {
+      "ok": false,
+      "okUrls": []
+    },
+    "3Cat Exclusiu 2": {
+      "ok": false,
+      "okUrls": []
+    },
+    "3Cat Exclusiu 3": {
+      "ok": false,
+      "okUrls": []
+    },
+    "3CatInfo": {
+      "ok": true,
+      "okUrls": [
+        "https://directes-tv-int.3catdirectes.cat/live-origin/canal324-hls/master.m3u8"
+      ],
+      "ms": 1959
+    },
+    "4Dmas Noticias TV": {
+      "ok": true,
+      "okUrls": [
+        "https://rds3.desdeparaguay.net/4dmasnoticiastv/4dmasnoticiastv/playlist.m3u8"
+      ],
+      "ms": 1123
+    },
+    "4TV News": {
+      "ok": true,
+      "okUrls": [
+        "https://cdn.pishow.tv/ott/live/1007/master.m3u8"
+      ],
+      "ms": 1539
+    },
+    "6 TV Telugu": {
+      "ok": true,
+      "okUrls": [
+        "https://mumbai-edge.smartplaytv.in/6TVTelugu/index.m3u8"
+      ],
+      "ms": 2796
+    },
+    "6PR": {
+      "ok": false,
+      "okUrls": []
+    },
+    "7 Info": {
+      "ok": true,
+      "okUrls": [
+        "https://video1.getstreamhosting.com:1936/8042/8042/playlist.m3u8"
+      ],
+      "ms": 1083
+    },
+    "7 News": {
+      "ok": false,
+      "okUrls": []
+    },
+    "24 Kanal": {
+      "ok": true,
+      "okUrls": [
+        "https://cdn15.live-tv.cloud/ua_infinitas_tv/news24-abr/playlist.m3u8"
+      ],
+      "ms": 2118
+    },
+    "24 News": {
+      "ok": true,
+      "okUrls": [
+        "https://mumt07.tangotv.in/zHjX9OFlTWENTYFOURNEWS/index.m3u8",
+        "https://cdn4.mjunoon.tv:8087/streamtest/146M/chunks.m3u8"
+      ],
+      "ms": 1404
+    },
+    "24 TV": {
+      "ok": false,
+      "okUrls": []
+    },
+    "24/7 Canal de Noticias": {
+      "ok": true,
+      "okUrls": [
+        "https://panel.host-live.com:19360/cn247tv/cn247tv.m3u8"
+      ],
+      "ms": 1658
+    },
+    "24KZ": {
+      "ok": false,
+      "okUrls": []
+    },
+    "2GB": {
+      "ok": false,
+      "okUrls": []
+    },
+    "30A Georgia Hollywood Review": {
+      "ok": true,
+      "okUrls": [
+        "https://30a-tv.com/gh.m3u8"
+      ],
+      "ms": 2100
+    },
+    "30A Lionel Nation": {
+      "ok": false,
+      "okUrls": []
+    },
+    "30A Loomered TV": {
+      "ok": false,
+      "okUrls": []
+    },
+    "360° News": {
+      "ok": true,
+      "okUrls": [
+        "https://edge-tv-ll.facecast.io/evacoder_hls_hi/UBZfFgtKB1JwTwoDERNQVGGs/index.m3u8"
+      ],
+      "ms": 3585
+    },
+    "Xuzhou Economic Life Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Yanbian Cinese Comprehensive Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Yichang Sanxia General Channel": {
+      "ok": true,
+      "okUrls": [
+        "https://liveplay.ycrmt.cn/sxgd/zhpd.m3u8"
+      ],
+      "ms": 5110
+    },
+    "Yichang Sanxia Travel & Life Channel": {
+      "ok": true,
+      "okUrls": [
+        "https://liveplay.ycrmt.cn/sxgd/lysh.m3u8"
+      ],
+      "ms": 3961
+    },
+    "You Man Cartoon Channel": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Zhejiang International Channel": {
+      "ok": true,
+      "okUrls": [
+        "https://ali-m-l.cztv.com/channels/lantian/channel10/1080p.m3u8"
+      ],
+      "ms": 3765
+    },
+    "Zhejiang TV International": {
+      "ok": true,
+      "okUrls": [
+        "https://ali-m-l.cztv.com/channels/lantian/channel10/1080p.m3u8"
+      ],
+      "ms": 3765
+    },
+    "10 TV": {
+      "ok": true,
+      "okUrls": [
+        "https://mumbai-edge.smartplaytv.in/10TV/index.m3u8"
+      ],
+      "ms": 4107
+    },
+    "13 Siam Thai": {
+      "ok": true,
+      "okUrls": [
+        "https://live.x2.co.th/live/13livetv-th.m3u8"
+      ],
+      "ms": 4221
+    },
+    "24 Horas (Spain)": {
+      "ok": true,
+      "okUrls": [
+        "https://rtvelivestream.rtve.es/rtvesec/24h/24h_main_dvr.m3u8"
+      ],
+      "ms": 3679
+    },
+    "24 Horas Catalunya": {
+      "ok": true,
+      "okUrls": [
+        "https://rtvelivestream.rtve.es/rtvesec/cat/24h_cat_main_dvr.m3u8"
+      ],
+      "ms": 3924
+    },
+    "&TV International": {
+      "ok": true,
+      "okUrls": [
+        "https://3f56f997.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9BbmRUVl9ITFM/playlist.m3u8"
+      ],
+      "ms": 855
+    },
+    "+MaisUm": {
+      "ok": true,
+      "okUrls": [
+        "https://stream.ichibansys.com:3230/hybrid/play.m3u8"
+      ],
+      "ms": 504
+    },
+    "00s Replay": {
+      "ok": true,
+      "okUrls": [
+        "https://jmp2.uk/plu-62ba60f059624e000781c436.m3u8"
+      ],
+      "ms": 750
+    },
+    "24 Hour Free Movies": {
+      "ok": true,
+      "okUrls": [
+        "https://d1j2u714xk898n.cloudfront.net/scheduler/scheduleMaster/145.m3u8"
+      ],
+      "ms": 564
+    },
+    "30A TV Classic Movies": {
+      "ok": true,
+      "okUrls": [
+        "https://30a-tv.com/feeds/pzaz/30atvmovies.m3u8"
+      ],
+      "ms": 1610
+    },
+    "50 Cent Action": {
+      "ok": true,
+      "okUrls": [
+        "https://jmp2.uk/plu-68487fb3f212bedacf5a53e3.m3u8"
+      ],
+      "ms": 750
+    },
+    "70s Cinema": {
+      "ok": true,
+      "okUrls": [
+        "https://jmp2.uk/plu-5f4d878d3d19b30007d2e782.m3u8"
+      ],
+      "ms": 791
+    },
+    "80s Rewind": {
+      "ok": true,
+      "okUrls": [
+        "https://jmp2.uk/plu-5ca525b650be2571e3943c63.m3u8"
+      ],
+      "ms": 718
+    },
+    "90s Throwback": {
+      "ok": true,
+      "okUrls": [
+        "https://jmp2.uk/plu-5f4d86f519358a00072b978e.m3u8"
+      ],
+      "ms": 740
+    },
+    "ABN Bible Movies Channel": {
+      "ok": true,
+      "okUrls": [
+        "https://mediaserver.abnvideos.com/streams/abnbiblemovies.m3u8"
+      ],
+      "ms": 461
+    },
+    "Action": {
+      "ok": true,
+      "okUrls": [
+        "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/action/live.livx/playlist.m3u8"
+      ],
+      "ms": 2107
+    },
+    "Adrenalina Pura TV": {
+      "ok": true,
+      "okUrls": [
+        "https://jmp2.uk/plu-61b793ccf571b80007b7a610.m3u8"
+      ],
+      "ms": 755
+    },
+    "9 Plus News": {
+      "ok": true,
+      "okUrls": [
+        "https://stream.ottlive.co.in/9plusnews/index.m3u8"
+      ],
+      "ms": 4045
+    },
+    "99TV": {
+      "ok": true,
+      "okUrls": [
+        "https://cdn.pishow.tv/ott/live/1211/master.m3u8"
+      ],
+      "ms": 2126
+    },
+    "A Haber": {
+      "ok": true,
+      "okUrls": [
+        "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/ahaber/ahaber.m3u8"
+      ],
+      "ms": 2713
+    },
+    "A News": {
+      "ok": false,
+      "okUrls": []
+    },
+    "A Para": {
+      "ok": true,
+      "okUrls": [
+        "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/apara/apara.m3u8"
+      ],
+      "ms": 2603
+    },
+    "A2 CNN": {
+      "ok": true,
+      "okUrls": [
+        "https://livea2cnn.digicom.al/live/smil:a2cnnweb.stream.smil/playlist.m3u8"
+      ],
+      "ms": 2403
+    },
+    "A24 Paraguay": {
+      "ok": true,
+      "okUrls": [
+        "https://a24-live.argosworkspace.com/a24/index.m3u8"
+      ],
+      "ms": 1738
+    },
+    "Aaj Ki Khabar": {
+      "ok": true,
+      "okUrls": [
+        "https://stream.ottlive.co.in/aajkikhabar/index.m3u8"
+      ],
+      "ms": 5153
+    },
+    "Aaj Tak": {
+      "ok": true,
+      "okUrls": [
+        "https://d1rc86nwwc9fag.cloudfront.net/vglive-sk-791258/master.m3u8",
+        "https://feeds.intoday.in/aajtak/api/aajtakhd/master.m3u8"
+      ],
+      "ms": 1651
+    },
+    "Abante TV": {
+      "ok": true,
+      "okUrls": [
+        "https://amg19223-amg19223c12-amgplt0352.playout.now3.amagi.tv/playlist/amg19223-amg19223c12-amgplt0352/playlist.m3u8"
+      ],
+      "ms": 2403
+    },
+    "ABC News (Australia)": {
+      "ok": true,
+      "okUrls": [
+        "https://abc-news-dmd-streams-1.akamaized.net/out/v1/701126012d044971b3fa89406a440133/index.m3u8"
+      ],
+      "ms": 2686
+    },
+    "Adrenalina Pura TV Brazil": {
+      "ok": true,
+      "okUrls": [
+        "https://jmp2.uk/plu-61b790b985706b00072cb797.m3u8"
+      ],
+      "ms": 2253
+    },
+    "Afghan Nobel Movies": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Aflam": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Afra Film": {
+      "ok": true,
+      "okUrls": [
+        "https://afrafhls.wns.live/hls/stream.m3u8"
+      ],
+      "ms": 976
+    },
+    "Alankar TV": {
+      "ok": true,
+      "okUrls": [
+        "https://livetv.tarangplus.in/alankar-origin/live/playlist.m3u8"
+      ],
+      "ms": 2289
+    },
+    "Alfa Dramas": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Allo Cine": {
+      "ok": true,
+      "okUrls": [
+        "https://d1yl6bf4hrzbr0.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-5km3zs4zs9sp0/allo.m3u8"
+      ],
+      "ms": 2121
+    },
+    "alpha Cinema": {
+      "ok": false,
+      "okUrls": []
+    },
+    "AlternaTV": {
+      "ok": true,
+      "okUrls": [
+        "https://tv.alterna.ar/web/live.m3u8"
+      ],
+      "ms": 2030
+    },
+    "AMC Europe Romania": {
+      "ok": false,
+      "okUrls": []
+    },
+    "AMC Thrillers": {
+      "ok": true,
+      "okUrls": [
+        "https://amc-rushbyamc-1-us.vizio.wurl.tv/playlist.m3u8"
+      ],
+      "ms": 1981
+    },
+    "ANTENNA 2000s Movies": {
+      "ok": true,
+      "okUrls": [
+        "https://live.antenna-tv.com/2000s/index.m3u8"
+      ],
+      "ms": 2887
+    },
+    "5Sport 4K": {
+      "ok": true,
+      "okUrls": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_4k_avc/live.livx/playlist.m3u8"
+      ],
+      "ms": 3147
+    },
+    "5Stars": {
+      "ok": true,
+      "okUrls": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_starz/live.livx/playlist.m3u8"
+      ],
+      "ms": 3191
+    },
+    "A Spor SD": {
+      "ok": true,
+      "okUrls": [
+        "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor.m3u8"
+      ],
+      "ms": 3610
+    },
+    "ACC Digital Network": {
+      "ok": true,
+      "okUrls": [
+        "https://raycom-accdn-firetv.amagi.tv/playlist.m3u8"
+      ],
+      "ms": 1836
+    },
+    "ACI Sport TV SD": {
+      "ok": true,
+      "okUrls": [
+        "https://webstream.multistream.it/memfs/e2cb3629-c1a2-495b-b43a-9eb386f04ed8.m3u8"
+      ],
+      "ms": 2146
+    },
+    "ACL Cornhole TV": {
+      "ok": true,
+      "okUrls": [
+        "https://bbb-aclco-victoryplus.otteravision.com/bbb/aclco/aclco.m3u8"
+      ],
+      "ms": 1930
+    },
+    "ADO TV": {
+      "ok": true,
+      "okUrls": [
+        "https://strhls.streamakaci.tv/ortb/ortb2-multi/playlist.m3u8"
+      ],
+      "ms": 2041
+    },
+    "Africa 24 Sport": {
+      "ok": true,
+      "okUrls": [
+        "https://africa24.vedge.infomaniak.com/livecast/ik:africa24sport/manifest.m3u8"
+      ],
+      "ms": 5103
+    },
+    "Al Iraqia Sport": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Alfa Sport": {
+      "ok": true,
+      "okUrls": [
+        "https://dev.aftermind.xyz/edge-hls/unitrust/alfasports/index.m3u8?token=8TXWzhY3h6jrzqEqx"
+      ],
+      "ms": 2486
+    },
+    "American Ninja Warrior": {
+      "ok": true,
+      "okUrls": [
+        "https://d4whmvwm0rdvi.cloudfront.net/10007/99951318/hls/master.m3u8?ads._fw_app_bundle=web.xumo.com&ads._fw_app_store_url=&ads._fw_content_category=&ads._fw_content_genre=&ads._fw_content_language=en&ads._fw_content_rating=&ads._fw_coppa=0&ads._fw_deviceMake=GitHubAction&ads._fw_deviceType=3-Connected_TV&ads._fw_device_model=PythonScript&ads._fw_did=a5090924-15b1-4b7f-b6cd-2f06e2ba51e1&ads._fw_is_lat=0&ads._fw_us_privacy=&ads._fw_vcid2=512116:a5090924-15b1-4b7f-b6cd-2f06e2ba51e1&ads.afid=405342864&ads.appName=XumoPlay&ads.appVersion=1.0.0&ads.asnw=169843&ads.channelId=99951318&ads.csid=xumo_web_NBCUAmericanNinjaWarrior_ssai_cro&ads.sfid=19647852&ads.xumo_channelId=99951318&ads.xumo_contentId=4063&ads.xumo_contentName=NBCUAmericanNinjaWarrior&ads.xumo_providerId=4063&ads.xumo_providerName=NBCUAmericanNinjaWarrior"
+      ],
+      "ms": 2769
+    },
+    "AntenaPlay Events": {
+      "ok": true,
+      "okUrls": [
+        "https://live77cdn2.antenaplay.ro/live2_sdi03/live2_sdi03_3000k.m3u8"
+      ],
+      "ms": 2972
+    },
+    "AntenaSport": {
+      "ok": true,
+      "okUrls": [
+        "https://stream1.antenaplay.ro/as/AS.ro/chunklist.m3u8"
+      ],
+      "ms": 1065
+    },
+    "AS3 Sport TV": {
+      "ok": true,
+      "okUrls": [
+        "https://streamtv.as3sport.online:3394/hybrid/play.m3u8"
+      ],
+      "ms": 1629
+    },
+    "Astrahan.Ru Sport": {
+      "ok": true,
+      "okUrls": [
+        "https://streaming.astrakhan.ru/astrakhanrusporthd/playlist.m3u8"
+      ],
+      "ms": 1860
+    },
+    "ATG Live": {
+      "ok": true,
+      "okUrls": [
+        "https://kanal75xto-llhls.akamaized.net/live/Data/atg-kanal-15-02a-rr/HLS-Legacy-HL/atg-kanal-15-02a-rr.m3u8"
+      ],
+      "ms": 1642
+    },
+    "Awapa Sports TV": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Bahrain Sports 1": {
+      "ok": true,
+      "okUrls": [
+        "https://5c7b683162943.streamlock.net/live/ngrp:sportsone_all/playlist.m3u8"
+      ],
+      "ms": 1469
+    },
+    "Bahrain Sports 2": {
+      "ok": true,
+      "okUrls": [
+        "https://5c7b683162943.streamlock.net/live/ngrp:bahrainsportstwo_all/playlist.m3u8"
+      ],
+      "ms": 1613
+    },
+    "Band Sports": {
+      "ok": false,
+      "okUrls": []
+    },
+    "beIN Sports 1 Turk": {
+      "ok": false,
+      "okUrls": []
+    },
+    "beIN Sports USA": {
+      "ok": true,
+      "okUrls": [
+        "https://tvsen6.aynaott.com/beinsports/index.m3u8"
+      ],
+      "ms": 2144
+    },
+    "beIN SPORTS XTRA": {
+      "ok": true,
+      "okUrls": [
+        "https://bein-xtra-bein.amagi.tv/playlist.m3u8"
+      ],
+      "ms": 1339
+    },
+    "beIN SPORTS XTRA en Espanol": {
+      "ok": true,
+      "okUrls": [
+        "https://dc1644a9jazgj.cloudfront.net/beIN_Sports_Xtra_Espanol.m3u8"
+      ],
+      "ms": 1314
+    },
+    "ANTENNA Adventure": {
+      "ok": true,
+      "okUrls": [
+        "https://live.antenna-tv.com/priklyucheniya/index.m3u8"
+      ],
+      "ms": 4000
+    },
+    "ANTENNA Amoral": {
+      "ok": true,
+      "okUrls": [
+        "https://live.antenna-tv.com/amoral/index.m3u8"
+      ],
+      "ms": 2001
+    },
+    "ANTENNA China & Hong Kong": {
+      "ok": true,
+      "okUrls": [
+        "https://live.antenna-tv.com/kitay/index.m3u8"
+      ],
+      "ms": 4000
+    },
+    "ANTENNA Crime": {
+      "ok": false,
+      "okUrls": []
+    },
+    "ANTENNA Detective": {
+      "ok": false,
+      "okUrls": []
+    },
+    "ANTENNA Disaster Movies": {
+      "ok": true,
+      "okUrls": [
+        "https://live.antenna-tv.com/katastrofy/index.m3u8"
+      ],
+      "ms": 3229
+    },
+    "30A Golf Kingdom": {
+      "ok": true,
+      "okUrls": [
+        "https://30a-tv.com/feeds/vidaa/golf.m3u8"
+      ],
+      "ms": 5314
+    },
+    "5Gold": {
+      "ok": true,
+      "okUrls": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_gold/live.livx/playlist.m3u8"
+      ],
+      "ms": 5452
+    },
+    "5Live": {
+      "ok": true,
+      "okUrls": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_live/live.livx/playlist.m3u8"
+      ],
+      "ms": 5326
+    },
+    "5Max": {
+      "ok": true,
+      "okUrls": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_max/live.livx/playlist.m3u8"
+      ],
+      "ms": 5271
+    },
+    "5Plus": {
+      "ok": true,
+      "okUrls": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_plus/live.livx/playlist.m3u8"
+      ],
+      "ms": 5765
+    },
+    "5Sport": {
+      "ok": true,
+      "okUrls": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5/live.livx/playlist.m3u8"
+      ],
+      "ms": 5701
+    },
+    "13 Festival": {
+      "ok": true,
+      "okUrls": [
+        "https://origin.dpsgo.com/ssai/event/Nftd0fM2SXasfDlRphvUsg/master.m3u8"
+      ],
+      "ms": 1329
+    },
+    "13 Kids": {
+      "ok": true,
+      "okUrls": [
+        "https://origin.dpsgo.com/ssai/event/LhHrVtyeQkKZ-Ye_xEU75g/master.m3u8"
+      ],
+      "ms": 1320
+    },
+    "15+ Music": {
+      "ok": false,
+      "okUrls": []
+    },
+    "2TV": {
+      "ok": false,
+      "okUrls": []
+    },
+    "30A Music": {
+      "ok": true,
+      "okUrls": [
+        "https://30a-tv.com/music.m3u8"
+      ],
+      "ms": 1075
+    },
+    "360TuneBox": {
+      "ok": true,
+      "okUrls": [
+        "https://dash3.antik.sk/live/test_360_tunebox_medium_atk/playlist.m3u8"
+      ],
+      "ms": 1220
+    },
+    "3ABN Kids": {
+      "ok": true,
+      "okUrls": [
+        "https://3abn.bozztv.com/3abn2/Kids_live/smil:Kids_live.smil/playlist.m3u8"
+      ],
+      "ms": 1093
+    },
+    "3ABN Praise Him Music Network": {
+      "ok": true,
+      "okUrls": [
+        "https://3abn.bozztv.com/3abn1/PraiseHim/smil:PraiseHim.smil/playlist.m3u8"
+      ],
+      "ms": 1118
+    },
+    "4 Fun Kids": {
+      "ok": true,
+      "okUrls": [
+        "https://stream.4fun.tv:8889/hls/4fk.m3u8"
+      ],
+      "ms": 2538
+    },
+    "4 Fun TV": {
+      "ok": true,
+      "okUrls": [
+        "https://stream.4fun.tv:8888/hls/4f.m3u8"
+      ],
+      "ms": 2377
+    },
+    "4 Music": {
+      "ok": true,
+      "okUrls": [
+        "https://musichls.persiana.live/hls/stream.m3u8"
+      ],
+      "ms": 1152
+    },
+    "4Kurd": {
+      "ok": true,
+      "okUrls": [
+        "https://4kuhls.persiana.live/hls/stream.m3u8"
+      ],
+      "ms": 1174
+    },
+    "9XM": {
+      "ok": true,
+      "okUrls": [
+        "https://wiselp.wiseplayout.com/9XM/master.m3u8"
+      ],
+      "ms": 1555
+    },
+    "ABC Entertains": {
+      "ok": true,
+      "okUrls": [
+        "https://c.mjh.nz/abc-me.m3u8"
+      ],
+      "ms": 2993
+    },
+    "ABC Kids": {
+      "ok": true,
+      "okUrls": [
+        "https://c.mjh.nz/abc-kids.m3u8"
+      ],
+      "ms": 3192
+    },
+    "ABN": {
+      "ok": true,
+      "okUrls": [
+        "https://vod2.abn.co.kr/IPHONE/abn.m3u8"
+      ],
+      "ms": 4971
+    },
+    "Afarin Baxcha": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Afarin TV": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Akili Kids!": {
+      "ok": true,
+      "okUrls": [
+        "https://m6.livecdn.io/akilikids.co.ke/akilikids.smil/playlist.m3u8"
+      ],
+      "ms": 2222
+    },
+    "ANTENNA Kids": {
+      "ok": true,
+      "okUrls": [
+        "https://live.antenna-tv.com/detskoe/index.m3u8"
+      ],
+      "ms": 2827
+    },
+    "Aqlvoy": {
+      "ok": true,
+      "okUrls": [
+        "https://stream8.cinerama.uz/1205/tracks-v1a1/mono.m3u8"
+      ],
+      "ms": 3460
+    },
+    "Arirang Radio": {
+      "ok": true,
+      "okUrls": [
+        "http://amdlive-ch01.ctnd.com.edgesuite.net/arirang_3ch/smil:arirang_3ch.smil/playlist.m3u8"
+      ],
+      "ms": 2966
+    },
+    "Arirang TV": {
+      "ok": true,
+      "okUrls": [
+        "http://amdlive-ch01.ctnd.com.edgesuite.net/arirang_1ch/smil:arirang_1ch.smil/playlist.m3u8"
+      ],
+      "ms": 3095
+    },
+    "7 RadioVisione": {
+      "ok": true,
+      "okUrls": [
+        "https://stream10.xdevel.com/video1s976543-1932/stream/playlist.m3u8"
+      ],
+      "ms": 1700
+    },
+    "70-80 TV": {
+      "ok": true,
+      "okUrls": [
+        "https://585b674743bbb.streamlock.net/9050/9050/playlist.m3u8"
+      ],
+      "ms": 1598
+    },
+    "7S Music": {
+      "ok": true,
+      "okUrls": [
+        "https://cdn.pishow.tv/ott/live/1257/master.m3u8"
+      ],
+      "ms": 1693
+    },
+    "7X Music": {
+      "ok": true,
+      "okUrls": [
+        "https://7xshreeshyam.akamaized.net/7XPunjabi/index.m3u8"
+      ],
+      "ms": 5748
+    },
+    "8XM": {
+      "ok": false,
+      "okUrls": []
+    },
+    "90's Kids": {
+      "ok": true,
+      "okUrls": [
+        "https://jmp2.uk/plu-6452c814939a590008567a3b.m3u8"
+      ],
+      "ms": 1434
+    },
+    "90s Kids TV 2": {
+      "ok": true,
+      "okUrls": [
+        "https://jmp2.uk/plu-6452c77ed3fdde00080eb3a8.m3u8"
+      ],
+      "ms": 1578
+    },
+    "98.1 Pearl FM": {
+      "ok": true,
+      "okUrls": [
+        "https://live2.tensila.com/pearl-v-1.pearlfm/hls/live/mystream.m3u8"
+      ],
+      "ms": 1122
+    },
+    "9Go!": {
+      "ok": false,
+      "okUrls": []
+    },
+    "9X Jalwa": {
+      "ok": true,
+      "okUrls": [
+        "https://wiselp.wiseplayout.com/9X_Jalwa/master.m3u8"
+      ],
+      "ms": 1355
+    },
+    "9X Jhakaas": {
+      "ok": true,
+      "okUrls": [
+        "https://amg01281-9xmediapvtltd-9xjhakaas-samsungin-ci2cs.amagi.tv/playlist/amg01281-9xmediapvtltd-9xjhakaas-samsungin/playlist.m3u8"
+      ],
+      "ms": 2247
+    },
+    "9X Tashan": {
+      "ok": true,
+      "okUrls": [
+        "https://amg01281-9xmediapvtltd-9xtashan-samsungin-xz1sd.amagi.tv/playlist/amg01281-9xmediapvtltd-9xtashan-samsungin/playlist.m3u8"
+      ],
+      "ms": 2351
+    },
+    "Arutz HaYeladim": {
+      "ok": true,
+      "okUrls": [
+        "https://r.il.cdn-redge.media/livehls/oil/freetv/live/kids_channel/live.livx/playlist.m3u8"
+      ],
+      "ms": 3362
+    },
+    "Atfal & Mawaheb TV": {
+      "ok": true,
+      "okUrls": [
+        "https://5aafcc5de91f1.streamlock.net/atfal1.com/atfal2/playlist.m3u8"
+      ],
+      "ms": 2041
+    },
+    "Avatar (Germany)": {
+      "ok": true,
+      "okUrls": [
+        "https://jmp2.uk/plu-656df599c0fc8800089c75ab.m3u8"
+      ],
+      "ms": 2351
+    },
+    "Avatar (Sweden)": {
+      "ok": true,
+      "okUrls": [
+        "https://jmp2.uk/plu-61c09b48d6d97900076e91c5.m3u8"
+      ],
+      "ms": 2471
+    },
+    "Avatar: A lenda de Aang": {
+      "ok": true,
+      "okUrls": [
+        "https://jmp2.uk/plu-6759eeb1bd523200083b4f29.m3u8"
+      ],
+      "ms": 2395
+    },
+    "Avatar: La Leyenda de Aang": {
+      "ok": true,
+      "okUrls": [
+        "https://jmp2.uk/plu-6759ee82bd523200083b4f0f.m3u8"
+      ],
+      "ms": 2321
+    },
+    "BBS TV (South Korea)": {
+      "ok": true,
+      "okUrls": [
+        "http://bbstv.clouducs.com:1935/bbstv-live/livestream/playlist.m3u8"
+      ],
+      "ms": 2506
+    },
+    "BTN TV (South Korea)": {
+      "ok": true,
+      "okUrls": [
+        "https://btn.nowcdn.co.kr/btn/btnlive2m/playlist.m3u8"
+      ],
+      "ms": 2946
+    },
+    "Cartoon Network (Japan) HD": {
+      "ok": true,
+      "okUrls": [
+        "http://103.255.250.188:5002/cs25.m3u8?channel=zhongying&gid=cs25&token=guoziyun"
+      ],
+      "ms": 404
+    },
+    "Channel A": {
+      "ok": false,
+      "okUrls": []
+    },
+    "CJ OnStyle": {
+      "ok": true,
+      "okUrls": [
+        "https://live-ch1.cjonstyle.net/cjmalllive/stream2/playlist.m3u8"
+      ],
+      "ms": 3721
+    },
+    "CJ OnStyle+": {
+      "ok": true,
+      "okUrls": [
+        "https://live-ch2.cjonstyle.net/cjosplus/live2/playlist.m3u8"
+      ],
+      "ms": 3508
+    },
+    "CNNj": {
+      "ok": true,
+      "okUrls": [
+        "http://103.255.250.188:5002/cs16.m3u8?channel=zhongying&gid=cs16&token=guoziyun"
+      ],
+      "ms": 1
+    },
+    "Disney Channel (Japan)": {
+      "ok": true,
+      "okUrls": [
+        "http://103.255.250.188:5002/bs24.m3u8?channel=zhongying&gid=bs24&token=guoziyun"
+      ],
+      "ms": 1
+    },
+    "EBS 1TV": {
+      "ok": true,
+      "okUrls": [
+        "https://ebsonair.ebs.co.kr/ebs1familypc/familypc1m/playlist.m3u8"
+      ],
+      "ms": 3006
+    },
+    "EBS 2TV": {
+      "ok": true,
+      "okUrls": [
+        "https://ebsonair.ebs.co.kr/ebs2familypc/familypc1m/playlist.m3u8"
+      ],
+      "ms": 3835
+    },
+    "EBS English": {
+      "ok": true,
+      "okUrls": [
+        "https://ebsonair.ebs.co.kr/plus3familypc/familypc1m/playlist.m3u8"
+      ],
+      "ms": 2980
+    },
+    "EBS Kids": {
+      "ok": true,
+      "okUrls": [
+        "https://ebsonair.ebs.co.kr/ebsufamilypc/familypc1m/playlist.m3u8"
+      ],
+      "ms": 3119
+    },
+    "EBS Plus 1": {
+      "ok": true,
+      "okUrls": [
+        "https://ebsonair.ebs.co.kr/plus1familypc/familypc1m/playlist.m3u8"
+      ],
+      "ms": 2675
+    },
+    "EBS Plus 2": {
+      "ok": true,
+      "okUrls": [
+        "https://ebsonair.ebs.co.kr/plus2familypc/familypc1m/playlist.m3u8"
+      ],
+      "ms": 2657
+    },
+    "FGTV (South Korea)": {
+      "ok": true,
+      "okUrls": [
+        "https://fgtvlive.fgtv.com/smil:fgtv.smil/playlist.m3u8"
+      ],
+      "ms": 5624
+    },
+    "GCN": {
+      "ok": true,
+      "okUrls": [
+        "http://liveko24-manminglobal3.ktcdn.co.kr/liveko24/gcnko_1300k.stream/playlist.m3u8"
+      ],
+      "ms": 3635
+    },
+    "Gongyoung Home Shopping": {
+      "ok": true,
+      "okUrls": [
+        "https://etv.publichs.com/live5.stream/playlist.m3u8"
+      ],
+      "ms": 3648
+    },
+    "Good TV (South Korea)": {
+      "ok": false,
+      "okUrls": []
+    },
+    "GS My Shop": {
+      "ok": true,
+      "okUrls": [
+        "https://gstv-myshop.gsshop.com/myshop_hd/myshop_hd.stream/playlist.m3u8"
+      ],
+      "ms": 3451
+    },
+    "GS Shop": {
+      "ok": true,
+      "okUrls": [
+        "https://gstv-gsshop.gsshop.com/gsshop_hd/gsshop_hd.stream/playlist.m3u8"
+      ],
+      "ms": 3739
+    },
+    "GSTV": {
+      "ok": true,
+      "okUrls": [
+        "https://japaneast.av.mk.io/mediakindcdn-mediakind/ca01a143-f823-4432-b670-c22ff9643ce4/index.qfm/manifest(format=m3u8-cmaf)"
+      ],
+      "ms": 2885
+    },
+    "Gugak TV": {
+      "ok": true,
+      "okUrls": [
+        "https://mgugaklive.nowcdn.co.kr/gugakvideo/gugakvideo.stream/playlist.m3u8"
+      ],
+      "ms": 3480
+    },
+    "Gugbang TV": {
+      "ok": true,
+      "okUrls": [
+        "http://mediaworks.dema.mil.kr:1935/live_edge/cudo.sdp/playlist.m3u8"
+      ],
+      "ms": 6000
+    },
+    "HLAJ-DTV": {
+      "ok": false,
+      "okUrls": []
+    },
+    "HLAM-DTV": {
+      "ok": true,
+      "okUrls": [
+        "http://vod.mpmbc.co.kr:1935/live/encoder-tv/playlist.m3u8"
+      ],
+      "ms": 3141
+    },
+    "HLAN-DTV": {
+      "ok": true,
+      "okUrls": [
+        "https://stream.chmbc.co.kr/TV/myStream/playlist.m3u8"
+      ],
+      "ms": 3222
+    },
+    "HLAO-DTV": {
+      "ok": true,
+      "okUrls": [
+        "http://211.33.246.4:32954/cj_live/myStream.sdp/playlist.m3u8"
+      ],
+      "ms": 1310
+    },
+    "HLAQ-DTV": {
+      "ok": false,
+      "okUrls": []
+    },
+    "HLAT-DTV": {
+      "ok": true,
+      "okUrls": [
+        "https://5c3639aa99149.streamlock.net/live_TV/tv/playlist.m3u8"
+      ],
+      "ms": 3279
+    },
+    "HLAW-DTV": {
+      "ok": false,
+      "okUrls": []
+    },
+    "HLKU-DTV": {
+      "ok": false,
+      "okUrls": []
+    },
+    "HLQS-DTV": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Home & Shopping": {
+      "ok": true,
+      "okUrls": [
+        "https://s28.qtcdn.co.kr/media/liveM3U8/idx/518045142/enc/1860408350/playlist.m3u8"
+      ],
+      "ms": 3175
+    },
+    "Hyundai Home Shopping": {
+      "ok": true,
+      "okUrls": [
+        "https://livejj.hyundaihmall.com:8443/live/ngrp:hmall.stream_pc/playlist.m3u8"
+      ],
+      "ms": 3662
+    },
+    "Hyundai Home Shopping + Shop": {
+      "ok": true,
+      "okUrls": [
+        "https://dtvstreaming.hyundaihmall.com/newcjp3/_definst_/newcjpstream.smil/playlist.m3u8"
+      ],
+      "ms": 3690
+    },
+    "K Shopping": {
+      "ok": false,
+      "okUrls": []
+    },
+    "KCTV": {
+      "ok": true,
+      "okUrls": [
+        "http://119.77.96.184:1935/chn05/chn05/playlist.m3u8"
+      ],
+      "ms": 1344
+    },
+    "KTV (South Korea)": {
+      "ok": true,
+      "okUrls": [
+        "https://hlive.ktv.go.kr/live/klive_h.stream/playlist.m3u8"
+      ],
+      "ms": 3773
+    },
+    "Lotte Home Shopping": {
+      "ok": true,
+      "okUrls": [
+        "https://pchlslivesw.lotteimall.com/live/livestream/lotteimalllive_mp4.m3u8"
+      ],
+      "ms": 3371
+    },
+    "Lotte OneTV": {
+      "ok": true,
+      "okUrls": [
+        "https://onetvhlslive.lotteimall.com/lotteonetvlive/lotteonetvlive.mp4.m3u8"
+      ],
+      "ms": 3524
+    },
+    "MBC Drama (South Korea)": {
+      "ok": false,
+      "okUrls": []
+    },
+    "MBC Gyeongnam TV": {
+      "ok": false,
+      "okUrls": []
+    },
+    "MBC Net": {
+      "ok": false,
+      "okUrls": []
+    },
+    "MTN": {
+      "ok": false,
+      "okUrls": []
+    },
+    "MTV (Japan)": {
+      "ok": true,
+      "okUrls": [
+        "http://103.255.250.188:5002/cs18.m3u8?channel=zhongying&gid=cs18&token=guoziyun"
+      ],
+      "ms": 2
+    },
+    "National Assembly TV": {
+      "ok": false,
+      "okUrls": []
+    },
+    "NBS": {
+      "ok": true,
+      "okUrls": [
+        "https://media.joycorp.co.kr:4443/live/ngrp:live_all/playlist.m3u8"
+      ],
+      "ms": 2140
+    },
+    "NHK General TV JOJG-DTV": {
+      "ok": false,
+      "okUrls": []
+    },
+    "NHTV": {
+      "ok": true,
+      "okUrls": [
+        "http://nonghyup.flive.skcdn.com/nonghyup/_definst_/nhlive/playlist.m3u8"
+      ],
+      "ms": 1708
+    },
+    "NS Home Shopping": {
+      "ok": true,
+      "okUrls": [
+        "https://livestream.nsmall.com/IPHONE/nsmallMobile.m3u8"
+      ],
+      "ms": 1816
+    },
+    "NS Shop+": {
+      "ok": true,
+      "okUrls": [
+        "https://shoppstream.nsmall.com/IPHONE/mobile.m3u8"
+      ],
+      "ms": 2043
+    },
+    "OUN": {
+      "ok": true,
+      "okUrls": [
+        "https://live.knou.ac.kr/knou1/live1/playlist.m3u8"
+      ],
+      "ms": 2812
+    },
+    "QVC (Japan)": {
+      "ok": true,
+      "okUrls": [
+        "https://d1flvb4iqlercm.cloudfront.net/live/live_1080p_2nd.m3u8"
+      ],
+      "ms": 2518
+    },
+    "RTV (South Korea)": {
+      "ok": false,
+      "okUrls": []
+    },
+    "HLCG-DTV": {
+      "ok": true,
+      "okUrls": [
+        "http://61.82.49.4:1935/live/_definst_/tv.stream/playlist.m3u8"
+      ],
+      "ms": 1
+    },
+    "HLCN-DTV": {
+      "ok": false,
+      "okUrls": []
+    },
+    "HLCQ-DTV": {
+      "ok": true,
+      "okUrls": [
+        "https://ns1.tjmbc.co.kr/live/myStream.sdp/playlist.m3u8"
+      ],
+      "ms": 2176
+    },
+    "HLCT-DTV": {
+      "ok": true,
+      "okUrls": [
+        "https://5ee1ec6f32118.streamlock.net/live/livetv/playlist.m3u8"
+      ],
+      "ms": 1892
+    },
+    "HLCX-DTV": {
+      "ok": false,
+      "okUrls": []
+    },
+    "HLDE-DTV": {
+      "ok": false,
+      "okUrls": []
+    },
+    "HLDG-DTV": {
+      "ok": false,
+      "okUrls": []
+    },
+    "HLDH-DTV": {
+      "ok": true,
+      "okUrls": [
+        "https://vod.ikbc.co.kr/KBCTV/tv/playlist.m3u8"
+      ],
+      "ms": 1991
+    },
+    "HLDP-DTV": {
+      "ok": true,
+      "okUrls": [
+        "https://stream.ubc.co.kr/hls/ubctvstream/index.m3u8"
+      ],
+      "ms": 2914
+    },
+    "HLDQ-DTV": {
+      "ok": true,
+      "okUrls": [
+        "http://61.85.197.53:1935/jtv_live/myStream/playlist.m3u8"
+      ],
+      "ms": 1225
+    },
+    "HLDR-DTV": {
+      "ok": true,
+      "okUrls": [
+        "http://1.222.207.80:1935/live/cjbtv/playlist.m3u8"
+      ],
+      "ms": 1226
+    },
+    "HLKJ-DTV": {
+      "ok": false,
+      "okUrls": []
+    },
+    "CGTN": {
+      "ok": true,
+      "okUrls": [
+        "https://amg00405-rakutentv-cgtn-rakuten-i9tar.amagi.tv/master.m3u8",
+        "https://hlspackager.akamaized.net/live/DB/CGTN_ENGLISH/HLS/CGTN_ENGLISH.m3u8",
+        "https://0472.org/hls/cgtn.m3u8"
+      ],
+      "ms": 1158
+    },
+    "CGTN Global Biz": {
+      "ok": true,
+      "okUrls": [
+        "https://fastlive.cctvplus.com/out/v1/2b3d8a0c805d437f9dc85b764c2ac599/index.m3u8"
+      ],
+      "ms": 1306
+    },
+    "Channel 8 (Singapore)": {
+      "ok": true,
+      "okUrls": [
+        "https://cdn.qd.je/163189/ch8"
+      ],
+      "ms": 1214
+    },
+    "Channel U": {
+      "ok": true,
+      "okUrls": [
+        "https://cdn.qd.je/163189/chu"
+      ],
+      "ms": 1198
+    },
+    "China en Vivo": {
+      "ok": true,
+      "okUrls": [
+        "https://fastlive.cctvplus.com/out/v1/e5288609a5e946c2882c797ef969b826/index.m3u8"
+      ],
+      "ms": 1129
+    },
+    "China Travel": {
+      "ok": true,
+      "okUrls": [
+        "https://fastlive.cctvplus.com/out/v1/ca6f9297b7314a63959435028af287fc/index.m3u8"
+      ],
+      "ms": 1165
+    },
+    "Chine Merveille": {
+      "ok": true,
+      "okUrls": [
+        "https://fastlive.cctvplus.com/out/v1/a0730029752d4af7b1e5cc03d4e9c361/index.m3u8"
+      ],
+      "ms": 1174
+    },
+    "Close-Up China": {
+      "ok": true,
+      "okUrls": [
+        "https://fastlive.cctvplus.com/out/v1/8b4721e0e55f41c0b6dc1f62a79f4a2d/index.m3u8"
+      ],
+      "ms": 1198
+    },
+    "CreaTV Channel 15": {
+      "ok": false,
+      "okUrls": []
+    },
+    "DAAI TV": {
+      "ok": true,
+      "okUrls": [
+        "https://pull.daaiplus.com/live-DAAIPLUS/live-DAAIPLUS_HD.m3u8"
+      ],
+      "ms": 2178
+    },
+    "DHA": {
+      "ok": true,
+      "okUrls": [
+        "https://603c568fccdf5.streamlock.net/live/dhaweb1_C5efC/playlist.m3u8"
+      ],
+      "ms": 1175
+    },
+    "Discovering China": {
+      "ok": true,
+      "okUrls": [
+        "https://fastlive.cctvplus.com/out/v1/8442c3bfd4c64a3984389328f6087879/index.m3u8"
+      ],
+      "ms": 1097
+    },
+    "Discovery Channel Southeast Asia": {
+      "ok": false,
+      "okUrls": []
+    },
+    "FTV Taiwan": {
+      "ok": false,
+      "okUrls": []
+    },
+    "God Stands Kids Club TV Chinese": {
+      "ok": false,
+      "okUrls": []
+    },
+    "God Stands TV Chinese": {
+      "ok": false,
+      "okUrls": []
+    },
+    "KIX": {
+      "ok": false,
+      "okUrls": []
+    },
+    "LLBN TV Chinese": {
+      "ok": true,
+      "okUrls": [
+        "https://brightstar-chinese-pull-secure.akamaized.net/brightstarchinese/stream.m3u8"
+      ],
+      "ms": 1122
+    },
+    "Love Nature": {
+      "ok": true,
+      "okUrls": [
+        "https://mumbai-edge.smartplaytv.in/LoveNature/index.m3u8"
+      ],
+      "ms": 1845
+    },
+    "Luxe TV": {
+      "ok": false,
+      "okUrls": []
+    },
+    "meWATCH LIVE 1": {
+      "ok": false,
+      "okUrls": []
+    },
+    "RUTC TV": {
+      "ok": true,
+      "okUrls": [
+        "http://d26sxnc75smwvh.cloudfront.net/livehttporigin/rutclive_720p2.stream/playlist.m3u8"
+      ],
+      "ms": 2001
+    },
+    "Sakuranbo TV": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Shinsegae TV Shopping": {
+      "ok": true,
+      "okUrls": [
+        "https://liveout.catenoid.net/live-02-shinsegaetvshopping/shinsegaetvshopping_720p/playlist.m3u8"
+      ],
+      "ms": 2278
+    },
+    "Shop Channel": {
+      "ok": true,
+      "okUrls": [
+        "https://stream3.shopch.jp/HLS/master.m3u8"
+      ],
+      "ms": 1863
+    },
+    "Shopping NT": {
+      "ok": true,
+      "okUrls": [
+        "https://live.shoppingntmall.com/live/10011.m3u8"
+      ],
+      "ms": 2766
+    },
+    "TBS TV": {
+      "ok": true,
+      "okUrls": [
+        "https://cdntv.tbs.seoul.kr/tbs/tbs_tv_web.smil/playlist.m3u8"
+      ],
+      "ms": 3670
+    },
+    "TV-U Yamagata": {
+      "ok": false,
+      "okUrls": []
+    },
+    "W Shopping": {
+      "ok": true,
+      "okUrls": [
+        "https://liveout.catenoid.net/live-05-wshopping/wshopping_1500k/playlist.m3u8"
+      ],
+      "ms": 2185
+    },
+    "Weathernews": {
+      "ok": true,
+      "okUrls": [
+        "https://rch01e-alive-hls.akamaized.net/38fb45b25cdb05a1/out/v1/4e907bfabc684a1dae10df8431a84d21/index.m3u8"
+      ],
+      "ms": 2485
+    },
+    "YTN": {
+      "ok": false,
+      "okUrls": []
+    },
+    "YTS Yamagata TV": {
+      "ok": false,
+      "okUrls": []
+    },
+    "BabyFirst": {
+      "ok": true,
+      "okUrls": [
+        "https://cdn.fast.jwp.services/v1/channel/1_jB6940Ei_TvhvIHDL/manifest.m3u8"
+      ],
+      "ms": 2066
+    },
+    "NTD TV": {
+      "ok": true,
+      "okUrls": [
+        "https://ntd02.akamaized.net/HD-NY/index.m3u8"
+      ],
+      "ms": 825
+    },
+    "NTD TV Canada": {
+      "ok": true,
+      "okUrls": [
+        "https://live.ntdtv.com/mllive860/playlist.m3u8"
+      ],
+      "ms": 369
+    },
+    "NTD TV Canada West": {
+      "ok": true,
+      "okUrls": [
+        "https://live.ntdtv.com/cwlive220/playlist.m3u8"
+      ],
+      "ms": 348
+    },
+    "NTD TV China": {
+      "ok": true,
+      "okUrls": [
+        "https://live.ntdtv.com/cnlive900/playlist.m3u8"
+      ],
+      "ms": 389
+    },
+    "NTD TV West": {
+      "ok": true,
+      "okUrls": [
+        "https://ntd02.akamaized.net/HD-LA/index.m3u8"
+      ],
+      "ms": 835
+    },
+    "Peace TV Chinese": {
+      "ok": true,
+      "okUrls": [
+        "https://dzkyvlfyge.erbvr.com/PeaceTvChinese/index.m3u8"
+      ],
+      "ms": 2479
+    },
+    "TechStorm": {
+      "ok": false,
+      "okUrls": []
+    },
+    "Thrill": {
+      "ok": false,
+      "okUrls": []
+    },
+    "WCETV Digital Channel 31.8": {
+      "ok": true,
+      "okUrls": [
+        "https://h5cul1yar48um3t.wcetv.com/hls/wcetv318.m3u8"
+      ],
+      "ms": 608
+    }
+  }
 }
