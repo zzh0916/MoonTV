@@ -114,7 +114,8 @@ export interface TunnelResponse {
 async function tunnelOnce(
   node: VlessNode,
   target: URL,
-  range: string | null
+  range: string | null,
+  timeoutMs = 20000
 ): Promise<TunnelResponse> {
   const port = target.port ? parseInt(target.port) : 80;
   const wsResp = await fetch(
@@ -178,7 +179,7 @@ async function tunnelOnce(
       reject(e);
     };
 
-    const timer = setTimeout(() => fail(new Error('tunnel_timeout')), 20000);
+    const timer = setTimeout(() => fail(new Error('tunnel_timeout')), timeoutMs);
 
     const emitBody = async (bytes: Uint8Array) => {
       if (bytes.length === 0) return;
@@ -318,7 +319,8 @@ function findDoubleCrlf(buf: Uint8Array): number {
 /** 经 VLESS 隧道抓取 http 目标，自动跟随重定向（最多 3 次）。 */
 export async function tunnelFetch(
   target: URL,
-  range: string | null = null
+  range: string | null = null,
+  timeoutMs = 20000
 ): Promise<TunnelResponse | null> {
   if (target.protocol !== 'http:') return null;
   const node = await getNode();
@@ -327,7 +329,7 @@ export async function tunnelFetch(
   for (let hop = 0; hop <= 3; hop++) {
     let resp: TunnelResponse;
     try {
-      resp = await tunnelOnce(node, current, range);
+      resp = await tunnelOnce(node, current, range, timeoutMs);
     } catch {
       return null;
     }
@@ -364,7 +366,7 @@ export async function tunnelProbe(url: string): Promise<boolean> {
   } catch {
     return false;
   }
-  const resp = await tunnelFetch(target);
+  const resp = await tunnelFetch(target, null, 7000);
   if (!resp || resp.status !== 200) return false;
   const reader = resp.body.getReader();
   let text = '';
@@ -397,7 +399,7 @@ export async function tunnelProbe(url: string): Promise<boolean> {
     } catch {
       return false;
     }
-    const vresp = await tunnelFetch(base);
+    const vresp = await tunnelFetch(base, null, 7000);
     if (!vresp || vresp.status !== 200) return false;
     playlistText = await new Response(vresp.body).text();
   }
@@ -408,7 +410,7 @@ export async function tunnelProbe(url: string): Promise<boolean> {
   if (!segment) return false;
   try {
     const segUrl = new URL(segment, base);
-    const sresp = await tunnelFetch(segUrl, 'bytes=0-65535');
+    const sresp = await tunnelFetch(segUrl, 'bytes=0-65535', 7000);
     if (!sresp) return false;
     const ok = sresp.status === 200 || sresp.status === 206;
     try {
