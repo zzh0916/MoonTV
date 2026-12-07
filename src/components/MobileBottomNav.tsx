@@ -2,7 +2,7 @@
 
 'use client';
 
-import { Home, Search, SlidersHorizontal, History } from 'lucide-react';
+import { Home, Search, SlidersHorizontal, History, Tv } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -24,6 +24,7 @@ const MobileBottomNav = ({ activePath }: MobileBottomNavProps) => {
   const [navItems] = useState([
     { icon: Home, label: '首页', href: '/' },
     { icon: Search, label: '搜索', href: '/search' },
+    { icon: Tv, label: '直播', href: '/live' },
     {
       icon: SlidersHorizontal,
       label: '筛选',

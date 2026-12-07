@@ -7,8 +7,7 @@ import {
   Menu,
   Search,
   SlidersHorizontal,
-  History,
-} from 'lucide-react';
+  History, Tv } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
@@ -132,6 +131,11 @@ const Sidebar = ({ onToggle, activePath = '/' }: SidebarProps) => {
 
   // 导航：筛选（自由组合找片）+ 历史（观看记录与收藏）；豆瓣榜单页保留给首页板块「查看全部」
   const [menuItems] = useState([
+    {
+      icon: Tv,
+      label: '直播',
+      href: '/live',
+    },
     {
       icon: SlidersHorizontal,
       label: '筛选',

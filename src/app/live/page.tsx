@@ -1,0 +1,431 @@
+/* eslint-disable @typescript-eslint/no-explicit-any, react-hooks/exhaustive-deps */
+
+'use client';
+
+import Artplayer from 'artplayer';
+import Hls from 'hls.js';
+import { Search, Star, Tv } from 'lucide-react';
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+
+import PageLayout from '@/components/PageLayout';
+
+interface LiveChannel {
+  name: string;
+  logo: string;
+  urls: string[];
+}
+
+interface LiveGroup {
+  name: string;
+  channels: LiveChannel[];
+}
+
+const FAV_KEY = 'moontv_live_favs';
+const LAST_KEY = 'moontv_live_last';
+
+function playCandidates(urls: string[]): string[] {
+  const out: string[] = [];
+  for (const u of urls) {
+    if (u.startsWith('https://')) {
+      out.push(u);
+      out.push(`/api/iptv-proxy?u=${encodeURIComponent(u)}`);
+    } else {
+      out.push(`/api/iptv-proxy?u=${encodeURIComponent(u)}`);
+    }
+  }
+  return out;
+}
+
+export default function LivePage() {
+  return (
+    <Suspense>
+      <LiveContent />
+    </Suspense>
+  );
+}
+
+function LiveContent() {
+  const [groups, setGroups] = useState<LiveGroup[]>([]);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [activeGroup, setActiveGroup] = useState('央视');
+  const [query, setQuery] = useState('');
+  const [current, setCurrent] = useState<LiveChannel | null>(null);
+  const [channelError, setChannelError] = useState('');
+  const [favs, setFavs] = useState<string[]>([]);
+  const [failed, setFailed] = useState<Set<string>>(new Set());
+
+  const artRef = useRef<HTMLDivElement>(null);
+  const artPlayerRef = useRef<any>(null);
+  const candidatesRef = useRef<string[]>([]);
+  const candidateIdxRef = useRef(0);
+  const currentRef = useRef<LiveChannel | null>(null);
+  const watchdogRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const playingRef = useRef(false);
+
+  // ---------- 频道数据 ----------
+  const loadChannels = useCallback(async () => {
+    setLoading(true);
+    setLoadError(false);
+    try {
+      const resp = await fetch('/api/iptv');
+      const data = (await resp.json()) as {
+        groups?: LiveGroup[];
+        total?: number;
+      };
+      if (!data.groups || data.groups.length === 0) {
+        setLoadError(true);
+        return;
+      }
+      setGroups(data.groups);
+      setTotal(data.total || 0);
+      // 恢复上次观看的频道
+      try {
+        const last = localStorage.getItem(LAST_KEY);
+        if (last) {
+          for (const g of data.groups) {
+            const ch = g.channels.find((c) => c.name === last);
+            if (ch) {
+              setActiveGroup(g.name);
+              selectChannel(ch);
+              break;
+            }
+          }
+        }
+      } catch {
+        /* ignore */
+      }
+    } catch {
+      setLoadError(true);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadChannels();
+    try {
+      const raw = localStorage.getItem(FAV_KEY);
+      if (raw) setFavs(JSON.parse(raw));
+    } catch {
+      /* ignore */
+    }
+    return () => {
+      if (watchdogRef.current) clearTimeout(watchdogRef.current);
+      if (artPlayerRef.current) {
+        try {
+          artPlayerRef.current.destroy();
+        } catch {
+          /* ignore */
+        }
+        artPlayerRef.current = null;
+      }
+    };
+  }, [loadChannels]);
+
+  // ---------- 播放 ----------
+  const tryCandidate = useCallback((idx: number) => {
+    const candidates = candidatesRef.current;
+    if (idx >= candidates.length) {
+      const ch = currentRef.current;
+      if (ch) {
+        setFailed((prev) => new Set(prev).add(ch.name));
+      }
+      setChannelError('该频道暂时不可用，换个频道试试');
+      return;
+    }
+    candidateIdxRef.current = idx;
+    playingRef.current = false;
+    if (watchdogRef.current) clearTimeout(watchdogRef.current);
+    watchdogRef.current = setTimeout(() => {
+      if (!playingRef.current) tryCandidate(idx + 1);
+    }, 14000);
+
+    const url = candidates[idx];
+    if (!artPlayerRef.current) {
+      if (!artRef.current) return;
+      artPlayerRef.current = new Artplayer({
+        container: artRef.current,
+        url,
+        isLive: true,
+        autoplay: true,
+        pip: true,
+        fullscreen: true,
+        fullscreenWeb: true,
+        setting: true,
+        playbackRate: false,
+        aspectRatio: false,
+        theme: '#22c55e',
+        lang: 'zh-cn',
+        hotkey: false,
+        playsInline: true,
+        airplay: true,
+        moreVideoAttr: { crossOrigin: 'anonymous' },
+        customType: {
+          m3u8: function (video: HTMLVideoElement, u: string) {
+            if ((video as any).hls) (video as any).hls.destroy();
+            const hls = new Hls({
+              maxBufferLength: 30,
+              liveSyncDurationCount: 3,
+              enableWorker: true,
+            });
+            (video as any).hls = hls;
+            hls.loadSource(u);
+            hls.attachMedia(video);
+            let networkRetries = 0;
+            hls.on(Hls.Events.ERROR, (_e: any, data: any) => {
+              if (!data.fatal) return;
+              if (
+                data.type === Hls.ErrorTypes.NETWORK_ERROR &&
+                networkRetries < 1
+              ) {
+                networkRetries += 1;
+                hls.startLoad();
+                return;
+              }
+              tryCandidate(candidateIdxRef.current + 1);
+            });
+          },
+        },
+      });
+      artPlayerRef.current.on('video:playing', () => {
+        playingRef.current = true;
+        setChannelError('');
+        if (watchdogRef.current) clearTimeout(watchdogRef.current);
+      });
+    } else {
+      artPlayerRef.current.switchUrl(url);
+    }
+  }, []);
+
+  const selectChannel = useCallback(
+    (ch: LiveChannel) => {
+      setCurrent(ch);
+      currentRef.current = ch;
+      setChannelError('');
+      candidatesRef.current = playCandidates(ch.urls);
+      try {
+        localStorage.setItem(LAST_KEY, ch.name);
+      } catch {
+        /* ignore */
+      }
+      tryCandidate(0);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      document.body.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [tryCandidate]
+  );
+
+  const toggleFav = (name: string) => {
+    setFavs((prev) => {
+      const next = prev.includes(name)
+        ? prev.filter((n) => n !== name)
+        : [...prev, name];
+      try {
+        localStorage.setItem(FAV_KEY, JSON.stringify(next));
+      } catch {
+        /* ignore */
+      }
+      return next;
+    });
+  };
+
+  // ---------- 展示数据 ----------
+  const favChannels = useMemo(() => {
+    if (favs.length === 0) return [];
+    const all = groups.flatMap((g) => g.channels);
+    return favs
+      .map((name) => all.find((c) => c.name === name))
+      .filter(Boolean) as LiveChannel[];
+  }, [favs, groups]);
+
+  const displayGroups = useMemo(() => {
+    const base = favChannels.length
+      ? [{ name: '收藏', channels: favChannels }, ...groups]
+      : groups;
+    if (!query.trim()) return base;
+    const q = query.trim().toLowerCase();
+    return base
+      .map((g) => ({
+        ...g,
+        channels: g.channels.filter((c) =>
+          c.name.toLowerCase().includes(q)
+        ),
+      }))
+      .filter((g) => g.channels.length > 0);
+  }, [groups, favChannels, query]);
+
+  const activeChannels =
+    displayGroups.find((g) => g.name === activeGroup)?.channels ||
+    displayGroups[0]?.channels ||
+    [];
+
+  return (
+    <PageLayout activePath='/live'>
+      <div className='px-4 sm:px-10 py-4 sm:py-8 overflow-visible mb-10'>
+        <div className='flex items-center gap-3 mb-4'>
+          <Tv className='w-6 h-6 text-green-500' />
+          <h1 className='text-xl font-bold text-gray-800 dark:text-gray-200'>
+            电视直播
+          </h1>
+          {total > 0 && (
+            <span className='text-sm text-gray-400'>共 {total} 个频道</span>
+          )}
+          <div className='relative ml-auto w-44 sm:w-64'>
+            <Search className='absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400' />
+            <input
+              type='text'
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder='搜索频道...'
+              className='w-full h-9 rounded-full bg-gray-50/80 py-2 pl-9 pr-3 text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-400 border border-gray-200/50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700'
+            />
+          </div>
+        </div>
+
+        {/* 播放器 */}
+        <div className='sticky top-0 z-20 sm:static bg-white dark:bg-black pb-2'>
+          <div className='relative w-full aspect-video bg-black rounded-lg overflow-hidden'>
+            <div ref={artRef} className='w-full h-full' />
+            {!current && !loading && (
+              <div className='absolute inset-0 flex flex-col items-center justify-center text-gray-400 gap-2 pointer-events-none'>
+                <Tv className='w-10 h-10' />
+                <p className='text-sm'>点下方频道开始看电视</p>
+              </div>
+            )}
+          </div>
+          <div className='flex items-center gap-2 mt-2 min-h-[28px]'>
+            {current && (
+              <>
+                <span className='font-medium text-gray-800 dark:text-gray-200'>
+                  {current.name}
+                </span>
+                <span className='text-xs text-gray-400'>
+                  {current.urls.length} 条线路 · 失败自动切换
+                </span>
+                <button
+                  onClick={() => toggleFav(current.name)}
+                  className='ml-auto flex items-center gap-1 text-sm text-gray-500 hover:text-yellow-500'
+                >
+                  <Star
+                    className={`w-4 h-4 ${
+                      favs.includes(current.name)
+                        ? 'fill-yellow-400 text-yellow-400'
+                        : ''
+                    }`}
+                  />
+                  {favs.includes(current.name) ? '已收藏' : '收藏'}
+                </button>
+              </>
+            )}
+            {channelError && (
+              <span className='text-sm text-red-500'>{channelError}</span>
+            )}
+          </div>
+        </div>
+
+        {/* 分组与频道 */}
+        {loading ? (
+          <div className='flex justify-center items-center h-40'>
+            <div className='animate-spin rounded-full h-8 w-8 border-b-2 border-green-500'></div>
+          </div>
+        ) : loadError ? (
+          <div className='text-center py-16 text-gray-500 dark:text-gray-400'>
+            <p className='mb-3'>频道列表加载失败</p>
+            <button
+              onClick={loadChannels}
+              className='px-4 py-2 rounded-full bg-green-500 text-white text-sm'
+            >
+              重试
+            </button>
+          </div>
+        ) : (
+          <>
+            <div className='flex gap-2 overflow-x-auto py-3 -mx-1 px-1'>
+              {displayGroups.map((g) => (
+                <button
+                  key={g.name}
+                  onClick={() => setActiveGroup(g.name)}
+                  className={`shrink-0 px-3 py-1.5 rounded-full text-sm transition-colors ${
+                    (displayGroups.find((x) => x.name === activeGroup)
+                      ? activeGroup
+                      : displayGroups[0]?.name) === g.name
+                      ? 'bg-green-500 text-white font-medium'
+                      : 'bg-gray-100 text-gray-600 hover:text-green-600 dark:bg-gray-800 dark:text-gray-300'
+                  }`}
+                >
+                  {g.name} · {g.channels.length}
+                </button>
+              ))}
+            </div>
+            {activeChannels.length === 0 ? (
+              <p className='text-center py-12 text-gray-400 text-sm'>
+                没有匹配的频道
+              </p>
+            ) : (
+              <div className='grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 gap-3'>
+                {activeChannels.map((ch) => {
+                  const isCurrent = current?.name === ch.name;
+                  const isFailed = failed.has(ch.name);
+                  return (
+                    <button
+                      key={ch.name}
+                      onClick={() => selectChannel(ch)}
+                      className={`relative flex flex-col items-center gap-2 p-3 rounded-lg border transition-colors ${
+                        isCurrent
+                          ? 'border-green-500 bg-green-500/10'
+                          : 'border-gray-200/60 dark:border-gray-700/60 hover:border-green-400'
+                      } ${isFailed ? 'opacity-50' : ''}`}
+                    >
+                      {ch.logo ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={ch.logo}
+                          alt=''
+                          loading='lazy'
+                          className='w-12 h-12 object-contain'
+                          onError={(e) => {
+                            (e.target as HTMLImageElement).style.display =
+                              'none';
+                          }}
+                        />
+                      ) : (
+                        <span className='w-12 h-12 flex items-center justify-center rounded-full bg-green-500/15 text-green-600 font-bold'>
+                          {ch.name.slice(0, 1)}
+                        </span>
+                      )}
+                      <span className='text-xs text-center text-gray-700 dark:text-gray-300 leading-tight line-clamp-2'>
+                        {ch.name}
+                      </span>
+                      {isFailed && (
+                        <span className='absolute top-1 right-1 text-[10px] px-1 rounded bg-red-500/15 text-red-500'>
+                          不可用
+                        </span>
+                      )}
+                      {isCurrent && !isFailed && (
+                        <span className='absolute top-1 right-1 text-[10px] px-1 rounded bg-green-500 text-white'>
+                          播放中
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            <p className='mt-6 text-xs text-gray-400'>
+              频道来自 GitHub 公开播放列表（iptv-org 等），部分频道可能因地区或源站问题不可用，系统会自动尝试备用线路。频道列表每 6 小时自动更新。
+            </p>
+          </>
+        )}
+      </div>
+    </PageLayout>
+  );
+}
