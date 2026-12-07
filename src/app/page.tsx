@@ -18,6 +18,7 @@ import { DoubanItem } from '@/lib/types';
 
 import CapsuleSwitch from '@/components/CapsuleSwitch';
 import ContinueWatching from '@/components/ContinueWatching';
+import GuessYouLike from '@/components/GuessYouLike';
 import { FollowUpdates, TodayUpdates } from '@/components/UpdatesSections';
 import PageLayout from '@/components/PageLayout';
 import ScrollableRow from '@/components/ScrollableRow';
@@ -219,6 +220,9 @@ function HomeClient() {
 
               {/* 今日新更 */}
               <TodayUpdates />
+
+              {/* 猜你喜欢 */}
+              <GuessYouLike />
 
               {/* 智能筛选快捷入口 */}
               <section className='mb-8'>
