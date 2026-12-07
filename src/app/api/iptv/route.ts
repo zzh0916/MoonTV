@@ -23,6 +23,82 @@ interface Channel {
   name: string;
   logo: string;
   urls: string[];
+  playable?: boolean;
+  probeMs?: number;
+}
+
+interface ProbeEntry {
+  ok: boolean;
+  ms?: number;
+  okUrls?: string[];
+}
+
+const bundledProbeResults =
+  (liveProbe as { results?: Record<string, ProbeEntry> }).results || {};
+
+// 探活结果运行时从仓库读取（避免构建缓存把旧数据打进包），30 分钟缓存
+let probeCache: { at: number; results: Record<string, ProbeEntry> } | null =
+  null;
+
+async function getProbeResults(): Promise<Record<string, ProbeEntry>> {
+  if (probeCache && Date.now() - probeCache.at < 30 * 60 * 1000) {
+    return probeCache.results;
+  }
+  try {
+    const resp = await fetch(
+      'https://raw.githubusercontent.com/zzh0916/MoonTV/main/ops/live-probe.json',
+      { signal: AbortSignal.timeout(8000) }
+    );
+    if (resp.ok) {
+      const data = (await resp.json()) as {
+        results?: Record<string, ProbeEntry>;
+      };
+      const results = data.results || {};
+      probeCache = { at: Date.now(), results };
+      return results;
+    }
+  } catch {
+    // 忽略，回退到打包内数据
+  }
+  return bundledProbeResults;
+}
+
+interface ChannelsData {
+  groups: { name: string; channels: Channel[] }[];
+  total: number;
+  updatedAt: string;
+}
+
+function applyProbe(
+  data: ChannelsData,
+  probeResults: Record<string, ProbeEntry>
+): ChannelsData {
+  return {
+    ...data,
+    groups: data.groups.map((g) => ({
+      name: g.name,
+      channels: g.channels
+        .map((c) => {
+          const probe = probeResults[c.name];
+          if (!probe) return c;
+          const okSet = new Set(probe.okUrls || []);
+          const urls = [...c.urls].sort((a, b) => {
+            const ao = okSet.has(a) ? 1 : 0;
+            const bo = okSet.has(b) ? 1 : 0;
+            return bo - ao;
+          });
+          return { ...c, urls, playable: probe.ok, probeMs: probe.ms };
+        })
+        .sort((a, b) => {
+          const pa = a.playable ? 0 : a.playable === false ? 2 : 1;
+          const pb = b.playable ? 0 : b.playable === false ? 2 : 1;
+          if (pa !== pb) return pa - pb;
+          return g.name === '央视'
+            ? cctvOrder(a.name) - cctvOrder(b.name)
+            : a.name.localeCompare(b.name, 'zh-CN');
+        }),
+    })),
+  };
 }
 
 const CACHE_TTL = 6 * 60 * 60 * 1000;
@@ -310,20 +386,19 @@ async function buildChannels() {
 }
 
 export async function GET() {
+  let data: ChannelsData;
   if (cache && Date.now() - cache.at < CACHE_TTL) {
-    return NextResponse.json(cache.data, {
-      headers: { 'Cache-Control': 'private, max-age=300' },
-    });
+    data = cache.data as ChannelsData;
+  } else {
+    data = await buildChannels();
+    if (data.total > 0) {
+      cache = { data, at: Date.now() };
+    } else if (cache) {
+      data = cache.data as ChannelsData;
+    }
   }
-  const data = await buildChannels();
-  if (data.total > 0) {
-    cache = { data, at: Date.now() };
-  } else if (cache) {
-    return NextResponse.json(cache.data, {
-      headers: { 'Cache-Control': 'private, max-age=300' },
-    });
-  }
-  return NextResponse.json(data, {
+  const probeResults = await getProbeResults();
+  return NextResponse.json(applyProbe(data, probeResults), {
     headers: { 'Cache-Control': 'private, max-age=300' },
   });
 }

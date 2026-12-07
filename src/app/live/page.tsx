@@ -20,6 +20,8 @@ interface LiveChannel {
   name: string;
   logo: string;
   urls: string[];
+  playable?: boolean;
+  probeMs?: number;
 }
 
 interface LiveGroup {
@@ -514,6 +516,11 @@ function LiveContent() {
                       {isCurrent && !isFailed && (
                         <span className='absolute top-1 right-1 text-[10px] px-1 rounded bg-green-500 text-white'>
                           播放中
+                        </span>
+                      )}
+                      {!isCurrent && !isFailed && ch.playable && (
+                        <span className='absolute top-1 right-1 text-[10px] px-1 rounded bg-green-500/15 text-green-600 dark:text-green-400'>
+                          可播
                         </span>
                       )}
                     </button>
