@@ -313,6 +313,61 @@ function BrowsePageClient() {
     });
   };
 
+  // ---------- 保存的筛选组合 ----------
+  const [savedCombos, setSavedCombos] = useState<
+    { name: string; state: FilterState }[]
+  >([]);
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('moontv_saved_filters');
+      if (raw) setSavedCombos(JSON.parse(raw));
+    } catch {
+      /* ignore */
+    }
+  }, []);
+  const persistCombos = (list: { name: string; state: FilterState }[]) => {
+    setSavedCombos(list);
+    try {
+      localStorage.setItem('moontv_saved_filters', JSON.stringify(list));
+    } catch {
+      /* ignore */
+    }
+  };
+  const comboName = (f: FilterState) =>
+    [
+      FILTER_CHANNELS.find((c) => c.value === f.channel)?.label,
+      f.genre !== '全部' ? f.genre : '',
+      FILTER_AREAS.find((a) => a.value === f.area)?.label !== '全部'
+        ? FILTER_AREAS.find((a) => a.value === f.area)?.label
+        : '',
+      FILTER_YEARS.find((y) => y.value === f.year)?.label !== '全部'
+        ? FILTER_YEARS.find((y) => y.value === f.year)?.label
+        : '',
+      FILTER_RATINGS.find((r) => r.value === f.rating)?.label !== '全部'
+        ? FILTER_RATINGS.find((r) => r.value === f.rating)?.label
+        : '',
+    ]
+      .filter(Boolean)
+      .join(' · ') || '全部';
+  const saveCombo = () => {
+    const name = comboName(filters);
+    if (savedCombos.some((c) => c.name === name)) return;
+    persistCombos([...savedCombos, { name, state: { ...filters } }].slice(-8));
+  };
+  const applyCombo = (combo: { name: string; state: FilterState }) => {
+    setFilters({ ...combo.state });
+    setApplied({ ...combo.state });
+    requestAnimationFrame(() => {
+      resultsTopRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    });
+  };
+  const removeCombo = (name: string) => {
+    persistCombos(savedCombos.filter((c) => c.name !== name));
+  };
+
   return (
     <PageLayout>
       <div className='px-4 sm:px-10 py-4 sm:py-8 overflow-visible'>
@@ -442,6 +497,35 @@ function BrowsePageClient() {
                 )}
               </button>
             </div>
+          </div>
+          {/* 保存的筛选组合：一键直达常用组合 */}
+          <div className='flex flex-wrap items-center gap-2 pt-2 pb-1'>
+            <button
+              onClick={saveCombo}
+              className='px-2.5 py-1 rounded-full text-xs border border-dashed border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400 hover:text-green-600 hover:border-green-500 transition-colors'
+            >
+              + 保存当前组合
+            </button>
+            {savedCombos.map((combo) => (
+              <span
+                key={combo.name}
+                className='inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs bg-green-500/10 text-green-700 dark:text-green-300'
+              >
+                <button
+                  onClick={() => applyCombo(combo)}
+                  className='hover:underline'
+                >
+                  {combo.name}
+                </button>
+                <button
+                  onClick={() => removeCombo(combo.name)}
+                  aria-label={`删除组合 ${combo.name}`}
+                  className='text-gray-400 hover:text-red-500'
+                >
+                  ×
+                </button>
+              </span>
+            ))}
           </div>
         </div>
 

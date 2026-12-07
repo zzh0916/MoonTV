@@ -3,7 +3,7 @@
 
 import { ChevronUp, Search, X } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 
 import {
   addSearchHistory,
@@ -28,6 +28,51 @@ function SearchPageClient() {
   const searchParams = useSearchParams();
   const [searchQuery, setSearchQuery] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  // 搜索联想
+  const [suggestions, setSuggestions] = useState<
+    { title: string; year: string; type: string }[]
+  >([]);
+  const [showSuggest, setShowSuggest] = useState(false);
+  const suggestSeq = useRef(0);
+  const suggestTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const handleQueryChange = (value: string) => {
+    setSearchQuery(value);
+    const q = value.trim();
+    if (suggestTimer.current) clearTimeout(suggestTimer.current);
+    if (!q) {
+      setSuggestions([]);
+      setShowSuggest(false);
+      return;
+    }
+    setShowSuggest(true);
+    const seq = ++suggestSeq.current;
+    suggestTimer.current = setTimeout(async () => {
+      try {
+        const resp = await fetch(
+          `/api/search-suggest?q=${encodeURIComponent(q)}`
+        );
+        const data = (await resp.json()) as {
+          items?: { title: string; year: string; type: string }[];
+        };
+        if (suggestSeq.current === seq) {
+          setSuggestions(data.items || []);
+        }
+      } catch {
+        if (suggestSeq.current === seq) setSuggestions([]);
+      }
+    }, 300);
+  };
+
+  const pickSuggestion = (title: string) => {
+    setSearchQuery(title);
+    setShowSuggest(false);
+    setIsLoading(true);
+    setShowResults(true);
+    router.push(`/search?q=${encodeURIComponent(title)}`);
+    fetchSearchResults(title);
+    addSearchHistory(title);
+  };
   const [showResults, setShowResults] = useState(false);
   const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
 
@@ -255,10 +300,63 @@ function SearchPageClient() {
                 id='searchInput'
                 type='text'
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => handleQueryChange(e.target.value)}
+                onFocus={() => searchQuery.trim() && setShowSuggest(true)}
+                onBlur={() => setTimeout(() => setShowSuggest(false), 200)}
+                onKeyDown={(e) => e.key === 'Escape' && setShowSuggest(false)}
                 placeholder='搜索电影、电视剧...'
+                autoComplete='off'
                 className='w-full h-12 rounded-lg bg-gray-50/80 py-3 pl-10 pr-4 text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-400 focus:bg-white border border-gray-200/50 shadow-sm dark:bg-gray-800 dark:text-gray-300 dark:placeholder-gray-500 dark:focus:bg-gray-700 dark:border-gray-700'
               />
+              {showSuggest &&
+                (suggestions.length > 0 ||
+                  searchHistory.some((h) =>
+                    h.toLowerCase().includes(searchQuery.trim().toLowerCase())
+                  )) && (
+                  <div className='absolute left-0 right-0 top-full z-50 mt-1 overflow-hidden rounded-lg border border-gray-200/60 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-800'>
+                    {searchHistory
+                      .filter((h) =>
+                        h
+                          .toLowerCase()
+                          .includes(searchQuery.trim().toLowerCase())
+                      )
+                      .slice(0, 3)
+                      .map((h) => (
+                        <button
+                          key={`hist-${h}`}
+                          type='button'
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            pickSuggestion(h);
+                          }}
+                          className='flex w-full items-center gap-2 px-4 py-2.5 text-left text-sm text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-700'
+                        >
+                          <Search className='h-3.5 w-3.5 text-gray-400' />
+                          {h}
+                          <span className='ml-auto text-xs text-gray-400'>
+                            历史
+                          </span>
+                        </button>
+                      ))}
+                    {suggestions.map((sug) => (
+                      <button
+                        key={`sug-${sug.title}-${sug.year}`}
+                        type='button'
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          pickSuggestion(sug.title);
+                        }}
+                        className='flex w-full items-center gap-2 px-4 py-2.5 text-left text-sm text-gray-700 hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-gray-700'
+                      >
+                        <Search className='h-3.5 w-3.5 text-gray-400' />
+                        {sug.title}
+                        <span className='ml-auto text-xs text-gray-400'>
+                          {[sug.year, sug.type].filter(Boolean).join(' · ')}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
             </div>
           </form>
         </div>

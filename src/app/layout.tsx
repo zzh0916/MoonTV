@@ -95,6 +95,11 @@ export default async function RootLayout({
           name='viewport'
           content='width=device-width, initial-scale=1.0, viewport-fit=cover'
         />
+        {/* 海报图床预连接：首页海报少等一次 DNS+TLS */}
+        <link rel='preconnect' href='https://img3.doubanio.com' />
+        <link rel='preconnect' href='https://img9.doubanio.com' />
+        <link rel='preconnect' href='https://img2.doubanio.com' />
+        <link rel='dns-prefetch' href='https://img1.doubanio.com' />
         {/* 将配置序列化后直接写入脚本，浏览器端可通过 window.RUNTIME_CONFIG 获取 */}
         {/* eslint-disable-next-line @next/next/no-sync-scripts */}
         <script
