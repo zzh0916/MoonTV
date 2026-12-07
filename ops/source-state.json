@@ -1,169 +1,163 @@
 {
- "updatedAt": "2026-12-07",
- "note": "每周维护状态：dead 立即删除；blocked/transient 累计连续周数，满 3 周删除；恢复 ok 清零。单次删除超 30% 中止并报告。",
- "sources": {
-  "yhzm3u8": {
-   "status": "blocked",
-   "weeks": 1,
-   "reason": "http_403"
+  "updatedAt": "2026-12-07",
+  "note": "每周维护状态：dead 立即删除；blocked/transient 累计连续周数，满 3 周删除；恢复 ok 清零。单次删除超 30% 中止并报告。",
+  "sources": {
+    "bdzy": {
+      "status": "blocked",
+      "weeks": 1,
+      "reason": "http_403",
+      "lastChecked": "2026-12-07"
+    },
+    "yhzm3u8": {
+      "status": "blocked",
+      "weeks": 1,
+      "reason": "http_403",
+      "lastChecked": "2026-12-07"
+    },
+    "dbzy": {
+      "status": "transient",
+      "weeks": 1,
+      "reason": "http_530",
+      "lastChecked": "2026-12-07"
+    },
+    "xiaomaomi": {
+      "status": "transient",
+      "weeks": 1,
+      "reason": "http_530",
+      "lastChecked": "2026-12-07"
+    },
+    "kcm3u8": {
+      "status": "transient",
+      "weeks": 1,
+      "reason": "http_530",
+      "lastChecked": "2026-12-07"
+    },
+    "bjm3u8": {
+      "status": "transient",
+      "weeks": 1,
+      "reason": "http_530",
+      "lastChecked": "2026-12-07"
+    },
+    "modu": {
+      "status": "transient",
+      "weeks": 1,
+      "reason": "http_530",
+      "lastChecked": "2026-12-07"
+    },
+    "leshi": {
+      "status": "transient",
+      "weeks": 1,
+      "reason": "http_530",
+      "lastChecked": "2026-12-07"
+    },
+    "qiyi": {
+      "status": "transient",
+      "weeks": 1,
+      "reason": "http_530",
+      "lastChecked": "2026-12-07"
+    },
+    "mango": {
+      "status": "transient",
+      "weeks": 1,
+      "reason": "http_530",
+      "lastChecked": "2026-12-07"
+    },
+    "sohu": {
+      "status": "transient",
+      "weeks": 1,
+      "reason": "http_530",
+      "lastChecked": "2026-12-07"
+    },
+    "pptv": {
+      "status": "transient",
+      "weeks": 1,
+      "reason": "http_530",
+      "lastChecked": "2026-12-07"
+    },
+    "kudian": {
+      "status": "transient",
+      "weeks": 1,
+      "reason": "http_530",
+      "lastChecked": "2026-12-07"
+    },
+    "605zy": {
+      "status": "transient",
+      "weeks": 1,
+      "reason": "http_530",
+      "lastChecked": "2026-12-07"
+    },
+    "hongtu": {
+      "status": "transient",
+      "weeks": 1,
+      "reason": "http_530",
+      "lastChecked": "2026-12-07"
+    },
+    "yule": {
+      "status": "transient",
+      "weeks": 1,
+      "reason": "http_530",
+      "lastChecked": "2026-12-07"
+    },
+    "135zy": {
+      "status": "transient",
+      "weeks": 1,
+      "reason": "http_521",
+      "lastChecked": "2026-12-07"
+    },
+    "789zy": {
+      "status": "transient",
+      "weeks": 1,
+      "reason": "http_521",
+      "lastChecked": "2026-12-07"
+    },
+    "kuaikan": {
+      "status": "transient",
+      "weeks": 1,
+      "reason": "http_530",
+      "lastChecked": "2026-12-07"
+    },
+    "yiha": {
+      "status": "transient",
+      "weeks": 1,
+      "reason": "http_530",
+      "lastChecked": "2026-12-07"
+    },
+    "kkzy": {
+      "status": "transient",
+      "weeks": 1,
+      "reason": "http_530",
+      "lastChecked": "2026-12-07"
+    },
+    "ubozy": {
+      "status": "transient",
+      "weeks": 1,
+      "reason": "http_530",
+      "lastChecked": "2026-12-07"
+    },
+    "wlzy_bk": {
+      "status": "transient",
+      "weeks": 1,
+      "reason": "http_530",
+      "lastChecked": "2026-12-07"
+    },
+    "dmzy": {
+      "status": "transient",
+      "weeks": 1,
+      "reason": "http_530",
+      "lastChecked": "2026-12-07"
+    }
   },
-  "xiaomaomi": {
-   "status": "transient",
-   "weeks": 1,
-   "reason": "http_530/521 from CF egress"
-  },
-  "dbzy": {
-   "status": "transient",
-   "weeks": 1,
-   "reason": "http_530/521 from CF egress"
-  },
-  "kcm3u8": {
-   "status": "transient",
-   "weeks": 1,
-   "reason": "http_530/521 from CF egress"
-  },
-  "bjm3u8": {
-   "status": "transient",
-   "weeks": 1,
-   "reason": "http_530/521 from CF egress"
-  },
-  "modu": {
-   "status": "transient",
-   "weeks": 1,
-   "reason": "http_530/521 from CF egress"
-  },
-  "leshi": {
-   "status": "transient",
-   "weeks": 1,
-   "reason": "http_530/521 from CF egress"
-  },
-  "qiyi": {
-   "status": "transient",
-   "weeks": 1,
-   "reason": "http_530/521 from CF egress"
-  },
-  "mango": {
-   "status": "transient",
-   "weeks": 1,
-   "reason": "http_530/521 from CF egress"
-  },
-  "sohu": {
-   "status": "transient",
-   "weeks": 1,
-   "reason": "http_530/521 from CF egress"
-  },
-  "pptv": {
-   "status": "transient",
-   "weeks": 1,
-   "reason": "http_530/521 from CF egress"
-  },
-  "kudian": {
-   "status": "transient",
-   "weeks": 1,
-   "reason": "http_530/521 from CF egress"
-  },
-  "605zy": {
-   "status": "transient",
-   "weeks": 1,
-   "reason": "http_530/521 from CF egress"
-  },
-  "hongtu": {
-   "status": "transient",
-   "weeks": 1,
-   "reason": "http_530/521 from CF egress"
-  },
-  "yule": {
-   "status": "transient",
-   "weeks": 1,
-   "reason": "http_530/521 from CF egress"
-  },
-  "135zy": {
-   "status": "transient",
-   "weeks": 1,
-   "reason": "http_530/521 from CF egress"
-  },
-  "789zy": {
-   "status": "transient",
-   "weeks": 1,
-   "reason": "http_530/521 from CF egress"
-  },
-  "kuaikan": {
-   "status": "transient",
-   "weeks": 1,
-   "reason": "http_530/521 from CF egress"
-  },
-  "yiha": {
-   "status": "transient",
-   "weeks": 1,
-   "reason": "http_530/521 from CF egress"
-  },
-  "kkzy": {
-   "status": "transient",
-   "weeks": 1,
-   "reason": "http_530/521 from CF egress"
-  },
-  "ubozy": {
-   "status": "transient",
-   "weeks": 1,
-   "reason": "http_530/521 from CF egress"
-  },
-  "wlzy_bk": {
-   "status": "transient",
-   "weeks": 1,
-   "reason": "http_530/521 from CF egress"
-  },
-  "dmzy": {
-   "status": "transient",
-   "weeks": 1,
-   "reason": "http_530/521 from CF egress"
+  "deletedApis": {},
+  "lastRun": {
+    "date": "2026-12-07",
+    "checked": 50,
+    "ok": 26,
+    "dead": 0,
+    "blocked": 2,
+    "transient": 22,
+    "removed": [],
+    "added": [],
+    "deletionsAborted": false,
+    "totalAfter": 50
   }
- },
- "removed": [
-  {
-   "key": "heimuer",
-   "reason": "dead html_landing",
-   "date": "2026-12-07"
-  },
-  {
-   "key": "tkm3u8",
-   "reason": "dead html_landing",
-   "date": "2026-12-07"
-  },
-  {
-   "key": "maotaizy",
-   "reason": "dead forbids keyword search",
-   "date": "2026-12-07"
-  }
- ],
- "added": [
-  {
-   "key": "ukuapi",
-   "date": "2026-12-07"
-  },
-  {
-   "key": "jinyingzy",
-   "date": "2026-12-07"
-  },
-  {
-   "key": "huyaapi",
-   "date": "2026-12-07"
-  },
-  {
-   "key": "hongniuzy",
-   "date": "2026-12-07"
-  },
-  {
-   "key": "xinlangapi",
-   "date": "2026-12-07"
-  },
-  {
-   "key": "360zy",
-   "date": "2026-12-07"
-  },
-  {
-   "key": "moduapi",
-   "date": "2026-12-07"
-  }
- ],
- "candidatePoolNote": "2026-12-07 验证 61 候选，29 ok（其中成人站已排除不加）；未加的干净候选：优质资源/速播资源/非凡资源/如意资源/爱奇艺（源数已达上限 50，后续周维护轮换）"
 }
