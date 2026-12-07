@@ -15,7 +15,12 @@ async function fetchChannels() {
   const resp = await fetch(`${BASE}/api/iptv`, { headers });
   if (!resp.ok) throw new Error(`iptv ${resp.status}`);
   const data = await resp.json();
-  return data.channels || [];
+  if (Array.isArray(data.channels)) return data.channels;
+  const out = [];
+  for (const g of data.groups || []) {
+    for (const c of g.channels || []) out.push(c);
+  }
+  return out;
 }
 
 function linesToProbe(channel) {
@@ -43,6 +48,9 @@ async function probeBatch(urls) {
 async function main() {
   const channels = await fetchChannels();
   console.log(`channels: ${channels.length}`);
+  if (channels.length === 0) {
+    throw new Error('no channels returned, abort without overwriting results');
+  }
   const jobs = [];
   for (const ch of channels) {
     for (const url of linesToProbe(ch)) {
