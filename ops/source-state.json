@@ -1,7 +1,85 @@
 {
   "updatedAt": "2026-12-07",
-  "note": "每周维护状态：dead 立即删除；blocked/transient 累计连续周数，满 3 周删除；恢复 ok 清零。单次删除超 30% 中止并报告。",
+  "note": "每周维护状态：dead 立即删除；blocked/transient/video_fail（接口活但视频 CDN 死）累计连续周数，满 3 周删除；恢复 ok 且视频抽查通过清零。单次删除超 30% 中止并报告。",
   "sources": {
+    "jsm3u8": {
+      "status": "video_fail",
+      "weeks": 1,
+      "reason": "video:playlist_failed",
+      "lastChecked": "2026-12-07"
+    },
+    "mdzy": {
+      "status": "video_fail",
+      "weeks": 1,
+      "reason": "video:segment_failed",
+      "lastChecked": "2026-12-07"
+    },
+    "ukm3u8": {
+      "status": "video_fail",
+      "weeks": 1,
+      "reason": "video:playlist_failed",
+      "lastChecked": "2026-12-07"
+    },
+    "gsm3u8": {
+      "status": "video_fail",
+      "weeks": 1,
+      "reason": "video:playlist_failed",
+      "lastChecked": "2026-12-07"
+    },
+    "wujin": {
+      "status": "video_fail",
+      "weeks": 1,
+      "reason": "video:playlist_failed",
+      "lastChecked": "2026-12-07"
+    },
+    "subo": {
+      "status": "video_fail",
+      "weeks": 1,
+      "reason": "video:playlist_failed",
+      "lastChecked": "2026-12-07"
+    },
+    "wjm3u8": {
+      "status": "video_fail",
+      "weeks": 1,
+      "reason": "video:playlist_failed",
+      "lastChecked": "2026-12-07"
+    },
+    "bfm3u8": {
+      "status": "video_fail",
+      "weeks": 1,
+      "reason": "video:playlist_failed",
+      "lastChecked": "2026-12-07"
+    },
+    "zuidazy": {
+      "status": "video_fail",
+      "weeks": 1,
+      "reason": "video:playlist_failed",
+      "lastChecked": "2026-12-07"
+    },
+    "ffzy": {
+      "status": "video_fail",
+      "weeks": 1,
+      "reason": "video:playlist_failed",
+      "lastChecked": "2026-12-07"
+    },
+    "ffm3u8": {
+      "status": "video_fail",
+      "weeks": 1,
+      "reason": "video:playlist_failed",
+      "lastChecked": "2026-12-07"
+    },
+    "haohua": {
+      "status": "video_fail",
+      "weeks": 1,
+      "reason": "video:playlist_failed",
+      "lastChecked": "2026-12-07"
+    },
+    "dyttzy": {
+      "status": "video_fail",
+      "weeks": 1,
+      "reason": "video:playlist_failed",
+      "lastChecked": "2026-12-07"
+    },
     "bdzy": {
       "status": "blocked",
       "weeks": 1,
@@ -145,6 +223,30 @@
       "weeks": 1,
       "reason": "http_530",
       "lastChecked": "2026-12-07"
+    },
+    "ukuapi": {
+      "status": "video_fail",
+      "weeks": 1,
+      "reason": "video:playlist_failed",
+      "lastChecked": "2026-12-07"
+    },
+    "huyaapi": {
+      "status": "video_fail",
+      "weeks": 1,
+      "reason": "video:playlist_failed",
+      "lastChecked": "2026-12-07"
+    },
+    "xinlangapi": {
+      "status": "video_fail",
+      "weeks": 1,
+      "reason": "video:playlist_failed",
+      "lastChecked": "2026-12-07"
+    },
+    "moduapi": {
+      "status": "video_fail",
+      "weeks": 1,
+      "reason": "video:segment_failed",
+      "lastChecked": "2026-12-07"
     }
   },
   "deletedApis": {},
@@ -155,6 +257,7 @@
     "dead": 0,
     "blocked": 2,
     "transient": 22,
+    "videoFail": 17,
     "removed": [],
     "added": [],
     "deletionsAborted": false,
