@@ -207,10 +207,10 @@ function LiveContent() {
               enableWorker: true,
               manifestLoadingTimeOut: 8000,
               levelLoadingTimeOut: 8000,
-              fragLoadingTimeOut: 12000,
+              fragLoadingTimeOut: 20000,
               manifestLoadingMaxRetry: 1,
               levelLoadingMaxRetry: 1,
-              fragLoadingMaxRetry: 2,
+              fragLoadingMaxRetry: 4,
             });
             (video as any).hls = hls;
             hls.loadSource(u);

@@ -150,15 +150,21 @@ export async function POST(request: Request) {
     urls.map(async (url) => {
       const hit = cache.get(url);
       if (hit && Date.now() - hit.at < CACHE_TTL) return hit.result;
-      let result = await probeOne(url);
-      if (!result.ok && url.startsWith('http://')) {
-        const tunnelOk = await tunnelProbe(url);
+      let result: ProbeResult;
+      if (url.startsWith('http://')) {
+        const [cfResult, tunnelOk] = await Promise.all([
+          probeOne(url),
+          tunnelProbe(url),
+        ]);
+        result = cfResult;
         if (tunnelOk) {
           result = { ...result, ok: true, cors: false, via: 'relay' };
+        } else if (result.ok) {
+          result = { ...result, via: 'cf' };
         }
-      }
-      if (result.ok && !result.via) {
-        result = { ...result, via: 'cf' };
+      } else {
+        result = await probeOne(url);
+        if (result.ok) result = { ...result, via: 'cf' };
       }
       cache.set(url, { result, at: Date.now() });
       return result;
