@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 
+import { tunnelProbe } from '@/lib/vless';
+
 export const runtime = 'edge';
 
 /**
@@ -16,28 +18,8 @@ interface ProbeResult {
   via?: 'cf' | 'relay';
 }
 
-async function probeViaRelay(url: string): Promise<boolean> {
-  const relayUrl = process.env.RELAY_URL;
-  const relayKey = process.env.RELAY_KEY;
-  if (!relayUrl || !relayKey) return false;
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 12000);
-  try {
-    const resp = await fetch(
-      `${relayUrl.replace(/\/$/, '')}/probe?u=${encodeURIComponent(url)}`,
-      { headers: { 'X-Relay-Key': relayKey }, signal: controller.signal }
-    );
-    if (!resp.ok) return false;
-    const data = (await resp.json()) as { ok?: boolean };
-    return !!data.ok;
-  } catch {
-    return false;
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
 const CACHE_TTL = 10 * 60 * 1000;
+
 const cache = new Map<string, { result: ProbeResult; at: number }>();
 
 const UA =
@@ -169,12 +151,13 @@ export async function POST(request: Request) {
       const hit = cache.get(url);
       if (hit && Date.now() - hit.at < CACHE_TTL) return hit.result;
       let result = await probeOne(url);
-      if (!result.ok) {
-        const relayOk = await probeViaRelay(url);
-        if (relayOk) {
+      if (!result.ok && url.startsWith('http://')) {
+        const tunnelOk = await tunnelProbe(url);
+        if (tunnelOk) {
           result = { ...result, ok: true, cors: false, via: 'relay' };
         }
-      } else {
+      }
+      if (result.ok && !result.via) {
         result = { ...result, via: 'cf' };
       }
       cache.set(url, { result, at: Date.now() });
