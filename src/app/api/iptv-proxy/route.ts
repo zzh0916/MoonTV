@@ -78,11 +78,103 @@ function rewritePlaylist(text: string, baseUrl: string, origin: string): string 
     .join('\n');
 }
 
+const CF_FETCH_PORTS = new Set([
+  '',
+  '80',
+  '443',
+  '8080',
+  '8443',
+  '2052',
+  '2053',
+  '2082',
+  '2083',
+  '2086',
+  '2087',
+  '2095',
+  '2096',
+]);
+
+function relayPassthrough(relayed: Response): Response {
+  const headers = new Headers();
+  const ctype = relayed.headers.get('content-type') || 'video/MP2T';
+  headers.set('Content-Type', ctype);
+  headers.set(
+    'Cache-Control',
+    ctype.includes('mpegurl') ? 'no-store' : 'public, max-age=60'
+  );
+  const cl = relayed.headers.get('content-length');
+  if (cl) headers.set('Content-Length', cl);
+  const cr = relayed.headers.get('content-range');
+  if (cr) headers.set('Content-Range', cr);
+  return new Response(relayed.body, { status: relayed.status, headers });
+}
+
+async function fetchViaRelay(
+  target: URL,
+  reqUrl: URL,
+  range: string | null
+): Promise<Response | null> {
+  const relayUrl = process.env.RELAY_URL;
+  const relayKey = process.env.RELAY_KEY;
+  if (!relayUrl || !relayKey) return null;
+  const cb = `${reqUrl.origin}/api/iptv-proxy?u=`;
+  const relayTarget = `${relayUrl.replace(/\/$/, '')}/r?u=${encodeURIComponent(
+    target.toString()
+  )}&cb=${encodeURIComponent(cb)}`;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 25000);
+  try {
+    const headers: Record<string, string> = { 'X-Relay-Key': relayKey };
+    if (range) headers.Range = range;
+    const resp = await fetch(relayTarget, {
+      headers,
+      signal: controller.signal,
+    });
+    if (!resp.ok && resp.status !== 206) return null;
+    return resp;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function GET(request: Request) {
   const reqUrl = new URL(request.url);
   const target = validateTarget(reqUrl.searchParams.get('u') || '');
   if (!target) {
     return NextResponse.json({ error: 'invalid_url' }, { status: 400 });
+  }
+
+  // 非标准端口 CF 直连必失败，直接走 VPS 中继
+  if (!CF_FETCH_PORTS.has(target.port)) {
+    const relayed = await fetchViaRelay(
+      target,
+      reqUrl,
+      request.headers.get('range')
+    );
+    if (relayed) {
+      const headers = new Headers();
+      headers.set(
+        'Content-Type',
+        relayed.headers.get('content-type') || 'video/MP2T'
+      );
+      headers.set(
+        'Cache-Control',
+        relayed.headers.get('content-type')?.includes('mpegurl')
+          ? 'no-store'
+          : 'public, max-age=60'
+      );
+      const cl = relayed.headers.get('content-length');
+      if (cl) headers.set('Content-Length', cl);
+      const cr = relayed.headers.get('content-range');
+      if (cr) headers.set('Content-Range', cr);
+      return new Response(relayed.body, {
+        status: relayed.status,
+        headers,
+      });
+    }
+    return NextResponse.json({ error: 'relay_unavailable' }, { status: 502 });
   }
 
   const controller = new AbortController();
@@ -103,11 +195,23 @@ export async function GET(request: Request) {
     });
   } catch {
     clearTimeout(timer);
+    const relayed = await fetchViaRelay(
+      target,
+      reqUrl,
+      request.headers.get('range')
+    );
+    if (relayed) return relayPassthrough(relayed);
     return NextResponse.json({ error: 'fetch_failed' }, { status: 502 });
   }
   clearTimeout(timer);
 
   if (!upstream.ok && upstream.status !== 206) {
+    const relayed = await fetchViaRelay(
+      target,
+      reqUrl,
+      request.headers.get('range')
+    );
+    if (relayed) return relayPassthrough(relayed);
     return NextResponse.json(
       { error: `upstream_${upstream.status}` },
       { status: 502 }
