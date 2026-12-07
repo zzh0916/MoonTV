@@ -42,6 +42,18 @@ function proxied(url: string, origin: string): string {
 }
 
 function rewritePlaylist(text: string, baseUrl: string, origin: string): string {
+  // 部分中继的播放列表带签名参数（?tm=&key=），分片请求需要带上同一组参数
+  let baseQuery = '';
+  try {
+    baseQuery = new URL(baseUrl).search;
+  } catch {
+    /* ignore */
+  }
+  const resolve = (uri: string): string => {
+    const abs = new URL(uri, baseUrl);
+    if (!abs.search && baseQuery) abs.search = baseQuery;
+    return proxied(abs.toString(), origin);
+  };
   return text
     .split(/\r?\n/)
     .map((line) => {
@@ -51,14 +63,14 @@ function rewritePlaylist(text: string, baseUrl: string, origin: string): string 
         // #EXT-X-KEY / #EXT-X-MAP 等标签里的 URI="..."
         return line.replace(/URI="([^"]+)"/g, (_m, uri: string) => {
           try {
-            return `URI="${proxied(new URL(uri, baseUrl).toString(), origin)}"`;
+            return `URI="${resolve(uri)}"`;
           } catch {
             return `URI="${uri}"`;
           }
         });
       }
       try {
-        return proxied(new URL(trimmed, baseUrl).toString(), origin);
+        return resolve(trimmed);
       } catch {
         return line;
       }

@@ -39,6 +39,11 @@ const SOURCES: { tag: string; url: string; cap?: number }[] = [
   { tag: 'kids', url: 'https://iptv-org.github.io/iptv/categories/kids.m3u', cap: 20 },
   { tag: 'music', url: 'https://iptv-org.github.io/iptv/categories/music.m3u', cap: 20 },
   { tag: 'zho', url: 'https://iptv-org.github.io/iptv/languages/zho.m3u' },
+  { tag: 'cn', url: 'https://raw.githubusercontent.com/iptv-org/iptv/master/streams/cn.m3u' },
+  { tag: 'hk', url: 'https://raw.githubusercontent.com/iptv-org/iptv/master/streams/hk.m3u' },
+  { tag: 'mo', url: 'https://raw.githubusercontent.com/iptv-org/iptv/master/streams/mo.m3u' },
+  { tag: 'tw', url: 'https://raw.githubusercontent.com/iptv-org/iptv/master/streams/tw.m3u' },
+  { tag: 'burning', url: 'https://raw.githubusercontent.com/BurningC4/Chinese-IPTV/master/TV-IPV4.m3u' },
   { tag: 'yuechan', url: 'https://raw.githubusercontent.com/YueChan/Live/main/IPTV.m3u' },
   { tag: 'fan', url: 'https://raw.githubusercontent.com/fanmingming/live/main/tv/m3u/index.m3u' },
 ];
@@ -121,6 +126,20 @@ function dedupKey(name: string): string {
     .replace(/(高清|hd|综合|财经|综艺|中文国际|体育|电影|电视剧|纪录|科教|戏曲|社会与法|新闻|少儿|音乐|奥林匹克|农业农村)$/, '');
 }
 
+const STANDARD_PORTS = new Set(['', '80', '443', '8080', '8443', '2052', '2053', '2082', '2083', '2086', '2087', '2095', '2096']);
+
+/** 线路可用性评分：https 标准端口最高；http 非标准端口浏览器与边缘代理都连不上，直接丢弃 */
+function lineScore(url: string): number {
+  try {
+    const u = new URL(url);
+    const std = STANDARD_PORTS.has(u.port);
+    if (u.protocol === 'https:') return std ? 3 : 1;
+    return std ? 2 : 0;
+  } catch {
+    return 0;
+  }
+}
+
 function parseM3u(text: string, source: string): RawEntry[] {
   const lines = text.split(/\r?\n/);
   const out: RawEntry[] = [];
@@ -136,6 +155,7 @@ function parseM3u(text: string, source: string): RawEntry[] {
     const rawName = /[\u4e00-\u9fff]/.test(tvgName) ? tvgName : display;
     const cleaned = cleanName(rawName);
     if (!cleaned) continue;
+    if (lineScore(url) === 0) continue;
     out.push({
       name: NAME_MAP[cleaned] || cleaned,
       logo,
@@ -172,7 +192,7 @@ function categorize(entry: RawEntry): string {
   if (entry.source === 'sports') return '海外·体育';
   if (['jp', 'kr', 'kids', 'music'].includes(entry.source)) return '海外·其他';
   if (/卫视|satellite/i.test(n)) return '卫视';
-  if (['cn', 'yuechan', 'fan'].includes(entry.source)) return '地方台';
+  if (['cn', 'yuechan', 'fan', 'burning'].includes(entry.source)) return '地方台';
   return '其他';
 }
 
@@ -230,8 +250,8 @@ async function buildChannels() {
   const byKey = new Map<string, { channel: Channel; category: string }>();
   // 中文源优先（名称更友好）：yuechan/fan 先入，其余后补线路
   const ordered = [
-    ...all.filter((e) => e.source === 'yuechan' || e.source === 'fan'),
-    ...all.filter((e) => e.source !== 'yuechan' && e.source !== 'fan'),
+    ...all.filter((e) => ['yuechan', 'fan', 'burning'].includes(e.source)),
+    ...all.filter((e) => !['yuechan', 'fan', 'burning'].includes(e.source)),
   ];
   for (const entry of ordered) {
     const key = dedupKey(entry.name);
@@ -242,13 +262,7 @@ async function buildChannels() {
         !existing.channel.urls.includes(entry.url)
       ) {
         existing.channel.urls.push(entry.url);
-        existing.channel.urls.sort((a, b) =>
-          a.startsWith('https://') === b.startsWith('https://')
-            ? 0
-            : a.startsWith('https://')
-            ? -1
-            : 1
-        );
+        existing.channel.urls.sort((a, b) => lineScore(b) - lineScore(a));
       }
       if (!existing.channel.logo && entry.logo) {
         existing.channel.logo = entry.logo;
@@ -292,7 +306,7 @@ async function buildChannels() {
 export async function GET() {
   if (cache && Date.now() - cache.at < CACHE_TTL) {
     return NextResponse.json(cache.data, {
-      headers: { 'Cache-Control': 'private, max-age=1800' },
+      headers: { 'Cache-Control': 'private, max-age=300' },
     });
   }
   const data = await buildChannels();
@@ -304,6 +318,6 @@ export async function GET() {
     });
   }
   return NextResponse.json(data, {
-    headers: { 'Cache-Control': 'private, max-age=1800' },
+    headers: { 'Cache-Control': 'private, max-age=300' },
   });
 }
