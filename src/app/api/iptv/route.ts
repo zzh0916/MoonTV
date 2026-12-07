@@ -5,7 +5,7 @@ export const runtime = 'edge';
 /**
  * IPTV 直播频道聚合：合并多个 GitHub 公开播放列表，去重后按
  * 央视 / 卫视 / 广东 / 香港 / 澳门 / 台湾 / 海外 分组返回。
- * 每个频道保留最多 3 条线路（https 优先），前端播放失败自动切下一条。
+ * 每个频道保留最多 5 条线路（https 优先），前端播放失败自动切下一条。
  * 服务端缓存 6 小时；单个数据源拉取失败不影响其他源。
  */
 
@@ -38,6 +38,7 @@ const SOURCES: { tag: string; url: string; cap?: number }[] = [
   { tag: 'sports', url: 'https://iptv-org.github.io/iptv/categories/sports.m3u', cap: 30 },
   { tag: 'kids', url: 'https://iptv-org.github.io/iptv/categories/kids.m3u', cap: 20 },
   { tag: 'music', url: 'https://iptv-org.github.io/iptv/categories/music.m3u', cap: 20 },
+  { tag: 'zho', url: 'https://iptv-org.github.io/iptv/languages/zho.m3u' },
   { tag: 'yuechan', url: 'https://raw.githubusercontent.com/YueChan/Live/main/IPTV.m3u' },
   { tag: 'fan', url: 'https://raw.githubusercontent.com/fanmingming/live/main/tv/m3u/index.m3u' },
 ];
@@ -237,7 +238,7 @@ async function buildChannels() {
     const existing = byKey.get(key);
     if (existing) {
       if (
-        existing.channel.urls.length < 3 &&
+        existing.channel.urls.length < 5 &&
         !existing.channel.urls.includes(entry.url)
       ) {
         existing.channel.urls.push(entry.url);

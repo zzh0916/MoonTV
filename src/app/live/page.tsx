@@ -30,7 +30,9 @@ interface LiveGroup {
 const FAV_KEY = 'moontv_live_favs';
 const LAST_KEY = 'moontv_live_last';
 
-function playCandidates(urls: string[]): string[] {
+const WORKING_KEY = 'moontv_live_working';
+
+function playCandidates(urls: string[], channelName: string): string[] {
   const out: string[] = [];
   for (const u of urls) {
     if (u.startsWith('https://')) {
@@ -40,7 +42,31 @@ function playCandidates(urls: string[]): string[] {
       out.push(`/api/iptv-proxy?u=${encodeURIComponent(u)}`);
     }
   }
+  // 上次播通的线路排最前，下次秒开
+  try {
+    const working = JSON.parse(
+      localStorage.getItem(WORKING_KEY) || '{}'
+    ) as Record<string, string>;
+    const good = working[channelName];
+    if (good && out.includes(good)) {
+      return [good, ...out.filter((u) => u !== good)];
+    }
+  } catch {
+    /* ignore */
+  }
   return out;
+}
+
+function rememberWorking(channelName: string, url: string) {
+  try {
+    const working = JSON.parse(
+      localStorage.getItem(WORKING_KEY) || '{}'
+    ) as Record<string, string>;
+    working[channelName] = url;
+    localStorage.setItem(WORKING_KEY, JSON.stringify(working));
+  } catch {
+    /* ignore */
+  }
 }
 
 export default function LivePage() {
@@ -147,7 +173,7 @@ function LiveContent() {
     if (watchdogRef.current) clearTimeout(watchdogRef.current);
     watchdogRef.current = setTimeout(() => {
       if (!playingRef.current) tryCandidate(idx + 1);
-    }, 14000);
+    }, 8000);
 
     const url = candidates[idx];
     if (!artPlayerRef.current) {
@@ -176,6 +202,12 @@ function LiveContent() {
               maxBufferLength: 30,
               liveSyncDurationCount: 3,
               enableWorker: true,
+              manifestLoadingTimeOut: 8000,
+              levelLoadingTimeOut: 8000,
+              fragLoadingTimeOut: 12000,
+              manifestLoadingMaxRetry: 1,
+              levelLoadingMaxRetry: 1,
+              fragLoadingMaxRetry: 2,
             });
             (video as any).hls = hls;
             hls.loadSource(u);
@@ -200,6 +232,17 @@ function LiveContent() {
         playingRef.current = true;
         setChannelError('');
         if (watchdogRef.current) clearTimeout(watchdogRef.current);
+        const ch = currentRef.current;
+        const good = candidatesRef.current[candidateIdxRef.current];
+        if (ch && good) rememberWorking(ch.name, good);
+        if (ch) {
+          setFailed((prev) => {
+            if (!prev.has(ch.name)) return prev;
+            const next = new Set(prev);
+            next.delete(ch.name);
+            return next;
+          });
+        }
       });
     } else {
       artPlayerRef.current.switchUrl(url);
@@ -211,7 +254,7 @@ function LiveContent() {
       setCurrent(ch);
       currentRef.current = ch;
       setChannelError('');
-      candidatesRef.current = playCandidates(ch.urls);
+      candidatesRef.current = playCandidates(ch.urls, ch.name);
       try {
         localStorage.setItem(LAST_KEY, ch.name);
       } catch {
