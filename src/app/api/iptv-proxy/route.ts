@@ -102,7 +102,7 @@ async function tunnelPassthrough(
   if (looksPlaylist) {
     const text = await new Response(resp.body).text();
     if (text.includes('#EXTM3U')) {
-      const rewritten = rewritePlaylist(text, target.toString(), reqUrl.origin);
+      const rewritten = rewritePlaylist(text, resp.finalUrl || target.toString(), reqUrl.origin);
       return new NextResponse(rewritten, {
         headers: {
           'Content-Type': 'application/vnd.apple.mpegurl',
