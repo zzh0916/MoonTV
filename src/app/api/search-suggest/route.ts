@@ -5,7 +5,7 @@ import { fetchDoubanJson } from '@/lib/douban-fetch';
 export const runtime = 'edge';
 
 /**
- * 搜索联想：输入时按关键词给片名建议（豆瓣搜索建议接口）。
+ * 搜索联想：输入时按关键词给片名建议（豆瓣 subject_suggest 接口）。
  * 服务端内存缓存 10 分钟，豆瓣限流时返回空建议，前端静默降级为只显示历史。
  */
 
@@ -18,13 +18,11 @@ interface SuggestItem {
 const CACHE_TTL = 10 * 60 * 1000;
 const cache = new Map<string, { items: SuggestItem[]; at: number }>();
 
-interface RexxarSuggest {
-  items?: {
-    title?: string;
-    year?: string | number;
-    type_name?: string;
-    type?: string;
-  }[];
+interface SubjectSuggest {
+  title?: string;
+  year?: string | number;
+  episode?: string | number;
+  type?: string;
 }
 
 export async function GET(request: Request) {
@@ -36,16 +34,21 @@ export async function GET(request: Request) {
   if (cached && Date.now() - cached.at < CACHE_TTL) {
     return NextResponse.json({ items: cached.items });
   }
-  const data = await fetchDoubanJson<RexxarSuggest>(
-    `https://m.douban.com/rexxar/api/v2/search/suggest?q=${encodeURIComponent(q)}`
+  const data = await fetchDoubanJson<SubjectSuggest[]>(
+    `https://movie.douban.com/j/subject_suggest?q=${encodeURIComponent(q)}`
   );
-  const items: SuggestItem[] = (data?.items || [])
+  const items: SuggestItem[] = (Array.isArray(data) ? data : [])
     .filter((i) => i.title)
     .slice(0, 8)
     .map((i) => ({
       title: String(i.title),
       year: i.year ? String(i.year) : '',
-      type: String(i.type_name || i.type || ''),
+      type:
+        Number(i.episode || 0) > 1
+          ? '电视剧'
+          : i.type === 'movie'
+          ? '电影'
+          : '',
     }));
   if (items.length > 0) {
     cache.set(q, { items, at: Date.now() });
