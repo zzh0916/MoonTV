@@ -156,6 +156,8 @@ function parseM3u(text: string, source: string): RawEntry[] {
     const cleaned = cleanName(rawName);
     if (!cleaned) continue;
     if (lineScore(url) === 0) continue;
+    // 已知挂错台标的线路（标称 CCTV-1 实为花垣综合），直接丢弃
+    if (url.includes('liveplay-srs.voc.com.cn/hls/tv/134_180adf')) continue;
     out.push({
       name: NAME_MAP[cleaned] || cleaned,
       logo,

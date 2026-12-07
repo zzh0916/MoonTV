@@ -95,6 +95,7 @@ function LiveContent() {
   const candidateIdxRef = useRef(0);
   const currentRef = useRef<LiveChannel | null>(null);
   const watchdogRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const candidateStartRef = useRef(0);
   const playingRef = useRef(false);
 
   // ---------- 频道数据 ----------
@@ -170,10 +171,11 @@ function LiveContent() {
     }
     candidateIdxRef.current = idx;
     playingRef.current = false;
+    candidateStartRef.current = Date.now();
     if (watchdogRef.current) clearTimeout(watchdogRef.current);
     watchdogRef.current = setTimeout(() => {
       if (!playingRef.current) tryCandidate(idx + 1);
-    }, 8000);
+    }, 12000);
 
     const url = candidates[idx];
     if (!artPlayerRef.current) {
@@ -212,6 +214,19 @@ function LiveContent() {
             (video as any).hls = hls;
             hls.loadSource(u);
             hls.attachMedia(video);
+            const onProgress = () => {
+              // 有加载进度就续命（慢线路起播可能要十几秒），单线路总上限 45 秒
+              if (playingRef.current) return;
+              if (Date.now() - candidateStartRef.current > 45000) return;
+              if (watchdogRef.current) clearTimeout(watchdogRef.current);
+              watchdogRef.current = setTimeout(() => {
+                if (!playingRef.current) {
+                  tryCandidate(candidateIdxRef.current + 1);
+                }
+              }, 10000);
+            };
+            hls.on(Hls.Events.MANIFEST_PARSED, onProgress);
+            hls.on(Hls.Events.FRAG_LOADED, onProgress);
             let networkRetries = 0;
             hls.on(Hls.Events.ERROR, (_e: any, data: any) => {
               if (!data.fatal) return;
