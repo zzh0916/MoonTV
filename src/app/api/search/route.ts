@@ -159,17 +159,10 @@ export async function GET(request: Request) {
         return !yellowWords.some((word: string) => typeName.includes(word));
       });
     }
-    const cacheTime = await getCacheTime();
-
+    // 搜索结果只短缓存：此前 public 2 小时 CDN 缓存会把旧的未过滤结果一直喂给用户
     return NextResponse.json(
       { results: flattenedResults },
-      {
-        headers: {
-          'Cache-Control': `public, max-age=${cacheTime}, s-maxage=${cacheTime}`,
-          'CDN-Cache-Control': `public, s-maxage=${cacheTime}`,
-          'Vercel-CDN-Cache-Control': `public, s-maxage=${cacheTime}`,
-        },
-      }
+      { headers: { 'Cache-Control': 'private, max-age=120' } }
     );
   } catch (error) {
     return NextResponse.json({ error: '搜索失败' }, { status: 500 });
