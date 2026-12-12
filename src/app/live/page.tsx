@@ -375,7 +375,7 @@ function LiveContent() {
     <PageLayout activePath='/live'>
       <div className='px-4 sm:px-10 py-4 sm:py-8 overflow-visible mb-10'>
         <div className='flex items-center gap-3 mb-4'>
-          <Tv className='w-6 h-6 text-green-500' />
+          <Tv className='w-6 h-6 text-[#e50914]' />
           <h1 className='text-xl font-bold text-gray-800 dark:text-gray-200'>
             电视直播
           </h1>
@@ -389,13 +389,13 @@ function LiveContent() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder='搜索频道...'
-              className='w-full h-9 rounded-full bg-gray-50/80 py-2 pl-9 pr-3 text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-400 border border-gray-200/50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700'
+              className='w-full h-9 rounded-full bg-gray-50/80 py-2 pl-9 pr-3 text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-white/40 border border-gray-200/50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700'
             />
           </div>
         </div>
 
         {/* 播放器 */}
-        <div className='sticky top-0 z-20 sm:static bg-white dark:bg-black pb-2'>
+        <div className='sticky top-14 z-20 sm:static bg-[#141414] pb-2'>
           <div className='relative w-full aspect-video bg-black rounded-lg overflow-hidden'>
             <div ref={artRef} className='w-full h-full' />
             {!current && !loading && (
@@ -438,14 +438,14 @@ function LiveContent() {
         {/* 分组与频道 */}
         {loading ? (
           <div className='flex justify-center items-center h-40'>
-            <div className='animate-spin rounded-full h-8 w-8 border-b-2 border-green-500'></div>
+            <div className='animate-spin rounded-full h-8 w-8 border-b-2 border-[#e50914]'></div>
           </div>
         ) : loadError ? (
           <div className='text-center py-16 text-gray-500 dark:text-gray-400'>
             <p className='mb-3'>频道列表加载失败</p>
             <button
               onClick={loadChannels}
-              className='px-4 py-2 rounded-full bg-green-500 text-white text-sm'
+              className='px-4 py-2 rounded-full bg-[#e50914] text-white text-sm'
             >
               重试
             </button>
@@ -461,8 +461,8 @@ function LiveContent() {
                     (displayGroups.find((x) => x.name === activeGroup)
                       ? activeGroup
                       : displayGroups[0]?.name) === g.name
-                      ? 'bg-green-500 text-white font-medium'
-                      : 'bg-gray-100 text-gray-600 hover:text-green-600 dark:bg-gray-800 dark:text-gray-300'
+                      ? 'bg-white text-black font-medium'
+                      : 'bg-gray-100 text-gray-600 hover:text-white dark:bg-gray-800 dark:text-gray-300'
                   }`}
                 >
                   {g.name} · {g.channels.length}
@@ -484,8 +484,8 @@ function LiveContent() {
                       onClick={() => selectChannel(ch)}
                       className={`relative flex flex-col items-center gap-2 p-3 rounded-lg border transition-colors ${
                         isCurrent
-                          ? 'border-green-500 bg-green-500/10'
-                          : 'border-gray-200/60 dark:border-gray-700/60 hover:border-green-400'
+                          ? 'border-white bg-white/10'
+                          : 'border-gray-200/60 dark:border-gray-700/60 hover:border-white/40'
                       } ${isFailed ? 'opacity-50' : ''}`}
                     >
                       {ch.logo ? (
@@ -501,7 +501,7 @@ function LiveContent() {
                           }}
                         />
                       ) : (
-                        <span className='w-12 h-12 flex items-center justify-center rounded-full bg-green-500/15 text-green-600 font-bold'>
+                        <span className='w-12 h-12 flex items-center justify-center rounded-full bg-white/10 text-gray-300 font-bold'>
                           {ch.name.slice(0, 1)}
                         </span>
                       )}
@@ -514,7 +514,7 @@ function LiveContent() {
                         </span>
                       )}
                       {isCurrent && !isFailed && (
-                        <span className='absolute top-1 right-1 text-[10px] px-1 rounded bg-green-500 text-white'>
+                        <span className='absolute top-1 right-1 text-[10px] px-1 rounded bg-[#e50914] text-white'>
                           播放中
                         </span>
                       )}

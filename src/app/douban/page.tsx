@@ -458,8 +458,8 @@ function DoubanPageClient() {
                 onClick={() => router.push(`/douban?type=${tab.value}`)}
                 className={`pb-1 text-base sm:text-lg transition-colors ${
                   type === tab.value
-                    ? 'text-green-500 font-semibold border-b-2 border-green-500'
-                    : 'text-gray-600 dark:text-gray-300 hover:text-green-500'
+                    ? 'text-[#e50914] font-semibold border-b-2 border-[#e50914]'
+                    : 'text-gray-600 dark:text-gray-300 hover:text-[#e50914]'
                 }`}
               >
                 {tab.label}
@@ -530,7 +530,7 @@ function DoubanPageClient() {
             >
               {isLoadingMore && (
                 <div className='flex items-center gap-2'>
-                  <div className='animate-spin rounded-full h-6 w-6 border-b-2 border-green-500'></div>
+                  <div className='animate-spin rounded-full h-6 w-6 border-b-2 border-[#e50914]'></div>
                   <span className='text-gray-600'>加载中...</span>
                 </div>
               )}

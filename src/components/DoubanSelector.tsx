@@ -415,7 +415,7 @@ const DoubanSelector: React.FC<DoubanSelectorProps> = ({
                   onClick={() => onTertiaryChange(option.value)}
                   className={`px-2.5 py-1 sm:px-3.5 sm:py-1.5 text-xs sm:text-sm font-medium rounded-full transition-all duration-200 whitespace-nowrap ${
                     isActive
-                      ? 'bg-green-500 text-white shadow-sm cursor-default'
+                      ? 'bg-[#e50914] text-white shadow-sm cursor-default'
                       : 'bg-gray-200/60 dark:bg-gray-700/60 text-gray-700 dark:text-gray-300 hover:bg-gray-300/60 dark:hover:bg-gray-600/60 cursor-pointer'
                   }`}
                 >
