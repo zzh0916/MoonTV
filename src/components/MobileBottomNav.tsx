@@ -2,7 +2,7 @@
 
 'use client';
 
-import { Home, Search, SlidersHorizontal, History, Tv } from 'lucide-react';
+import { Heart, Home, Search, SlidersHorizontal, Tv } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -20,7 +20,7 @@ const MobileBottomNav = ({ activePath }: MobileBottomNavProps) => {
   // 当前激活路径：优先使用传入的 activePath，否则回退到浏览器地址
   const currentActive = activePath ?? pathname;
 
-  // 导航：筛选（自由组合找片）+ 历史（观看记录与收藏）
+  // 导航：首页/搜索/直播/筛选/收藏（历史在顶部导航与继续观看里）
   const [navItems] = useState([
     { icon: Home, label: '首页', href: '/' },
     { icon: Search, label: '搜索', href: '/search' },
@@ -31,24 +31,28 @@ const MobileBottomNav = ({ activePath }: MobileBottomNavProps) => {
       href: '/browse',
     },
     {
-      icon: History,
-      label: '历史',
-      href: '/history',
+      icon: Heart,
+      label: '收藏',
+      href: '/?tab=favorites',
     },
   ]);
 
+  const [search, setSearch] = useState('');
+  useEffect(() => {
+    setSearch(window.location.search);
+    const onPop = () => setSearch(window.location.search);
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, [pathname]);
+
   const isActive = (href: string) => {
-    const typeMatch = href.match(/type=([^&]+)/)?.[1];
-
-    // 解码URL以进行正确的比较
-    const decodedActive = decodeURIComponent(currentActive);
-    const decodedItemHref = decodeURIComponent(href);
-
-    return (
-      decodedActive === decodedItemHref ||
-      (decodedActive.startsWith('/douban') &&
-        decodedItemHref.startsWith('/douban'))
-    );
+    if (href === '/?tab=favorites') {
+      return currentActive === '/' && search.includes('tab=favorites');
+    }
+    if (href === '/') {
+      return currentActive === '/' && !search.includes('tab=favorites');
+    }
+    return currentActive === href;
   };
 
   return (
@@ -72,6 +76,9 @@ const MobileBottomNav = ({ activePath }: MobileBottomNavProps) => {
             >
               <Link
                 href={item.href}
+                onClick={() =>
+                  setSearch(item.href.includes('?') ? `?${item.href.split('?')[1]}` : '')
+                }
                 className='flex flex-col items-center justify-center w-full h-14 gap-1 text-xs'
               >
                 <item.icon
