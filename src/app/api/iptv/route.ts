@@ -104,7 +104,7 @@ function applyProbe(
 const CACHE_TTL = 6 * 60 * 60 * 1000;
 let cache: { data: unknown; at: number } | null = null;
 
-const SOURCES: { tag: string; url: string; cap?: number }[] = [
+const SOURCES: { tag: string; url: string; cap?: number; groupFilter?: string }[] = [
   { tag: 'cn', url: 'https://iptv-org.github.io/iptv/countries/cn.m3u' },
   { tag: 'hk', url: 'https://iptv-org.github.io/iptv/countries/hk.m3u' },
   { tag: 'mo', url: 'https://iptv-org.github.io/iptv/countries/mo.m3u' },
@@ -126,12 +126,27 @@ const SOURCES: { tag: string; url: string; cap?: number }[] = [
   { tag: 'cn', url: 'https://raw.githubusercontent.com/jk2024988/TV2024/main/02655.m3u' },
   { tag: 'yuechan', url: 'https://raw.githubusercontent.com/YueChan/Live/main/IPTV.m3u' },
   { tag: 'fan', url: 'https://raw.githubusercontent.com/fanmingming/live/main/tv/m3u/index.m3u' },
+  // 广东/广州动态源：iptv-api 的两个 fork 每日自动更新并提交 result.m3u，
+  // 只取广东分组（广州综合/影视/竞赛、广东珠江、大湾区卫视等），随本站 6 小时缓存自动刷新
+  {
+    tag: 'gd-dynamic',
+    url: 'https://raw.githubusercontent.com/80947108/guovin/master/output/result.m3u',
+    groupFilter: '广东',
+  },
+  {
+    tag: 'gd-dynamic',
+    url: 'https://raw.githubusercontent.com/xiongjian83/TV1/master/output/result.m3u',
+    groupFilter: '广东',
+  },
 ];
 
 // iptv-org 英文名 → 中文名（主要频道）
 const NAME_MAP: Record<string, string> = {
   'Guangdong Satellite TV': '广东卫视',
   'Guangzhou TV': '广州台',
+  '广州综合': '广州台',
+  '广州影视频道': '广州影视',
+  '广州竞赛频道': '广州竞赛',
   'Shenzhen Satellite TV': '深圳卫视',
   Jade: '翡翠台',
   'Golden Jade': '翡翠台',
@@ -251,6 +266,7 @@ function parseM3u(text: string, source: string): RawEntry[] {
 
 function categorize(entry: RawEntry): string {
   const n = entry.name;
+  if (entry.source === 'gd-dynamic') return '广东';
   if (
     /广东|广州|深圳|珠江|南方|大湾区|佛山|东莞|中山|珠海|汕头|潮汕|潮州|惠州|江门|肇庆|湛江|茂名|阳江|清远|韶关|梅州|汕尾|河源|揭阳|云浮|guangdong|guangzhou|shenzhen|dongguan|foshan|zhuhai|zhongshan|huizhou|jiangmen|chaozhou|shantou|zhanjiang|maoming|zhaoqing|shaoguan|qingyuan|meizhou|heyuan|shanwei|jieyang|yunfu|yangjiang/i.test(
       n
@@ -306,6 +322,9 @@ async function fetchSource(
     if (!resp.ok) return [];
     const text = (await resp.text()).slice(0, 3_000_000);
     let entries = parseM3u(text, src.tag);
+    if (src.groupFilter) {
+      entries = entries.filter((e) => e.group.includes(src.groupFilter!));
+    }
     if (src.cap) {
       // 海外分类源量大：https 优先，截取上限
       entries = [
@@ -339,8 +358,9 @@ async function buildChannels() {
     const key = dedupKey(entry.name);
     const existing = byKey.get(key);
     if (existing) {
+      const urlCap = existing.category === '广东' ? 8 : 5;
       if (
-        existing.channel.urls.length < 5 &&
+        existing.channel.urls.length < urlCap &&
         !existing.channel.urls.includes(entry.url)
       ) {
         existing.channel.urls.push(entry.url);
