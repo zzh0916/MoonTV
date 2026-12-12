@@ -3,12 +3,10 @@ import { useEffect, useRef, useState } from 'react';
 
 interface ScrollableRowProps {
   children: React.ReactNode;
-  scrollDistance?: number;
 }
 
 export default function ScrollableRow({
   children,
-  scrollDistance = 1000,
 }: ScrollableRowProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [showLeftScroll, setShowLeftScroll] = useState(false);
@@ -72,19 +70,12 @@ export default function ScrollableRow({
     }
   }, []);
 
-  const handleScrollRightClick = () => {
-    if (containerRef.current) {
-      containerRef.current.scrollBy({
-        left: scrollDistance,
-        behavior: 'smooth',
-      });
-    }
-  };
 
-  const handleScrollLeftClick = () => {
+
+  const scrollByPage = (dir: 1 | -1) => {
     if (containerRef.current) {
       containerRef.current.scrollBy({
-        left: -scrollDistance,
+        left: dir * containerRef.current.clientWidth * 0.9,
         behavior: 'smooth',
       });
     }
@@ -92,77 +83,41 @@ export default function ScrollableRow({
 
   return (
     <div
-      className='relative'
+      className='relative group/row'
       onMouseEnter={() => {
         setIsHovered(true);
-        // 当鼠标进入时重新检查一次
         checkScroll();
       }}
       onMouseLeave={() => setIsHovered(false)}
     >
       <div
         ref={containerRef}
-        className='flex space-x-6 overflow-x-auto scrollbar-hide py-1 sm:py-2 pb-12 sm:pb-14 px-4 sm:px-6'
+        className='flex gap-2 overflow-x-auto scrollbar-hide px-[4%] py-5 -my-3'
         onScroll={checkScroll}
       >
         {children}
       </div>
       {showLeftScroll && (
-        <div
-          className={`hidden sm:flex absolute left-0 top-0 bottom-0 w-16 items-center justify-center z-[600] transition-opacity duration-200 ${
+        <button
+          onClick={() => scrollByPage(-1)}
+          aria-label='向左滚动'
+          className={`hidden sm:flex absolute left-0 top-0 bottom-0 w-[4%] min-w-10 z-40 items-center justify-center bg-black/50 text-white transition-opacity duration-200 hover:bg-black/70 ${
             isHovered ? 'opacity-100' : 'opacity-0'
           }`}
-          style={{
-            background: 'transparent',
-            pointerEvents: 'none', // 允许点击穿透
-          }}
         >
-          <div
-            className='absolute inset-0 flex items-center justify-center'
-            style={{
-              top: '40%',
-              bottom: '60%',
-              left: '-4.5rem',
-              pointerEvents: 'auto',
-            }}
-          >
-            <button
-              onClick={handleScrollLeftClick}
-              className='w-12 h-12 bg-white/95 rounded-full shadow-lg flex items-center justify-center hover:bg-white border border-gray-200 transition-transform hover:scale-105 dark:bg-gray-800/90 dark:hover:bg-gray-700 dark:border-gray-600'
-            >
-              <ChevronLeft className='w-6 h-6 text-gray-600 dark:text-gray-300' />
-            </button>
-          </div>
-        </div>
+          <ChevronLeft className='w-8 h-8 transition-transform duration-200 hover:scale-125' />
+        </button>
       )}
-
       {showRightScroll && (
-        <div
-          className={`hidden sm:flex absolute right-0 top-0 bottom-0 w-16 items-center justify-center z-[600] transition-opacity duration-200 ${
+        <button
+          onClick={() => scrollByPage(1)}
+          aria-label='向右滚动'
+          className={`hidden sm:flex absolute right-0 top-0 bottom-0 w-[4%] min-w-10 z-40 items-center justify-center bg-black/50 text-white transition-opacity duration-200 hover:bg-black/70 ${
             isHovered ? 'opacity-100' : 'opacity-0'
           }`}
-          style={{
-            background: 'transparent',
-            pointerEvents: 'none', // 允许点击穿透
-          }}
         >
-          <div
-            className='absolute inset-0 flex items-center justify-center'
-            style={{
-              top: '40%',
-              bottom: '60%',
-              right: '-4.5rem',
-              pointerEvents: 'auto',
-            }}
-          >
-            <button
-              onClick={handleScrollRightClick}
-              className='w-12 h-12 bg-white/95 rounded-full shadow-lg flex items-center justify-center hover:bg-white border border-gray-200 transition-transform hover:scale-105 dark:bg-gray-800/90 dark:hover:bg-gray-700 dark:border-gray-600'
-            >
-              <ChevronRight className='w-6 h-6 text-gray-600 dark:text-gray-300' />
-            </button>
-          </div>
-        </div>
+          <ChevronRight className='w-8 h-8 transition-transform duration-200 hover:scale-125' />
+        </button>
       )}
     </div>
   );

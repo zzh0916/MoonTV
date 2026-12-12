@@ -116,15 +116,15 @@ export default function GuessYouLike() {
   if (items.length === 0) return null;
 
   return (
-    <section className='mb-8'>
-      <div className='mb-4 flex items-center justify-between'>
-        <h2 className='text-xl font-bold text-gray-800 dark:text-gray-200'>
+    <section className='mb-6 sm:mb-10'>
+      <div className='mb-2 flex items-center justify-between px-[4%]'>
+        <h2 className='text-base sm:text-xl font-semibold text-white'>
           猜你喜欢
         </h2>
         <button
           onClick={shuffle}
           disabled={loading}
-          className='flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 disabled:opacity-50'
+          className='flex items-center gap-1 text-sm text-gray-400 hover:text-white transition-colors disabled:opacity-50'
         >
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           换一批
@@ -134,7 +134,7 @@ export default function GuessYouLike() {
         {items.map((item) => (
           <div
             key={item.id}
-            className='min-w-[96px] w-24 sm:min-w-[180px] sm:w-44'
+            className='w-[110px] sm:w-[160px] lg:w-[180px] shrink-0'
           >
             <VideoCard
               from='douban'

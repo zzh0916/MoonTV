@@ -51,7 +51,7 @@ function FilterRow({
 }) {
   return (
     <div className='flex items-start gap-2 py-1.5'>
-      <span className='shrink-0 mt-1 px-2.5 py-1 rounded-full text-xs font-medium bg-green-500/15 text-green-600 dark:text-green-400'>
+      <span className='shrink-0 mt-1 px-2.5 py-1 rounded-full text-xs font-medium bg-[#e50914]/15 text-[#c11119] dark:text-[#f6121d]'>
         {label}
       </span>
       <div className='flex flex-wrap gap-x-1 gap-y-1'>
@@ -61,8 +61,8 @@ function FilterRow({
             onClick={() => onChange(opt.value)}
             className={`px-2.5 py-1 rounded-full text-sm transition-colors ${
               value === opt.value
-                ? 'bg-green-500 text-white font-medium'
-                : 'text-gray-600 dark:text-gray-300 hover:text-green-600 dark:hover:text-green-400'
+                ? 'bg-[#e50914] text-white font-medium'
+                : 'text-gray-600 dark:text-gray-300 hover:text-[#c11119] dark:hover:text-[#f6121d]'
             }`}
           >
             {opt.label}
@@ -374,7 +374,7 @@ function BrowsePageClient() {
         {/* 吸顶摘要条：滑远后随时改条件/回顶部 */}
         {showBar &&
           createPortal(
-        <div className='fixed top-0 left-0 right-0 z-[9999]'>
+        <div className='fixed top-14 md:top-16 left-0 right-0 z-[60]'>
           <div className='mx-auto max-w-6xl px-3 sm:px-6 pt-2'>
             <div className='flex items-center gap-2 rounded-full bg-white/85 dark:bg-gray-900/85 backdrop-blur-xl shadow-lg border border-gray-200/60 dark:border-gray-700/60 px-3 py-2'>
               <span className='flex-1 min-w-0 truncate text-sm text-gray-700 dark:text-gray-200'>
@@ -383,7 +383,7 @@ function BrowsePageClient() {
               </span>
               <button
                 onClick={scrollToPanel}
-                className='shrink-0 px-3 py-1.5 rounded-full bg-green-500 text-white text-sm font-medium hover:bg-green-600'
+                className='shrink-0 px-3 py-1.5 rounded-full bg-[#e50914] text-white text-sm font-medium hover:bg-[#c11119]'
               >
                 改条件
               </button>
@@ -405,14 +405,14 @@ function BrowsePageClient() {
             <button
               onClick={scrollToTop}
               aria-label='回到顶部'
-              className='fixed bottom-20 sm:bottom-8 right-4 sm:right-8 z-[9999] w-11 h-11 rounded-full bg-green-500 text-white shadow-lg flex items-center justify-center text-lg hover:bg-green-600'
+              className='fixed bottom-20 sm:bottom-8 right-4 sm:right-8 z-[9999] w-11 h-11 rounded-full bg-[#e50914] text-white shadow-lg flex items-center justify-center text-lg hover:bg-[#c11119]'
             >
               ↑
             </button>,
             document.body
           )}
 
-        <div ref={panelRef} className='scroll-mt-4'>
+        <div ref={panelRef} className='scroll-mt-20'>
         {/* 频道 */}
         <div className='flex flex-wrap gap-x-5 gap-y-2 mb-4'>
           {FILTER_CHANNELS.map((c) => (
@@ -421,8 +421,8 @@ function BrowsePageClient() {
               onClick={() => update({ channel: c.value })}
               className={`pb-1 text-base sm:text-lg transition-colors ${
                 filters.channel === c.value
-                  ? 'text-green-500 font-semibold border-b-2 border-green-500'
-                  : 'text-gray-600 dark:text-gray-300 hover:text-green-500'
+                  ? 'text-[#e50914] font-semibold border-b-2 border-[#e50914]'
+                  : 'text-gray-600 dark:text-gray-300 hover:text-[#e50914]'
               }`}
             >
               {c.label}
@@ -464,8 +464,8 @@ function BrowsePageClient() {
                   onClick={() => update({ sort: s.value })}
                   className={`px-2.5 py-1 rounded-full text-sm transition-colors ${
                     filters.sort === s.value
-                      ? 'bg-green-500 text-white font-medium'
-                      : 'text-gray-600 dark:text-gray-300 hover:text-green-600 dark:hover:text-green-400'
+                      ? 'bg-[#e50914] text-white font-medium'
+                      : 'text-gray-600 dark:text-gray-300 hover:text-[#c11119] dark:hover:text-[#f6121d]'
                   }`}
                 >
                   {s.label}
@@ -478,7 +478,7 @@ function BrowsePageClient() {
                   onClick={() =>
                     update({ genre: '全部', area: 'all', year: 'all', rating: 'all' })
                   }
-                  className='text-xs text-gray-500 dark:text-gray-400 hover:text-green-500'
+                  className='text-xs text-gray-500 dark:text-gray-400 hover:text-[#e50914]'
                 >
                   已选 {activeCount} 个条件 · 清空
                 </button>
@@ -487,8 +487,8 @@ function BrowsePageClient() {
                 onClick={runQuery}
                 className={`relative px-5 py-1.5 rounded-full text-sm font-medium transition-colors ${
                   dirty
-                    ? 'bg-green-500 text-white hover:bg-green-600'
-                    : 'bg-green-500/20 text-green-600 dark:text-green-400'
+                    ? 'bg-[#e50914] text-white hover:bg-[#c11119]'
+                    : 'bg-[#e50914]/20 text-[#c11119] dark:text-[#f6121d]'
                 }`}
               >
                 查询
@@ -502,14 +502,14 @@ function BrowsePageClient() {
           <div className='flex flex-wrap items-center gap-2 pt-2 pb-1'>
             <button
               onClick={saveCombo}
-              className='px-2.5 py-1 rounded-full text-xs border border-dashed border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400 hover:text-green-600 hover:border-green-500 transition-colors'
+              className='px-2.5 py-1 rounded-full text-xs border border-dashed border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400 hover:text-[#c11119] hover:border-[#e50914] transition-colors'
             >
               + 保存当前组合
             </button>
             {savedCombos.map((combo) => (
               <span
                 key={combo.name}
-                className='inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs bg-green-500/10 text-green-700 dark:text-green-300'
+                className='inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs bg-[#e50914]/10 text-green-700 dark:text-green-300'
               >
                 <button
                   onClick={() => applyCombo(combo)}
@@ -544,7 +544,7 @@ function BrowsePageClient() {
             <p className='mb-3'>筛选数据获取失败</p>
             <button
               onClick={() => applied && loadPage(applied, 1, false)}
-              className='px-4 py-2 rounded-full bg-green-500 text-white text-sm'
+              className='px-4 py-2 rounded-full bg-[#e50914] text-white text-sm'
             >
               重试
             </button>
@@ -564,7 +564,7 @@ function BrowsePageClient() {
                 setFilters(cleared);
                 setApplied(cleared);
               }}
-              className='px-4 py-2 rounded-full bg-green-500 text-white text-sm'
+              className='px-4 py-2 rounded-full bg-[#e50914] text-white text-sm'
             >
               清空筛选
             </button>

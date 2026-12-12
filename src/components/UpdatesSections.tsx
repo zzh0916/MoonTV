@@ -178,18 +178,18 @@ export function FollowUpdates() {
   if (updates.length === 0) return null;
 
   return (
-    <section className='mb-8'>
-      <div className='mb-4 flex items-center justify-between'>
-        <h2 className='text-xl font-bold text-gray-800 dark:text-gray-200'>
+    <section className='mb-6 sm:mb-10'>
+      <div className='mb-2 flex items-center justify-between px-[4%]'>
+        <h2 className='text-base sm:text-xl font-semibold text-white'>
           追更提醒
         </h2>
-        <span className='text-sm text-green-600 dark:text-green-400'>
+        <span className='text-sm text-[#46d369] font-medium'>
           {updates.length} 部有新集
         </span>
       </div>
-      <div className='flex gap-3 overflow-x-auto pb-2'>
+      <div className='flex gap-2 overflow-x-auto scrollbar-hide px-[4%] py-5 -my-3'>
         {updates.map((item) => (
-          <div key={`${item.source}+${item.id}`} className='w-32 sm:w-40 shrink-0'>
+          <div key={`${item.source}+${item.id}`} className='w-[110px] sm:w-[160px] lg:w-[180px] shrink-0'>
             <div className='relative'>
               <VideoCard
                 query={item.search_title}
@@ -202,11 +202,11 @@ export function FollowUpdates() {
                 from='favorite'
                 type='tv'
               />
-              <span className='absolute top-2 left-2 z-10 px-2 py-0.5 rounded-full bg-green-500 text-white text-xs font-medium'>
+              <span className='absolute top-2 left-2 z-10 px-2 py-0.5 rounded-full bg-[#e50914] text-white text-xs font-medium'>
                 新增{item.currentEpisodes - item.knownEpisodes}集
               </span>
             </div>
-            <p className='mt-1 text-xs text-gray-500 dark:text-gray-400 truncate'>
+            <p className='mt-1 text-xs text-gray-400 truncate'>
               更新至第{item.currentEpisodes}集
               {item.remarks ? ` · ${item.remarks}` : ''}
             </p>
@@ -246,18 +246,18 @@ export function TodayUpdates() {
   if (groups.length === 0) return null;
 
   return (
-    <section className='mb-8'>
-      <div className='mb-4 flex items-center justify-between'>
-        <h2 className='text-xl font-bold text-gray-800 dark:text-gray-200'>
+    <section className='mb-6 sm:mb-10'>
+      <div className='mb-2 flex items-center justify-between px-[4%]'>
+        <h2 className='text-base sm:text-xl font-semibold text-white'>
           今日新更
         </h2>
-        <span className='text-sm text-gray-500 dark:text-gray-400'>
+        <span className='text-sm text-gray-400'>
           {groups.length} 部
         </span>
       </div>
-      <div className='flex gap-3 overflow-x-auto pb-2'>
+      <div className='flex gap-2 overflow-x-auto scrollbar-hide px-[4%] py-5 -my-3'>
         {groups.map((group, index) => (
-          <div key={`${group.title}-${group.year}-${index}`} className='w-32 sm:w-40 shrink-0'>
+          <div key={`${group.title}-${group.year}-${index}`} className='w-[110px] sm:w-[160px] lg:w-[180px] shrink-0'>
             <VideoCard
               from='search'
               items={group.items}
@@ -266,7 +266,7 @@ export function TodayUpdates() {
               year={group.year}
             />
             {group.remarks && (
-              <p className='mt-1 text-xs text-gray-500 dark:text-gray-400 truncate'>
+              <p className='mt-1 text-xs text-gray-400 truncate'>
                 {group.remarks}
               </p>
             )}

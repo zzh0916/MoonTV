@@ -126,7 +126,7 @@ function HistoryContent() {
               onClick={() => setTab('history')}
               className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
                 tab === 'history'
-                  ? 'bg-green-500 text-white'
+                  ? 'bg-[#e50914] text-white'
                   : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
               }`}
             >
@@ -136,7 +136,7 @@ function HistoryContent() {
               onClick={() => setTab('favorites')}
               className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
                 tab === 'favorites'
-                  ? 'bg-green-500 text-white'
+                  ? 'bg-[#e50914] text-white'
                   : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
               }`}
             >
@@ -147,7 +147,7 @@ function HistoryContent() {
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
             placeholder='在记录中搜索…'
-            className='px-3 py-2 rounded-full text-sm bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 outline-none focus:ring-2 focus:ring-green-500 w-44'
+            className='px-3 py-2 rounded-full text-sm bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 outline-none focus:ring-2 focus:ring-[#e50914] w-44'
           />
           {totalCount > 0 && (
             <button

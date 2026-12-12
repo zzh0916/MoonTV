@@ -25,7 +25,7 @@ export default function BrowseError({
         </p>
         <button
           onClick={() => reset()}
-          className='px-5 py-2 rounded-full bg-green-500 text-white text-sm font-medium hover:bg-green-600'
+          className='px-5 py-2 rounded-full bg-[#e50914] text-white text-sm font-medium hover:bg-[#c11119]'
         >
           重试
         </button>

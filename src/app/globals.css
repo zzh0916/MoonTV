@@ -29,17 +29,54 @@ body {
   color: rgb(var(--foreground-rgb));
 }
 
-html:not(.dark) body {
-  background: linear-gradient(
-    180deg,
-    #e6f3fb 0%,
-    #eaf3f7 18%,
-    #f7f7f3 38%,
-    #e9ecef 60%,
-    #dbe3ea 80%,
-    #d3dde6 100%
-  );
-  background-attachment: fixed;
+body {
+  background: #141414;
+}
+
+::selection {
+  background: #e50914;
+  color: #fff;
+}
+
+/* Netflix Top 10 大数字描边 */
+.text-outline {
+  color: #141414;
+  -webkit-text-stroke: 4px #595959;
+  text-shadow: 0 0 24px rgba(0, 0, 0, 0.6);
+}
+@media (max-width: 640px) {
+  .text-outline {
+    -webkit-text-stroke-width: 2.5px;
+  }
+}
+
+/* Hero 横幅切换淡入 */
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.animate-hero-fade {
+  animation: hero-fade 0.9s ease-out both;
+}
+
+@keyframes hero-content {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-hero-content {
+  animation: hero-content 0.7s ease-out both;
 }
 
 /* 自定义滚动条样式 */
