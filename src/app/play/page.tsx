@@ -1410,7 +1410,7 @@ function PlayPageClient() {
                   'application/x-mpegURL'
                 );
                 mediaInfo.metadata = new chromeCast.media.GenericMediaMetadata();
-                mediaInfo.metadata.title = videoTitleRef.current || 'MoonTV';
+                mediaInfo.metadata.title = videoTitleRef.current || '光影小屋';
                 const request = new chromeCast.media.LoadRequest(mediaInfo);
                 request.currentTime = art.currentTime || 0;
                 return session.loadMedia(request);
