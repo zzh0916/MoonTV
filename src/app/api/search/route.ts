@@ -21,6 +21,42 @@ function envLimit(name: string, fallback: number): number {
   return value === 0 ? Number.POSITIVE_INFINITY : value;
 }
 
+// 相关性过滤：部分资源站忽略搜索词、直接返回最新/热门列表（如无尽、最大），
+// 也有源一页 20 条只有几条相关。不做过滤时搜索页会被无关内容淹没。
+function normalizeText(text: string): string {
+  return text
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[\s[\]【】()（）：:·\-_,，。!！?？'"《》/\\|]+/g, '');
+}
+
+function relevanceScore(title: string, query: string): number {
+  const t = normalizeText(title);
+  const q = normalizeText(query);
+  if (!t || !q) return 0;
+  if (t === q) return 100;
+  if (t.startsWith(q)) return 85;
+  if (t.includes(q)) return 70;
+  // 多词搜索：每个词都出现在标题里
+  const tokens = query.trim().split(/\s+/).map(normalizeText).filter(Boolean);
+  if (tokens.length > 1 && tokens.every((token) => t.includes(token))) {
+    return 65;
+  }
+  if (t.length >= 2 && q.includes(t)) return 55;
+  // 二元组重叠（容忍「庆余年2」对「庆余年第二季」这类写法差异）
+  if (q.length >= 3) {
+    const bigrams = new Set<string>();
+    for (let i = 0; i < q.length - 1; i++) bigrams.add(q.slice(i, i + 2));
+    let hit = 0;
+    bigrams.forEach((bg) => {
+      if (t.includes(bg)) hit++;
+    });
+    const ratio = hit / bigrams.size;
+    if (ratio >= 0.5) return Math.round(30 + ratio * 20);
+  }
+  return 0;
+}
+
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const query = searchParams.get('q');
@@ -61,8 +97,10 @@ export async function GET(request: Request) {
     for (let page = 2; page <= maxPages; page++) {
       const candidates = apiSites.filter(
         (site, index) =>
-          firstPages[index].results.length > 0 &&
-          firstPages[index].pageCount >= page
+          // 只为第一页有相关结果的源补页，避免给返回热门列表的源浪费子请求
+          firstPages[index].results.some(
+            (result) => relevanceScore(result.title, query) > 0
+          ) && firstPages[index].pageCount >= page
       );
       if (candidates.length === 0) break;
 
@@ -85,6 +123,35 @@ export async function GET(request: Request) {
       seen.add(key);
       return true;
     });
+
+    // 相关性过滤 + 排序：标题相关的保留并按相关度、年份排序；
+    // 标题全不相关时（如英文名/别名搜索），只保留返回条数少的源的结果，
+    // 返回整页热门列表的源直接丢弃。
+    const scored = flattenedResults.map((result) => ({
+      result,
+      score: relevanceScore(result.title, query),
+    }));
+    const relevant = scored.filter((item) => item.score > 0);
+    if (relevant.length > 0) {
+      relevant.sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        const yearA = parseInt(a.result.year) || 0;
+        const yearB = parseInt(b.result.year) || 0;
+        return yearB - yearA;
+      });
+      flattenedResults = relevant.map((item) => item.result);
+    } else {
+      const countBySource = new Map<string, number>();
+      flattenedResults.forEach((result) => {
+        countBySource.set(
+          result.source,
+          (countBySource.get(result.source) || 0) + 1
+        );
+      });
+      flattenedResults = flattenedResults.filter(
+        (result) => (countBySource.get(result.source) || 0) <= 6
+      );
+    }
 
     if (!config.SiteConfig.DisableYellowFilter) {
       flattenedResults = flattenedResults.filter((result) => {
