@@ -26,10 +26,19 @@ export interface CatalogGroup {
   items: SearchResult[];
 }
 
+export interface CatalogFacets {
+  genre: Record<string, number>;
+  area: Record<string, number>;
+  year: Record<string, number>;
+  rating: Record<string, number>;
+}
+
 export interface CatalogResult {
   groups: CatalogGroup[];
   hasMore: boolean;
   totalApprox: number;
+  /** 各筛选选项在已查片库中的实际数量（约数，随深挖增长） */
+  facets: CatalogFacets;
 }
 
 const PAGE_SIZE = 30;
@@ -119,6 +128,8 @@ interface CatalogState {
   seenSourceItem: Set<string>;
   nextSourceOffset: number;
   ts: number;
+  facets: CatalogFacets;
+  facetSeen: Set<string>;
 }
 const STATE_TTL_MS = 10 * 60 * 1000;
 const stateCache = new Map<string, CatalogState>();
@@ -190,6 +201,8 @@ export async function queryCatalog(
       seenSourceItem: new Set(),
       nextSourceOffset: 0,
       ts: Date.now(),
+      facets: { genre: {}, area: {}, year: {}, rating: {} },
+      facetSeen: new Set(),
     };
     stateCache.set(stateKey, state);
     if (stateCache.size > 20) {
@@ -198,11 +211,12 @@ export async function queryCatalog(
     }
   }
   state.ts = Date.now();
-  const { groupsMap, targets, seenSourceItem } = state;
+  const { groupsMap, targets, seenSourceItem, facets, facetSeen } = state;
 
-  const passes = (item: RawItem): boolean => {
+  type Dim = 'genre' | 'area' | 'year' | 'rating';
+  const passes = (item: RawItem, except?: Dim): boolean => {
     const vodArea = (item.vod_area || '').trim();
-    if (area.value !== 'all') {
+    if (except !== 'area' && area.value !== 'all') {
       if (area.value === 'other') {
         if (!vodArea || KNOWN_AREAS.includes(vodArea)) return false;
       } else if (!AREA_VOD_VALUES[area.value]?.includes(vodArea)) {
@@ -210,18 +224,65 @@ export async function queryCatalog(
       }
     }
     const yearNum = parseInt(item.vod_year || '') || 0;
-    if (yearOpt.value !== 'all' && (yearNum < yearOpt.min || yearNum > yearOpt.max)) {
+    if (
+      except !== 'year' &&
+      yearOpt.value !== 'all' &&
+      (yearNum < yearOpt.min || yearNum > yearOpt.max)
+    ) {
       return false;
     }
-    if (ratingOpt.min > 0) {
+    if (except !== 'rating' && ratingOpt.min > 0) {
       const score = parseFloat(item.vod_score || '') || 0;
       if (score < ratingOpt.min) return false;
     }
-    if (genreKeyword) {
+    if (except !== 'genre' && genreKeyword) {
       const cls = item.vod_class || '';
       if (!cls.includes(genreKeyword)) return false;
     }
     return true;
+  };
+
+  // facets：按片名+年份去重后，统计每个选项在已查片库里有多少部。
+  // 统计某维度时豁免该维度自身条件，这样选了「韩国」后其他地区仍有数量可看。
+  const countFacets = (item: RawItem) => {
+    const title = (item.vod_name || '').trim();
+    if (!title) return;
+    const key = `${normalizeTitle(title)}|${(item.vod_year || '').trim()}`;
+    if (facetSeen.has(key)) return;
+    facetSeen.add(key);
+    const f = facets;
+    if (passes(item, 'genre')) {
+      const cls = item.vod_class || '';
+      for (const g of channel.genres) {
+        if (g !== '全部' && cls.includes(g)) f.genre[g] = (f.genre[g] || 0) + 1;
+      }
+    }
+    if (passes(item, 'area')) {
+      const vodArea = (item.vod_area || '').trim();
+      if (vodArea) {
+        const hit = Object.entries(AREA_VOD_VALUES).find(([, vals]) =>
+          vals.includes(vodArea)
+        );
+        const bucket = hit ? hit[0] : 'other';
+        f.area[bucket] = (f.area[bucket] || 0) + 1;
+      }
+    }
+    if (passes(item, 'year')) {
+      const yearNum = parseInt(item.vod_year || '') || 0;
+      if (yearNum > 0) {
+        const bucket =
+          FILTER_YEARS.find(
+            (y) => y.value !== 'all' && yearNum >= y.min && yearNum <= y.max
+          )?.value || '1980s';
+        f.year[bucket] = (f.year[bucket] || 0) + 1;
+      }
+    }
+    if (passes(item, 'rating')) {
+      const score = parseFloat(item.vod_score || '') || 0;
+      for (const r of FILTER_RATINGS) {
+        if (r.min > 0 && score >= r.min) f.rating[r.value] = (f.rating[r.value] || 0) + 1;
+      }
+    }
   };
 
   const addItems = (list: RawItem[], site: ApiSite) => {
@@ -231,6 +292,7 @@ export async function queryCatalog(
       const sourceItemKey = `${site.key}:${item.vod_id}`;
       if (seenSourceItem.has(sourceItemKey)) continue;
       seenSourceItem.add(sourceItemKey);
+      countFacets(item);
       if (!passes(item)) continue;
       const mapped = mapSearchItem(item as never, site);
       if (!mapped.poster || mapped.episodes.length === 0) continue;
@@ -335,7 +397,8 @@ export async function queryCatalog(
     targets.sort((a, b) => hintScore(a.typeName) - hintScore(b.typeName));
   }
 
-  if (targets.length === 0) return { groups: [], hasMore: false, totalApprox: 0 };
+  if (targets.length === 0)
+    return { groups: [], hasMore: false, totalApprox: 0, facets };
 
   const totalApprox = targets.reduce((sum, t) => sum + t.total, 0);
 
@@ -371,5 +434,6 @@ export async function queryCatalog(
       targets.some((t) => !t.exhausted) ||
       state.nextSourceOffset < apiSites.length,
     totalApprox,
+    facets,
   };
 }
