@@ -1,6 +1,7 @@
 /**
- * 智能筛选（爱奇艺式多维度组合筛选）的共享选项定义。
- * 数据底座为豆瓣探索接口：频道+类型决定拉取标签，地区/时间/评分在服务端组合过滤。
+ * 智能筛选的共享选项定义。每个频道有自己的维度组合（动态调整）：
+ * 类型集、地区集、时间集、评分集都按频道定制，不再七个频道同一套。
+ * 数据底座为资源站真实片库，服务端还会回传各选项的实际数量（facets）。
  */
 
 export interface FilterChannel {
@@ -12,8 +13,26 @@ export interface FilterChannel {
   typeFilter: 'movie' | 'tv' | 'any';
   /** 类型是否直接作为探索标签拉取（false 时按解析出的类型字段过滤） */
   genreAsTag: boolean;
+  /** 类型行的名称（类型/题材/风格） */
+  genreLabel: string;
   genres: string[];
+  /** 本频道展示的地区选项（FILTER_AREAS 的 value 子集） */
+  areas: string[];
+  /** 本频道展示的时间选项（FILTER_YEARS 的 value 子集） */
+  years: string[];
+  /** 本频道展示的评分选项（FILTER_RATINGS 的 value 子集；空数组=不显示评分行） */
+  ratings: string[];
 }
+
+const ALL_AREAS = ['all', 'cn', 'hk', 'tw', 'us', 'kr', 'jp', 'th', 'uk', 'other'];
+const ALL_YEARS = [
+  'all', '2026', '2025', '2024', '2023', '2022', '2021', '2020',
+  '2010s', '2000s', '1990s', '1980s',
+];
+const RECENT_YEARS = [
+  'all', '2026', '2025', '2024', '2023', '2022', '2021', '2020', '2010s',
+];
+const ALL_RATINGS = ['all', '9', '8', '7', '6'];
 
 export const FILTER_CHANNELS: FilterChannel[] = [
   {
@@ -22,10 +41,14 @@ export const FILTER_CHANNELS: FilterChannel[] = [
     baseTags: ['电影', '电视剧'],
     typeFilter: 'any',
     genreAsTag: true,
+    genreLabel: '类型',
     genres: [
       '全部', '动作', '喜剧', '爱情', '科幻', '悬疑', '犯罪', '古装',
       '都市', '家庭', '奇幻', '战争', '武侠', '恐怖', '冒险', '历史',
     ],
+    areas: ALL_AREAS,
+    years: ALL_YEARS,
+    ratings: ALL_RATINGS,
   },
   {
     value: 'tv',
@@ -33,11 +56,15 @@ export const FILTER_CHANNELS: FilterChannel[] = [
     baseTags: ['电视剧'],
     typeFilter: 'tv',
     genreAsTag: true,
+    genreLabel: '类型',
     genres: [
       '全部', '古装', '悬疑', '爱情', '犯罪', '都市', '家庭', '谍战',
       '军旅', '武侠', '科幻', '奇幻', '偶像', '年代', '战争', '穿越',
       '仙侠', '宫廷', '商战', '警匪', '农村', '励志', '惊悚', '推理',
     ],
+    areas: ALL_AREAS,
+    years: ALL_YEARS,
+    ratings: ALL_RATINGS,
   },
   {
     value: 'movie',
@@ -45,11 +72,15 @@ export const FILTER_CHANNELS: FilterChannel[] = [
     baseTags: ['电影'],
     typeFilter: 'movie',
     genreAsTag: true,
+    genreLabel: '类型',
     genres: [
       '全部', '动作', '喜剧', '爱情', '科幻', '悬疑', '犯罪', '恐怖',
       '奇幻', '冒险', '战争', '武侠', '历史', '传记', '歌舞', '家庭',
       '灾难', '动画', '纪录片', '惊悚', '推理',
     ],
+    areas: ALL_AREAS,
+    years: ALL_YEARS,
+    ratings: ALL_RATINGS,
   },
   {
     value: 'show',
@@ -57,7 +88,16 @@ export const FILTER_CHANNELS: FilterChannel[] = [
     baseTags: ['综艺'],
     typeFilter: 'tv',
     genreAsTag: true,
-    genres: ['全部', '真人秀', '脱口秀', '选秀', '访谈', '旅行', '文化', '游戏'],
+    genreLabel: '题材',
+    genres: [
+      '全部', '真人秀', '脱口秀', '选秀', '访谈', '旅行', '美食',
+      '音乐', '情感', '亲子', '文化', '游戏', '搞笑', '晚会',
+    ],
+    // 综艺主要看内地/韩国/欧美，泰国英国基本没量
+    areas: ['all', 'cn', 'kr', 'us', 'jp', 'hk', 'tw', 'other'],
+    years: RECENT_YEARS,
+    // 综艺评分普遍不高，去掉 9 分档
+    ratings: ['all', '8', '7', '6'],
   },
   {
     value: 'anime',
@@ -65,10 +105,15 @@ export const FILTER_CHANNELS: FilterChannel[] = [
     baseTags: ['动画', '日本动画'],
     typeFilter: 'any',
     genreAsTag: false,
+    genreLabel: '风格',
     genres: [
       '全部', '动作', '冒险', '喜剧', '爱情', '科幻', '悬疑', '奇幻',
-      '战争', '历史', '家庭', '治愈',
+      '战争', '历史', '家庭', '运动', '音乐', '搞笑', '治愈',
     ],
+    // 动漫就是日/中/美/韩四家
+    areas: ['all', 'jp', 'cn', 'us', 'kr', 'other'],
+    years: [...RECENT_YEARS, '2000s', '1990s'],
+    ratings: ['all', '9', '8', '7'],
   },
   {
     value: 'doc',
@@ -76,7 +121,14 @@ export const FILTER_CHANNELS: FilterChannel[] = [
     baseTags: ['纪录片'],
     typeFilter: 'any',
     genreAsTag: false,
-    genres: ['全部', '历史', '传记', '战争', '家庭', '旅行', '文化'],
+    genreLabel: '题材',
+    genres: [
+      '全部', '自然', '历史', '人文', '美食', '旅行', '科技',
+      '传记', '战争', '体育', '文化', '家庭',
+    ],
+    areas: ['all', 'cn', 'us', 'uk', 'jp', 'other'],
+    years: [...RECENT_YEARS, '2000s'],
+    ratings: ['all', '9', '8', '7'],
   },
   {
     value: 'short',
@@ -84,7 +136,17 @@ export const FILTER_CHANNELS: FilterChannel[] = [
     baseTags: ['短剧'],
     typeFilter: 'tv',
     genreAsTag: false,
-    genres: ['全部', '爱情', '悬疑', '古装', '都市', '家庭', '喜剧', '穿越'],
+    genreLabel: '题材',
+    genres: [
+      '全部', '爱情', '悬疑', '古装', '都市', '家庭', '喜剧',
+      '穿越', '逆袭', '重生', '豪门', '甜宠',
+    ],
+    // 短剧基本是内地出品，港台少量
+    areas: ['all', 'cn', 'hk', 'tw', 'other'],
+    // 短剧是近几年的东西
+    years: ['all', '2026', '2025', '2024', '2023', '2022'],
+    // 短剧评分普遍缺失，不显示评分行
+    ratings: [],
   },
 ];
 

@@ -45,7 +45,7 @@ function FilterRow({
   onChange,
 }: {
   label: string;
-  options: { value: string; label: string }[];
+  options: { value: string; label: string; count?: number }[];
   value: string;
   onChange: (v: string) => void;
 }) {
@@ -62,10 +62,21 @@ function FilterRow({
             className={`px-2.5 py-1 rounded-full text-sm transition-colors ${
               value === opt.value
                 ? 'bg-[#e50914] text-white font-medium'
+                : opt.count === 0
+                ? 'text-gray-400 dark:text-gray-600 hover:text-[#c11119] dark:hover:text-[#f6121d]'
                 : 'text-gray-600 dark:text-gray-300 hover:text-[#c11119] dark:hover:text-[#f6121d]'
             }`}
           >
             {opt.label}
+            {typeof opt.count === 'number' && opt.count > 0 && (
+              <span
+                className={`ml-1 text-[11px] ${
+                  value === opt.value ? 'text-white/70' : 'text-gray-400 dark:text-gray-500'
+                }`}
+              >
+                {opt.count}
+              </span>
+            )}
           </button>
         ))}
       </div>
@@ -86,6 +97,12 @@ function BrowsePageClient() {
   // staged：正在编辑的条件；applied：已点「查询」生效的条件。改条件不自动查询。
   const [applied, setApplied] = useState<FilterState | null>(null);
   const [results, setResults] = useState<FilterGroup[]>([]);
+  const [facets, setFacets] = useState<{
+    genre: Record<string, number>;
+    area: Record<string, number>;
+    year: Record<string, number>;
+    rating: Record<string, number>;
+  } | null>(null);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
   const [page, setPage] = useState(1);
@@ -178,8 +195,15 @@ function BrowsePageClient() {
             list?: FilterGroup[];
             hasMore?: boolean;
             total?: number;
+            facets?: {
+              genre: Record<string, number>;
+              area: Record<string, number>;
+              year: Record<string, number>;
+              rating: Record<string, number>;
+            };
           };
           if (seq !== requestSeq.current) return;
+          if (data.facets) setFacets(data.facets);
           // 兼容旧版接口缓存返回的扁平结构，避免字段缺失导致整页崩溃
           const list = (data.list || []).map((raw) => {
             const item = raw as FilterGroup & { id?: string };
@@ -265,9 +289,15 @@ function BrowsePageClient() {
   const update = (patch: Partial<FilterState>) => {
     setFilters((prev) => {
       const next = { ...prev, ...patch };
-      // 切频道时类型重置为全部（各频道类型集不同）
+      // 切频道时重置不在新频道维度集里的条件（各频道维度动态调整）
       if (patch.channel && patch.channel !== prev.channel) {
         next.genre = '全部';
+        const ch =
+          FILTER_CHANNELS.find((c) => c.value === patch.channel) ||
+          FILTER_CHANNELS[0];
+        if (!ch.areas.includes(next.area)) next.area = 'all';
+        if (!ch.years.includes(next.year)) next.year = 'all';
+        if (!ch.ratings.includes(next.rating)) next.rating = 'all';
       }
       return next;
     });
@@ -433,29 +463,70 @@ function BrowsePageClient() {
         {/* 筛选区 */}
         <div className='rounded-2xl bg-gray-50 dark:bg-white/5 px-3 py-2 mb-4'>
           <FilterRow
-            label='类型'
-            options={channel.genres.map((g) => ({ value: g, label: g }))}
+            label={channel.genreLabel}
+            options={channel.genres.map((g) => ({
+              value: g,
+              label: g,
+              count:
+                !dirty && facets && g !== '全部'
+                  ? facets.genre[g] || 0
+                  : undefined,
+            }))}
             value={filters.genre}
             onChange={(v) => update({ genre: v })}
           />
           <FilterRow
             label='地区'
-            options={FILTER_AREAS}
+            options={FILTER_AREAS.filter((a) =>
+              channel.areas.includes(a.value)
+            ).map((a) => ({
+              value: a.value,
+              label: a.label,
+              count:
+                !dirty && facets && a.value !== 'all'
+                  ? facets.area[a.value] || 0
+                  : undefined,
+            }))}
             value={filters.area}
             onChange={(v) => update({ area: v })}
           />
           <FilterRow
             label='时间'
-            options={FILTER_YEARS}
+            options={FILTER_YEARS.filter((y) =>
+              channel.years.includes(y.value)
+            ).map((y) => ({
+              value: y.value,
+              label: y.label,
+              count:
+                !dirty && facets && y.value !== 'all'
+                  ? facets.year[y.value] || 0
+                  : undefined,
+            }))}
             value={filters.year}
             onChange={(v) => update({ year: v })}
           />
-          <FilterRow
-            label='评分'
-            options={FILTER_RATINGS}
-            value={filters.rating}
-            onChange={(v) => update({ rating: v })}
-          />
+          {channel.ratings.length > 0 && (
+            <FilterRow
+              label='评分'
+              options={FILTER_RATINGS.filter((r) =>
+                channel.ratings.includes(r.value)
+              ).map((r) => ({
+                value: r.value,
+                label: r.label,
+                count:
+                  !dirty && facets && r.value !== 'all'
+                    ? facets.rating[r.value] || 0
+                    : undefined,
+              }))}
+              value={filters.rating}
+              onChange={(v) => update({ rating: v })}
+            />
+          )}
+          {!dirty && facets && (
+            <p className='px-1 pt-1 text-[11px] text-gray-400 dark:text-gray-500'>
+              选项旁数字为已查片库中的约数，变灰表示暂时没查到（深挖后可能有）
+            </p>
+          )}
           <div className='flex items-center justify-between pt-1.5 pb-1'>
             <div className='flex items-center gap-1'>
               {FILTER_SORTS.map((s) => (
@@ -488,7 +559,7 @@ function BrowsePageClient() {
                 className={`relative px-5 py-1.5 rounded-full text-sm font-medium transition-colors ${
                   dirty
                     ? 'bg-[#e50914] text-white hover:bg-[#f6121d]'
-                    : 'bg-[#e50914]/20 text-[#c11119] dark:text-[#f6121d]'
+                    : 'bg-white/10 text-gray-300 hover:bg-white/20'
                 }`}
               >
                 查询
@@ -509,7 +580,7 @@ function BrowsePageClient() {
             {savedCombos.map((combo) => (
               <span
                 key={combo.name}
-                className='inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs bg-[#e50914]/10 text-green-700 dark:text-green-300'
+                className='inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs bg-[#e50914]/10 text-[#f6121d]'
               >
                 <button
                   onClick={() => applyCombo(combo)}

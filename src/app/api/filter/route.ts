@@ -334,6 +334,7 @@ export async function GET(request: Request) {
         page,
         hasMore: catalog.hasMore,
         total: catalog.totalApprox,
+        facets: catalog.facets,
       },
       { headers: { 'Cache-Control': 'no-store' } }
     );
