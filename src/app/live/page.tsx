@@ -394,8 +394,9 @@ function LiveContent() {
           </div>
         </div>
 
-        {/* 播放器 */}
-        <div className='sticky top-14 z-20 sm:static bg-[#141414] pb-2'>
+        <div className='lg:flex lg:items-start lg:gap-6'>
+        {/* 播放器：吸顶常驻，选台时不用滑回顶部 */}
+        <div className='sticky top-14 lg:top-20 z-20 bg-[#141414] pb-2 lg:flex-1 lg:min-w-0'>
           <div className='relative w-full aspect-video bg-black rounded-lg overflow-hidden'>
             <div ref={artRef} className='w-full h-full' />
             {!current && !loading && (
@@ -436,6 +437,7 @@ function LiveContent() {
         </div>
 
         {/* 分组与频道 */}
+        <div className='lg:w-[400px] lg:shrink-0'>
         {loading ? (
           <div className='flex justify-center items-center h-40'>
             <div className='animate-spin rounded-full h-8 w-8 border-b-2 border-[#e50914]'></div>
@@ -452,7 +454,7 @@ function LiveContent() {
           </div>
         ) : (
           <>
-            <div className='flex gap-2 overflow-x-auto py-3 -mx-1 px-1'>
+            <div className='sticky top-[calc(56.25vw+4.9rem)] lg:top-20 z-10 flex gap-2 overflow-x-auto scrollbar-hide bg-[#141414] py-3 -mx-1 px-1'>
               {displayGroups.map((g) => (
                 <button
                   key={g.name}
@@ -474,7 +476,7 @@ function LiveContent() {
                 没有匹配的频道
               </p>
             ) : (
-              <div className='grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 gap-3'>
+              <div className='grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-3 xl:grid-cols-4 gap-3'>
                 {activeChannels.map((ch) => {
                   const isCurrent = current?.name === ch.name;
                   const isFailed = failed.has(ch.name);
@@ -533,6 +535,8 @@ function LiveContent() {
             </p>
           </>
         )}
+        </div>
+        </div>
       </div>
     </PageLayout>
   );
