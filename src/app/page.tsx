@@ -117,7 +117,7 @@ function HeroBillboard({ items }: { items: HeroItem[] }) {
         <img
           src={processImageUrl(item.poster)}
           alt={item.title}
-          className='absolute right-[6%] top-1/2 hidden h-[78%] -translate-y-1/2 rounded-lg object-cover shadow-[0_24px_60px_rgba(0,0,0,0.8)] ring-1 ring-white/20 md:block'
+          className='absolute right-[5%] top-[47%] hidden h-[56%] -translate-y-1/2 rounded-lg object-cover shadow-[0_24px_60px_rgba(0,0,0,0.8)] ring-1 ring-white/20 md:block'
           referrerPolicy='no-referrer'
         />
       </div>
@@ -179,7 +179,7 @@ function HeroBillboard({ items }: { items: HeroItem[] }) {
 
       {/* 轮播指示点 */}
       {items.length > 1 && (
-        <div className='absolute bottom-24 sm:bottom-28 right-[4%] hidden sm:flex items-center gap-1.5'>
+        <div className='absolute bottom-6 right-[4%] hidden sm:flex items-center gap-1.5'>
           {items.map((it, i) => (
             <button
               key={it.id + i}
@@ -423,7 +423,7 @@ function HomeClient() {
                       key={movie.id + index}
                       className='flex shrink-0 items-end'
                     >
-                      <span className='text-outline relative z-0 select-none font-black leading-[0.72] text-[110px] sm:text-[170px] -mr-1 sm:-mr-2'>
+                      <span className='text-outline relative z-0 mb-6 sm:mb-7 select-none font-black leading-[0.72] text-[110px] sm:text-[170px] -mr-1 sm:-mr-2'>
                         {index + 1}
                       </span>
                       <div className='relative z-10 w-[92px] sm:w-[124px] shrink-0'>
