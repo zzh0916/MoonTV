@@ -43,8 +43,13 @@ export default function TopNav({ activePath = '/' }: TopNavProps) {
           : (target as HTMLElement).scrollTop || 0;
       setScrolled(top > 10 || window.scrollY > 10);
     };
+    const onPop = () => setSearch(window.location.search);
     window.addEventListener('scroll', onScroll, true);
-    return () => window.removeEventListener('scroll', onScroll, true);
+    window.addEventListener('popstate', onPop);
+    return () => {
+      window.removeEventListener('scroll', onScroll, true);
+      window.removeEventListener('popstate', onPop);
+    };
   }, [pathname]);
 
   const isActive = (href: string) => {
@@ -82,6 +87,9 @@ export default function TopNav({ activePath = '/' }: TopNavProps) {
             <Link
               key={link.label}
               href={link.href}
+              onClick={() =>
+                setSearch(link.href.includes('?') ? `?${link.href.split('?')[1]}` : '')
+              }
               className={`transition-colors duration-300 ${
                 isActive(link.href)
                   ? 'font-semibold text-white'

@@ -482,7 +482,7 @@ function LiveContent() {
                     <button
                       key={ch.name}
                       onClick={() => selectChannel(ch)}
-                      className={`relative flex flex-col items-center gap-2 p-3 rounded-lg border transition-colors ${
+                      className={`relative flex h-[116px] flex-col items-center gap-2 p-3 rounded-lg border bg-white/[0.03] transition-colors ${
                         isCurrent
                           ? 'border-white bg-white/10'
                           : 'border-gray-200/60 dark:border-gray-700/60 hover:border-white/40'
@@ -494,7 +494,7 @@ function LiveContent() {
                           src={ch.logo}
                           alt=''
                           loading='lazy'
-                          className='w-12 h-12 object-contain'
+                          className='w-12 h-12 shrink-0 rounded bg-white/10 object-contain p-1'
                           onError={(e) => {
                             (e.target as HTMLImageElement).style.display =
                               'none';
@@ -505,7 +505,7 @@ function LiveContent() {
                           {ch.name.slice(0, 1)}
                         </span>
                       )}
-                      <span className='text-xs text-center text-gray-700 dark:text-gray-300 leading-tight line-clamp-2'>
+                      <span className='flex min-h-[2rem] items-start justify-center text-xs text-center text-gray-300 leading-tight line-clamp-2'>
                         {ch.name}
                       </span>
                       {isFailed && (

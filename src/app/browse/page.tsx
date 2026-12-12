@@ -487,7 +487,7 @@ function BrowsePageClient() {
                 onClick={runQuery}
                 className={`relative px-5 py-1.5 rounded-full text-sm font-medium transition-colors ${
                   dirty
-                    ? 'bg-[#e50914] text-white hover:bg-[#c11119]'
+                    ? 'bg-[#e50914] text-white hover:bg-[#f6121d]'
                     : 'bg-[#e50914]/20 text-[#c11119] dark:text-[#f6121d]'
                 }`}
               >
