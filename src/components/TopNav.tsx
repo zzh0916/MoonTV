@@ -77,8 +77,10 @@ export default function TopNav({ activePath = '/' }: TopNavProps) {
         )}
         <Link
           href='/'
-          className='shrink-0 select-none text-2xl md:text-[28px] font-black tracking-tight text-[#e50914] hover:opacity-90 transition-opacity'
+          className='flex shrink-0 select-none items-center gap-2 text-2xl md:text-[28px] font-black tracking-tight text-[#e50914] hover:opacity-90 transition-opacity'
         >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src='/brand/logo.png' alt='' className='h-8 w-8 rounded-lg md:h-9 md:w-9' />
           {siteName}
         </Link>
 

@@ -153,9 +153,13 @@ function LoginPageClient() {
       <div className='absolute top-4 right-4'>
       </div>
       <div className='relative z-10 w-full max-w-md rounded-lg bg-black/75 shadow-2xl p-10 ring-1 ring-white/10'>
-        <h1 className='text-[#e50914] tracking-tight text-4xl font-black mb-8'>
-          {siteName}
-        </h1>
+        <div className='mb-8 flex items-center gap-3'>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src='/brand/logo.png' alt='' className='h-12 w-12 rounded-xl' />
+          <h1 className='text-[#e50914] tracking-tight text-4xl font-black'>
+            {siteName}
+          </h1>
+        </div>
         <form onSubmit={handleSubmit} className='space-y-8'>
           {shouldAskUsername && (
             <div>
