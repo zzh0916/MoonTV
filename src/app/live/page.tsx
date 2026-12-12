@@ -88,6 +88,7 @@ function LiveContent() {
   const [query, setQuery] = useState('');
   const [current, setCurrent] = useState<LiveChannel | null>(null);
   const [channelError, setChannelError] = useState('');
+  const [switching, setSwitching] = useState(false);
   const [favs, setFavs] = useState<string[]>([]);
   const [failed, setFailed] = useState<Set<string>>(new Set());
 
@@ -170,6 +171,7 @@ function LiveContent() {
         setFailed((prev) => new Set(prev).add(ch.name));
       }
       setChannelError('该频道暂时不可用，换个频道试试');
+      setSwitching(false);
       return;
     }
     candidateIdxRef.current = idx;
@@ -194,7 +196,7 @@ function LiveContent() {
         setting: true,
         playbackRate: false,
         aspectRatio: false,
-        theme: '#22c55e',
+        theme: '#e50914',
         lang: 'zh-cn',
         hotkey: false,
         playsInline: true,
@@ -248,6 +250,7 @@ function LiveContent() {
       });
       artPlayerRef.current.on('video:playing', () => {
         playingRef.current = true;
+        setSwitching(false);
         setChannelError('');
         if (watchdogRef.current) clearTimeout(watchdogRef.current);
         const ch = currentRef.current;
@@ -271,6 +274,7 @@ function LiveContent() {
     async (ch: LiveChannel) => {
       setCurrent(ch);
       currentRef.current = ch;
+      setSwitching(true);
       setChannelError('');
       try {
         localStorage.setItem(LAST_KEY, ch.name);
@@ -399,6 +403,12 @@ function LiveContent() {
         <div className='sticky top-14 lg:top-20 z-20 bg-[#141414] pb-2 lg:flex-1 lg:min-w-0'>
           <div className='relative w-full aspect-video bg-black rounded-lg overflow-hidden'>
             <div ref={artRef} className='w-full h-full' />
+            {switching && current && (
+              <div className='absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/60 text-gray-200 pointer-events-none'>
+                <div className='animate-spin rounded-full h-10 w-10 border-b-2 border-[#e50914]'></div>
+                <p className='text-sm'>正在切换到 {current.name}…</p>
+              </div>
+            )}
             {!current && !loading && (
               <div className='absolute inset-0 flex flex-col items-center justify-center text-gray-400 gap-2 pointer-events-none'>
                 <Tv className='w-10 h-10' />
