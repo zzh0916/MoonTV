@@ -281,8 +281,7 @@ function LiveContent() {
       } catch {
         /* ignore */
       }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      document.body.scrollTo({ top: 0, behavior: 'smooth' });
+      // 播放器吸顶常驻，选台不滚页面，方便接着挑附近频道
       const seq = ++selectSeqRef.current;
       // 先并行预检各线路，把能播的排最前，避免逐条试错
       let ordered = playCandidates(ch.urls, ch.name);
@@ -404,7 +403,7 @@ function LiveContent() {
           <div className='relative w-full aspect-video bg-black rounded-lg overflow-hidden'>
             <div ref={artRef} className='w-full h-full' />
             {switching && current && (
-              <div className='absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/60 text-gray-200 pointer-events-none'>
+              <div className='absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-black/60 text-gray-200 pointer-events-none'>
                 <div className='animate-spin rounded-full h-10 w-10 border-b-2 border-[#e50914]'></div>
                 <p className='text-sm'>正在切换到 {current.name}…</p>
               </div>
@@ -464,7 +463,7 @@ function LiveContent() {
           </div>
         ) : (
           <>
-            <div className='sticky top-[calc(56.25vw+4.9rem)] lg:top-20 z-10 flex gap-2 overflow-x-auto scrollbar-hide bg-[#141414] py-3 -mx-1 px-1'>
+            <div className='sticky top-[calc(56.25vw+4.9rem)] lg:top-20 z-10 flex gap-2 overflow-x-auto scrollbar-hide bg-[#141414] py-3 -mx-1 px-1 [mask-image:linear-gradient(to_right,black_92%,transparent)]'>
               {displayGroups.map((g) => (
                 <button
                   key={g.name}
