@@ -133,6 +133,7 @@ function shouldSkipAuth(pathname: string): boolean {
     '/manifest.json',
     '/icons/',
     '/logo.png',
+    '/brand/',
     '/screenshot.png',
   ];
 
