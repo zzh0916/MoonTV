@@ -102,13 +102,22 @@ function HeroBillboard({ items }: { items: HeroItem[] }) {
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      {/* 背景海报 */}
+      {/* 背景：海报模糊氛围底（竖版海报直接放大裁切会糊） */}
       <div key={item.id + item.title} className='absolute inset-0 animate-hero-fade'>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={processImageUrl(item.poster)}
+          alt=''
+          aria-hidden
+          className='h-full w-full scale-125 object-cover object-[center_18%] opacity-50 blur-3xl'
+          referrerPolicy='no-referrer'
+        />
+        {/* 右侧清晰海报 */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={processImageUrl(item.poster)}
           alt={item.title}
-          className='h-full w-full object-cover object-[center_18%]'
+          className='absolute right-[6%] top-1/2 hidden h-[78%] -translate-y-1/2 rounded-lg object-cover shadow-[0_24px_60px_rgba(0,0,0,0.8)] ring-1 ring-white/20 md:block'
           referrerPolicy='no-referrer'
         />
       </div>
@@ -414,10 +423,10 @@ function HomeClient() {
                       key={movie.id + index}
                       className='flex shrink-0 items-end'
                     >
-                      <span className='text-outline select-none font-black leading-[0.72] text-[110px] sm:text-[170px] -mr-2 sm:-mr-3'>
+                      <span className='text-outline relative z-0 select-none font-black leading-[0.72] text-[110px] sm:text-[170px] -mr-1 sm:-mr-2'>
                         {index + 1}
                       </span>
-                      <div className='w-[92px] sm:w-[124px] shrink-0'>
+                      <div className='relative z-10 w-[92px] sm:w-[124px] shrink-0'>
                         <VideoCard
                           from='douban'
                           title={movie.title}
