@@ -13,6 +13,7 @@ import {
   subscribeToDataUpdates,
 } from '@/lib/db.client';
 import { SearchResult } from '@/lib/types';
+import { sourceFailPenalty } from '@/lib/utils';
 import { yellowWords } from '@/lib/yellow';
 
 import PageLayout from '@/components/PageLayout';
@@ -191,8 +192,14 @@ function SearchPageClient() {
           return !yellowWords.some((word: string) => typeName.includes(word));
         });
       }
-      // 服务端已按相关度排序，前端保持原序，不再按年份重排
-      setSearchResults(results);
+      // 服务端已按相关度排序；本地常播放失败的源（惩罚>=30）沉到后面
+      setSearchResults(
+        [...results].sort(
+          (a: SearchResult, b: SearchResult) =>
+            (sourceFailPenalty(a.source) >= 30 ? 1 : 0) -
+            (sourceFailPenalty(b.source) >= 30 ? 1 : 0)
+        )
+      );
       setShowResults(true);
     } catch (error) {
       setSearchResults([]);

@@ -12,6 +12,8 @@ interface ApiSearchItem {
   vod_year?: string;
   vod_content?: string;
   vod_douban_id?: number;
+  vod_actor?: string;
+  vod_director?: string;
   type_name?: string;
 }
 
@@ -55,6 +57,8 @@ export function mapSearchItem(
     desc: cleanHtmlTags(item.vod_content || ''),
     type_name: item.type_name,
     douban_id: item.vod_douban_id,
+    actor: item.vod_actor || '',
+    director: item.vod_director || '',
   };
 }
 

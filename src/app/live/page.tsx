@@ -353,10 +353,36 @@ function LiveContent() {
       .filter(Boolean) as LiveChannel[];
   }, [favs, groups]);
 
+  const [onlyPlayable, setOnlyPlayable] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('moontv_live_only_playable') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const toggleOnlyPlayable = () => {
+    setOnlyPlayable((prev) => {
+      try {
+        localStorage.setItem('moontv_live_only_playable', prev ? '0' : '1');
+      } catch {
+        /* ignore */
+      }
+      return !prev;
+    });
+  };
+
   const displayGroups = useMemo(() => {
-    const base = favChannels.length
+    let base = favChannels.length
       ? [{ name: '收藏', channels: favChannels }, ...groups]
       : groups;
+    if (onlyPlayable) {
+      base = base
+        .map((g) => ({
+          ...g,
+          channels: g.channels.filter((c) => c.playable),
+        }))
+        .filter((g) => g.channels.length > 0);
+    }
     if (!query.trim()) return base;
     const q = query.trim().toLowerCase();
     return base
@@ -367,7 +393,7 @@ function LiveContent() {
         ),
       }))
       .filter((g) => g.channels.length > 0);
-  }, [groups, favChannels, query]);
+  }, [groups, favChannels, query, onlyPlayable]);
 
   const activeChannels =
     displayGroups.find((g) => g.name === activeGroup)?.channels ||
@@ -385,7 +411,17 @@ function LiveContent() {
           {total > 0 && (
             <span className='text-sm text-gray-400'>共 {total} 个频道</span>
           )}
-          <div className='relative ml-auto w-44 sm:w-64'>
+          <button
+            onClick={toggleOnlyPlayable}
+            className={`ml-auto shrink-0 h-9 px-3 rounded-full text-sm border transition-colors ${
+              onlyPlayable
+                ? 'bg-[#e50914] text-white border-[#e50914]'
+                : 'text-gray-400 border-gray-700 hover:text-gray-200'
+            }`}
+          >
+            只看可播
+          </button>
+          <div className='relative w-36 sm:w-64'>
             <Search className='absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400' />
             <input
               type='text'
