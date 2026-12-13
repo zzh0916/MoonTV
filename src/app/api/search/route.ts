@@ -43,6 +43,20 @@ function relevanceScore(title: string, query: string): number {
     return 65;
   }
   if (t.length >= 2 && q.includes(t)) return 55;
+  // 季数匹配加分：「庆余年2」应让「庆余年第二季」排在衍生短剧前面
+  const season = q.match(/(\d+)$/)?.[1];
+  if (season && t.includes(q.slice(0, -season.length))) {
+    const cn = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'][
+      Number(season)
+    ];
+    if (
+      t.includes(`第${season}季`) ||
+      (cn && t.includes(`第${cn}季`)) ||
+      t.includes(`season${season}`)
+    ) {
+      return 80;
+    }
+  }
   // 二元组重叠（容忍「庆余年2」对「庆余年第二季」这类写法差异）
   if (q.length >= 3) {
     const bigrams = new Set<string>();
