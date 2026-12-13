@@ -211,3 +211,10 @@ div[data-media-provider] video {
     display: none !important;
   }
 }
+
+/* 电视遥控器方向键焦点 */
+:focus-visible {
+  outline: 3px solid #e50914 !important;
+  outline-offset: 2px;
+  border-radius: 6px;
+}

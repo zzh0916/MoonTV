@@ -12,6 +12,7 @@ import RuntimeConfig from '@/lib/runtime';
 import { GlobalErrorIndicator } from '../components/GlobalErrorIndicator';
 import { SiteProvider } from '../components/SiteProvider';
 import { ThemeProvider } from '../components/ThemeProvider';
+import TvNav from '../components/TvNav';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -124,6 +125,7 @@ export default async function RootLayout({
         >
           <SiteProvider siteName={siteName} announcement={announcement}>
             {children}
+            <TvNav />
             <GlobalErrorIndicator />
           </SiteProvider>
         </ThemeProvider>
