@@ -126,16 +126,24 @@ const SOURCES: { tag: string; url: string; cap?: number; groupFilter?: string }[
   { tag: 'cn', url: 'https://raw.githubusercontent.com/jk2024988/TV2024/main/02655.m3u' },
   { tag: 'yuechan', url: 'https://raw.githubusercontent.com/YueChan/Live/main/IPTV.m3u' },
   { tag: 'fan', url: 'https://raw.githubusercontent.com/fanmingming/live/main/tv/m3u/index.m3u' },
-  // 广东/广州动态源：iptv-api 的两个 fork 每日自动更新并提交 result.m3u，
-  // 只取广东分组（广州综合/影视/竞赛、广东珠江、大湾区卫视等），随本站 6 小时缓存自动刷新
+  // 广东/广州动态源：iptv-api 的 fork 每日自动更新并提交 result.m3u，
+  // 只取广东分组，随本站 6 小时缓存自动刷新。
+  // 2026-12-16 实测换源：原 80947108/guovin 与 xiongjian83/TV1 广东组仅 3/14 频道可达；
+  // XinMan939/iptv-api 10/13 可达（广州综合/新闻/南国都市、广东民生/影视/少儿等），
+  // JE668 补南国都市4K，xiongjian83 保留补大湾区卫视/广东体育。
   {
     tag: 'gd-dynamic',
-    url: 'https://raw.githubusercontent.com/80947108/guovin/master/output/result.m3u',
+    url: 'https://raw.githubusercontent.com/XinMan939/iptv-api/master/output/result.m3u',
     groupFilter: '广东',
   },
   {
     tag: 'gd-dynamic',
     url: 'https://raw.githubusercontent.com/xiongjian83/TV1/master/output/result.m3u',
+    groupFilter: '广东',
+  },
+  {
+    tag: 'gd-dynamic',
+    url: 'https://raw.githubusercontent.com/JE668/iptv-api/master/output/result.m3u',
     groupFilter: '广东',
   },
 ];
