@@ -372,13 +372,13 @@ async function buildChannels() {
     const key = dedupKey(entry.name);
     const existing = byKey.get(key);
     if (existing) {
-      const urlCap = existing.category === '广东' ? 8 : 5;
+      // 先多收线路，最后统一按评分+域名多样性截取，避免靠前源把名额占满
+      // （2026-12-19 广东卫视补源后线路进不来就是这个原因）
       if (
-        existing.channel.urls.length < urlCap &&
+        existing.channel.urls.length < 24 &&
         !existing.channel.urls.includes(entry.url)
       ) {
         existing.channel.urls.push(entry.url);
-        existing.channel.urls.sort((a, b) => lineScore(b) - lineScore(a));
       }
       if (!existing.channel.logo && entry.logo) {
         existing.channel.logo = entry.logo;
@@ -396,6 +396,26 @@ async function buildChannels() {
         category: categorize(entry),
       });
     }
+  }
+
+  for (const { channel, category } of Array.from(byKey.values())) {
+    const cap = category === '广东' ? 12 : 5;
+    const sorted = [...channel.urls].sort((a, b) => lineScore(b) - lineScore(a));
+    const picked: string[] = [];
+    const perHost = new Map<string, number>();
+    for (const url of sorted) {
+      if (picked.length >= cap) break;
+      let host = '';
+      try {
+        host = new URL(url).host;
+      } catch {
+        continue;
+      }
+      if ((perHost.get(host) || 0) >= 2) continue;
+      perHost.set(host, (perHost.get(host) || 0) + 1);
+      picked.push(url);
+    }
+    channel.urls = picked;
   }
 
   const groups = new Map<string, Channel[]>();
