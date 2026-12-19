@@ -146,6 +146,12 @@ const SOURCES: { tag: string; url: string; cap?: number; groupFilter?: string }[
     url: 'https://raw.githubusercontent.com/JE668/iptv-api/master/output/result.m3u',
     groupFilter: '广东',
   },
+  {
+    // 2026-12-19 广东卫视连续两天全灭后实测补回：此源广东卫视 2/6 可达
+    tag: 'gd-dynamic',
+    url: 'https://raw.githubusercontent.com/80947108/guovin/master/output/result.m3u',
+    groupFilter: '广东',
+  },
 ];
 
 // iptv-org 英文名 → 中文名（主要频道）
