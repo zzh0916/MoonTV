@@ -337,7 +337,15 @@ async function fetchSource(
     const text = (await resp.text()).slice(0, 3_000_000);
     let entries = parseM3u(text, src.tag);
     if (src.groupFilter) {
-      entries = entries.filter((e) => e.group.includes(src.groupFilter!));
+      // 广东动态源的广东卫视/深圳卫视等常被放在「卫视频道」分组，
+      // 只按分组过滤会把可达线路（实测 kylintv https 线）滤掉，故广东频道名也放行
+      entries = entries.filter(
+        (e) =>
+          e.group.includes(src.groupFilter!) ||
+          /广东|广州|深圳|珠江|南方|大湾区|佛山|东莞|中山|珠海|汕头|江门/.test(
+            e.name
+          )
+      );
     }
     if (src.cap) {
       // 海外分类源量大：https 优先，截取上限
@@ -375,7 +383,8 @@ async function buildChannels() {
       // 先多收线路，最后统一按评分+域名多样性截取，避免靠前源把名额占满
       // （2026-12-19 广东卫视补源后线路进不来就是这个原因）
       if (
-        existing.channel.urls.length < 24 &&
+        existing.channel.urls.length <
+          (existing.category === '广东' ? 60 : 24) &&
         !existing.channel.urls.includes(entry.url)
       ) {
         existing.channel.urls.push(entry.url);
