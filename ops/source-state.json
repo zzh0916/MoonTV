@@ -2,12 +2,6 @@
   "updatedAt": "2026-12-21",
   "note": "每周维护状态：dead 立即删除；blocked/transient/video_fail（接口活但视频 CDN 死）累计连续周数，满 3 周删除；恢复 ok 且视频抽查通过清零。单次删除超 30% 中止并报告。",
   "sources": {
-    "liangzi": {
-      "status": "video_fail",
-      "weeks": 1,
-      "reason": "video:playlist_failed",
-      "lastChecked": "2026-12-21"
-    },
     "huyaapi": {
       "status": "video_fail",
       "weeks": 2,
@@ -18,12 +12,6 @@
       "status": "video_fail",
       "weeks": 3,
       "reason": "video:playlist_failed",
-      "lastChecked": "2026-12-21"
-    },
-    "ikun": {
-      "status": "dead",
-      "weeks": 1,
-      "reason": "poster_failed",
       "lastChecked": "2026-12-21"
     },
     "ukm3u8": {
@@ -253,11 +241,11 @@
   "lastRun": {
     "date": "2026-12-21",
     "checked": 50,
-    "ok": 25,
-    "dead": 1,
+    "ok": 26,
+    "dead": 0,
     "blocked": 2,
     "transient": 22,
-    "videoFail": 16,
+    "videoFail": 15,
     "removed": [],
     "added": [],
     "deletionsAborted": true,
