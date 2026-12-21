@@ -6,8 +6,9 @@
  * 1. 通过生产站 /api/source-health（Cloudflare 出口，与家人访问路径一致）
  *    分批验证 config.json 全部已配置源（每批 ≤12，批间隔 ≥65 秒）。
  * 2. 从社区配置池发现候选新源，去重后用 candidates 模式复验。
- * 3. 增删规则（保守）：dead 立即删；blocked/transient 累计连续周数，
- *    满 3 周删，恢复 ok 清零；单次删除超 30% 中止删除（疑似整体故障）；
+ * 3. 增删规则（保守）：dead 立即删；video_fail 累计连续周数满 3 周删；
+ *    blocked/transient 只记录不删除（2026-12-21 站长决定：多为出口被拦，
+ *    不等于源死）；恢复 ok 清零；单次删除超 30% 中止删除（疑似整体故障）；
  *    新增只加验证 ok 的候选，总源数上限 50，按延迟优先。成人源允许加入
  *    （站长 2026-12-07 决定）：普通源优先填位，成人源最多 5 个且名称
  *    带「18+」前缀便于识别，不挤占普通源名额。
@@ -235,7 +236,10 @@ for (const s of checkList) {
   const statusType = v.status === 'ok' ? 'video_fail' : v.status;
   const reason = v.status === 'ok' ? `video:${v.videoReason || 'fail'}` : v.reason;
   const weeks = nextWeeks(s.key, statusType);
-  if (weeks >= 3) removed.push({ ...s, why: `${statusType} x${weeks}:${reason}` });
+  // blocked/transient 不计入删除：多为服务器出口被源站拦（530 等），
+  // 不等于源死了；只记录周数供周报观察（2026-12-21 站长决定）
+  if (weeks >= 3 && statusType === 'video_fail')
+    removed.push({ ...s, why: `${statusType} x${weeks}:${reason}` });
   else keptState[s.key] = { status: statusType, weeks, reason, lastChecked: today() };
 }
 
@@ -334,7 +338,7 @@ if (finalCount < MIN_SOURCES) fail(`final source count ${finalCount} below safet
 
 const newState = {
   updatedAt: today(),
-  note: '每周维护状态：dead 立即删除；blocked/transient/video_fail（接口活但视频 CDN 死）累计连续周数，满 3 周删除；恢复 ok 且视频抽查通过清零。单次删除超 30% 中止并报告。',
+  note: '每周维护状态：dead 立即删除；video_fail（接口活但视频 CDN 死）累计连续周数满 3 周删除；blocked/transient 只记录不删除（2026-12-21 站长决定，多为出口被拦）；恢复 ok 且视频抽查通过清零。单次删除超 30% 中止并报告。',
   sources: keptState,
   deletedApis: {
     ...state.deletedApis,
