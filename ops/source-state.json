@@ -1,260 +1,266 @@
 {
-  "updatedAt": "2026-12-15",
+  "updatedAt": "2026-12-21",
   "note": "每周维护状态：dead 立即删除；blocked/transient/video_fail（接口活但视频 CDN 死）累计连续周数，满 3 周删除；恢复 ok 且视频抽查通过清零。单次删除超 30% 中止并报告。",
   "sources": {
-    "jsm3u8": {
-      "status": "video_fail",
-      "weeks": 2,
-      "reason": "video:playlist_failed",
-      "lastChecked": "2026-12-15"
-    },
-    "ukm3u8": {
-      "status": "video_fail",
-      "weeks": 2,
-      "reason": "video:playlist_failed",
-      "lastChecked": "2026-12-15"
-    },
-    "gsm3u8": {
-      "status": "video_fail",
-      "weeks": 2,
-      "reason": "video:playlist_failed",
-      "lastChecked": "2026-12-15"
-    },
-    "wujin": {
-      "status": "video_fail",
-      "weeks": 2,
-      "reason": "video:playlist_failed",
-      "lastChecked": "2026-12-15"
-    },
-    "subo": {
-      "status": "video_fail",
-      "weeks": 2,
-      "reason": "video:playlist_failed",
-      "lastChecked": "2026-12-15"
-    },
-    "wjm3u8": {
-      "status": "video_fail",
-      "weeks": 2,
-      "reason": "video:playlist_failed",
-      "lastChecked": "2026-12-15"
-    },
-    "bfm3u8": {
-      "status": "video_fail",
-      "weeks": 2,
-      "reason": "video:playlist_failed",
-      "lastChecked": "2026-12-15"
-    },
-    "zuidazy": {
-      "status": "video_fail",
-      "weeks": 2,
-      "reason": "video:playlist_failed",
-      "lastChecked": "2026-12-15"
-    },
-    "ffzy": {
-      "status": "video_fail",
-      "weeks": 2,
-      "reason": "video:playlist_failed",
-      "lastChecked": "2026-12-15"
-    },
-    "ffm3u8": {
-      "status": "video_fail",
-      "weeks": 2,
-      "reason": "video:playlist_failed",
-      "lastChecked": "2026-12-15"
-    },
-    "haohua": {
-      "status": "video_fail",
-      "weeks": 2,
-      "reason": "video:playlist_failed",
-      "lastChecked": "2026-12-15"
-    },
-    "dyttzy": {
-      "status": "video_fail",
-      "weeks": 2,
-      "reason": "video:playlist_failed",
-      "lastChecked": "2026-12-15"
-    },
-    "bdzy": {
-      "status": "blocked",
-      "weeks": 2,
-      "reason": "http_403",
-      "lastChecked": "2026-12-15"
-    },
-    "yhzm3u8": {
-      "status": "blocked",
-      "weeks": 2,
-      "reason": "http_403",
-      "lastChecked": "2026-12-15"
-    },
-    "zy360": {
+    "liangzi": {
       "status": "video_fail",
       "weeks": 1,
       "reason": "video:playlist_failed",
-      "lastChecked": "2026-12-15"
-    },
-    "dbzy": {
-      "status": "transient",
-      "weeks": 2,
-      "reason": "http_530",
-      "lastChecked": "2026-12-15"
-    },
-    "xiaomaomi": {
-      "status": "transient",
-      "weeks": 2,
-      "reason": "http_530",
-      "lastChecked": "2026-12-15"
-    },
-    "kcm3u8": {
-      "status": "transient",
-      "weeks": 2,
-      "reason": "http_530",
-      "lastChecked": "2026-12-15"
-    },
-    "bjm3u8": {
-      "status": "transient",
-      "weeks": 2,
-      "reason": "http_530",
-      "lastChecked": "2026-12-15"
-    },
-    "modu": {
-      "status": "transient",
-      "weeks": 2,
-      "reason": "http_530",
-      "lastChecked": "2026-12-15"
-    },
-    "leshi": {
-      "status": "transient",
-      "weeks": 2,
-      "reason": "http_530",
-      "lastChecked": "2026-12-15"
-    },
-    "qiyi": {
-      "status": "transient",
-      "weeks": 2,
-      "reason": "http_530",
-      "lastChecked": "2026-12-15"
-    },
-    "mango": {
-      "status": "transient",
-      "weeks": 2,
-      "reason": "http_530",
-      "lastChecked": "2026-12-15"
-    },
-    "sohu": {
-      "status": "transient",
-      "weeks": 2,
-      "reason": "http_530",
-      "lastChecked": "2026-12-15"
-    },
-    "pptv": {
-      "status": "transient",
-      "weeks": 2,
-      "reason": "http_530",
-      "lastChecked": "2026-12-15"
-    },
-    "kudian": {
-      "status": "transient",
-      "weeks": 2,
-      "reason": "http_530",
-      "lastChecked": "2026-12-15"
-    },
-    "605zy": {
-      "status": "transient",
-      "weeks": 2,
-      "reason": "http_530",
-      "lastChecked": "2026-12-15"
-    },
-    "hongtu": {
-      "status": "transient",
-      "weeks": 2,
-      "reason": "http_530",
-      "lastChecked": "2026-12-15"
-    },
-    "yule": {
-      "status": "transient",
-      "weeks": 2,
-      "reason": "http_530",
-      "lastChecked": "2026-12-15"
-    },
-    "135zy": {
-      "status": "transient",
-      "weeks": 2,
-      "reason": "http_521",
-      "lastChecked": "2026-12-15"
-    },
-    "789zy": {
-      "status": "transient",
-      "weeks": 2,
-      "reason": "http_521",
-      "lastChecked": "2026-12-15"
-    },
-    "kuaikan": {
-      "status": "transient",
-      "weeks": 2,
-      "reason": "http_530",
-      "lastChecked": "2026-12-15"
-    },
-    "yiha": {
-      "status": "transient",
-      "weeks": 2,
-      "reason": "http_530",
-      "lastChecked": "2026-12-15"
-    },
-    "kkzy": {
-      "status": "transient",
-      "weeks": 2,
-      "reason": "http_530",
-      "lastChecked": "2026-12-15"
-    },
-    "ubozy": {
-      "status": "transient",
-      "weeks": 2,
-      "reason": "http_530",
-      "lastChecked": "2026-12-15"
-    },
-    "wlzy_bk": {
-      "status": "transient",
-      "weeks": 2,
-      "reason": "http_530",
-      "lastChecked": "2026-12-15"
-    },
-    "dmzy": {
-      "status": "transient",
-      "weeks": 2,
-      "reason": "http_530",
-      "lastChecked": "2026-12-15"
-    },
-    "ukuapi": {
-      "status": "video_fail",
-      "weeks": 2,
-      "reason": "video:playlist_failed",
-      "lastChecked": "2026-12-15"
+      "lastChecked": "2026-12-21"
     },
     "huyaapi": {
       "status": "video_fail",
-      "weeks": 1,
+      "weeks": 2,
       "reason": "video:playlist_failed",
-      "lastChecked": "2026-12-15"
+      "lastChecked": "2026-12-21"
+    },
+    "jsm3u8": {
+      "status": "video_fail",
+      "weeks": 3,
+      "reason": "video:playlist_failed",
+      "lastChecked": "2026-12-21"
+    },
+    "ikun": {
+      "status": "dead",
+      "weeks": 1,
+      "reason": "poster_failed",
+      "lastChecked": "2026-12-21"
+    },
+    "ukm3u8": {
+      "status": "video_fail",
+      "weeks": 3,
+      "reason": "video:playlist_failed",
+      "lastChecked": "2026-12-21"
+    },
+    "gsm3u8": {
+      "status": "video_fail",
+      "weeks": 3,
+      "reason": "video:playlist_failed",
+      "lastChecked": "2026-12-21"
+    },
+    "wujin": {
+      "status": "video_fail",
+      "weeks": 3,
+      "reason": "video:playlist_failed",
+      "lastChecked": "2026-12-21"
+    },
+    "subo": {
+      "status": "video_fail",
+      "weeks": 3,
+      "reason": "video:playlist_failed",
+      "lastChecked": "2026-12-21"
+    },
+    "wjm3u8": {
+      "status": "video_fail",
+      "weeks": 3,
+      "reason": "video:playlist_failed",
+      "lastChecked": "2026-12-21"
+    },
+    "bfm3u8": {
+      "status": "video_fail",
+      "weeks": 3,
+      "reason": "video:playlist_failed",
+      "lastChecked": "2026-12-21"
+    },
+    "zuidazy": {
+      "status": "video_fail",
+      "weeks": 3,
+      "reason": "video:playlist_failed",
+      "lastChecked": "2026-12-21"
+    },
+    "ffzy": {
+      "status": "video_fail",
+      "weeks": 3,
+      "reason": "video:playlist_failed",
+      "lastChecked": "2026-12-21"
+    },
+    "ffm3u8": {
+      "status": "video_fail",
+      "weeks": 3,
+      "reason": "video:playlist_failed",
+      "lastChecked": "2026-12-21"
+    },
+    "haohua": {
+      "status": "video_fail",
+      "weeks": 3,
+      "reason": "video:playlist_failed",
+      "lastChecked": "2026-12-21"
+    },
+    "dyttzy": {
+      "status": "video_fail",
+      "weeks": 3,
+      "reason": "video:playlist_failed",
+      "lastChecked": "2026-12-21"
+    },
+    "bdzy": {
+      "status": "blocked",
+      "weeks": 3,
+      "reason": "http_403",
+      "lastChecked": "2026-12-21"
+    },
+    "yhzm3u8": {
+      "status": "blocked",
+      "weeks": 3,
+      "reason": "http_403",
+      "lastChecked": "2026-12-21"
+    },
+    "dbzy": {
+      "status": "transient",
+      "weeks": 3,
+      "reason": "http_530",
+      "lastChecked": "2026-12-21"
+    },
+    "xiaomaomi": {
+      "status": "transient",
+      "weeks": 3,
+      "reason": "http_530",
+      "lastChecked": "2026-12-21"
+    },
+    "kcm3u8": {
+      "status": "transient",
+      "weeks": 3,
+      "reason": "http_530",
+      "lastChecked": "2026-12-21"
+    },
+    "bjm3u8": {
+      "status": "transient",
+      "weeks": 3,
+      "reason": "http_530",
+      "lastChecked": "2026-12-21"
+    },
+    "modu": {
+      "status": "transient",
+      "weeks": 3,
+      "reason": "http_530",
+      "lastChecked": "2026-12-21"
+    },
+    "leshi": {
+      "status": "transient",
+      "weeks": 3,
+      "reason": "http_530",
+      "lastChecked": "2026-12-21"
+    },
+    "qiyi": {
+      "status": "transient",
+      "weeks": 3,
+      "reason": "http_530",
+      "lastChecked": "2026-12-21"
+    },
+    "mango": {
+      "status": "transient",
+      "weeks": 3,
+      "reason": "http_530",
+      "lastChecked": "2026-12-21"
+    },
+    "sohu": {
+      "status": "transient",
+      "weeks": 3,
+      "reason": "http_530",
+      "lastChecked": "2026-12-21"
+    },
+    "pptv": {
+      "status": "transient",
+      "weeks": 3,
+      "reason": "http_530",
+      "lastChecked": "2026-12-21"
+    },
+    "kudian": {
+      "status": "transient",
+      "weeks": 3,
+      "reason": "http_530",
+      "lastChecked": "2026-12-21"
+    },
+    "605zy": {
+      "status": "transient",
+      "weeks": 3,
+      "reason": "http_530",
+      "lastChecked": "2026-12-21"
+    },
+    "hongtu": {
+      "status": "transient",
+      "weeks": 3,
+      "reason": "http_530",
+      "lastChecked": "2026-12-21"
+    },
+    "yule": {
+      "status": "transient",
+      "weeks": 3,
+      "reason": "http_530",
+      "lastChecked": "2026-12-21"
+    },
+    "135zy": {
+      "status": "transient",
+      "weeks": 3,
+      "reason": "http_521",
+      "lastChecked": "2026-12-21"
+    },
+    "789zy": {
+      "status": "transient",
+      "weeks": 3,
+      "reason": "http_521",
+      "lastChecked": "2026-12-21"
+    },
+    "kuaikan": {
+      "status": "transient",
+      "weeks": 3,
+      "reason": "http_530",
+      "lastChecked": "2026-12-21"
+    },
+    "yiha": {
+      "status": "transient",
+      "weeks": 3,
+      "reason": "http_530",
+      "lastChecked": "2026-12-21"
+    },
+    "kkzy": {
+      "status": "transient",
+      "weeks": 3,
+      "reason": "http_530",
+      "lastChecked": "2026-12-21"
+    },
+    "ubozy": {
+      "status": "transient",
+      "weeks": 3,
+      "reason": "http_530",
+      "lastChecked": "2026-12-21"
+    },
+    "wlzy_bk": {
+      "status": "transient",
+      "weeks": 3,
+      "reason": "http_530",
+      "lastChecked": "2026-12-21"
+    },
+    "dmzy": {
+      "status": "transient",
+      "weeks": 3,
+      "reason": "http_530",
+      "lastChecked": "2026-12-21"
+    },
+    "ukuapi": {
+      "status": "video_fail",
+      "weeks": 3,
+      "reason": "video:playlist_failed",
+      "lastChecked": "2026-12-21"
     },
     "xinlangapi": {
       "status": "video_fail",
-      "weeks": 2,
+      "weeks": 3,
       "reason": "video:playlist_failed",
-      "lastChecked": "2026-12-15"
+      "lastChecked": "2026-12-21"
     }
   },
   "deletedApis": {},
   "lastRun": {
-    "date": "2026-12-15",
+    "date": "2026-12-21",
     "checked": 50,
-    "ok": 26,
-    "dead": 0,
+    "ok": 25,
+    "dead": 1,
     "blocked": 2,
     "transient": 22,
     "videoFail": 16,
     "removed": [],
     "added": [],
-    "deletionsAborted": false,
+    "deletionsAborted": true,
     "totalAfter": 50
   }
 }
