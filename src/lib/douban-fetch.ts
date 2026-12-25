@@ -1,14 +1,18 @@
+import { getEdgeCache, setEdgeCache } from '@/lib/edge-cache';
+
 /**
- * 豆瓣接口服务端拉取：重试 + bid cookie + 内存兜底缓存。
- * 豆瓣会对机房 IP 间歇性返回 302/403 或慢响应，单次失败不应直接让页面报错：
- * - 最多 3 次尝试，间隔递增；每次带随机 bid cookie（豆瓣反爬常用校验）。
- * - 成功结果写入内存缓存（30 分钟新鲜期）；全部失败时回退到最近一次成功结果（最长 24 小时）。
+ * 豆瓣接口服务端拉取：重试 + bid cookie + 边缘/兜底缓存。
+ * - 最多 3 次尝试，间隔递增；每次带随机 bid cookie。
+ * - 成功结果写入 Edge Cache（30 分钟新鲜期，24 小时陈旧兜底期）。
  */
 
-const FRESH_TTL = 30 * 60 * 1000;
-const STALE_TTL = 24 * 60 * 60 * 1000;
+const FRESH_TTL_SEC = 30 * 60;
+const STALE_TTL_SEC = 24 * 60 * 60;
 
-const cache = new Map<string, { data: unknown; fetchedAt: number }>();
+interface CachedPayload {
+  data: unknown;
+  fetchedAt: number;
+}
 
 function randomBid(): string {
   const chars =
@@ -41,7 +45,6 @@ async function attemptFetch(url: string): Promise<unknown | null> {
     if (!resp.ok) return null;
     const text = await resp.text();
     const trimmed = text.trim();
-    // 豆瓣反爬会返回 HTML 验证页或 302 落地页，不是 JSON 就视为失败重试
     if (!trimmed.startsWith('{') && !trimmed.startsWith('[')) return null;
     return JSON.parse(trimmed) as unknown;
   } catch {
@@ -55,8 +58,9 @@ async function attemptFetch(url: string): Promise<unknown | null> {
  * 拉取豆瓣 JSON。成功返回数据；全部尝试失败时返回兜底缓存（可能为 null）。
  */
 export async function fetchDoubanJson<T>(url: string): Promise<T | null> {
-  const cached = cache.get(url);
-  if (cached && Date.now() - cached.fetchedAt < FRESH_TTL) {
+  const cacheKey = `douban:${url}`;
+  const cached = await getEdgeCache<CachedPayload>(cacheKey);
+  if (cached && Date.now() - cached.fetchedAt < FRESH_TTL_SEC * 1000) {
     return cached.data as T;
   }
 
@@ -65,12 +69,16 @@ export async function fetchDoubanJson<T>(url: string): Promise<T | null> {
     if (delay > 0) await sleep(delay);
     const data = await attemptFetch(url);
     if (data !== null) {
-      cache.set(url, { data, fetchedAt: Date.now() });
+      await setEdgeCache(
+        cacheKey,
+        { data, fetchedAt: Date.now() },
+        STALE_TTL_SEC
+      );
       return data as T;
     }
   }
 
-  if (cached && Date.now() - cached.fetchedAt < STALE_TTL) {
+  if (cached && Date.now() - cached.fetchedAt < STALE_TTL_SEC * 1000) {
     return cached.data as T;
   }
   return null;

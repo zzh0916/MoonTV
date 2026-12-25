@@ -141,13 +141,17 @@ export async function GET(request: Request) {
     // 相关性过滤 + 排序：标题相关的保留并按相关度、年份排序；
     // 标题全不相关时（如英文名/别名搜索），只保留返回条数少的源的结果，
     // 返回整页热门列表的源直接丢弃。
+    const normalizedQuery = normalizeText(query);
     const scored = flattenedResults.map((result) => {
       let score = relevanceScore(result.title, query);
-      // 演员/导演名搜索：标题不含搜索词但演职员命中也算相关
+      // 演员/导演名搜索：归一化后匹配（兼容英文大小写与空格差异）
       if (
         score === 0 &&
-        ((result.actor && result.actor.includes(query.trim())) ||
-          (result.director && result.director.includes(query.trim())))
+        normalizedQuery &&
+        ((result.actor &&
+          normalizeText(result.actor).includes(normalizedQuery)) ||
+          (result.director &&
+            normalizeText(result.director).includes(normalizedQuery)))
       ) {
         score = 60;
       }

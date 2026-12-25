@@ -1,13 +1,14 @@
 import { NextResponse } from 'next/server';
 
+import { getEdgeCache, setEdgeCache } from '@/lib/edge-cache';
+import { safeFetch, validatePublicHttpUrl } from '@/lib/net';
 import { tunnelProbe } from '@/lib/vless';
 
 export const runtime = 'edge';
 
 /**
  * IPTV 线路预检：并行探测候选线路的播放列表与首分片是否可达，
- * 并读取跨域头判断浏览器能否直连。前端据此把能播的线路排最前，
- * 避免逐条试错转圈。结果缓存 10 分钟。
+ * 并读取跨域头判断浏览器能否直连。结果通过 Cloudflare Edge Cache 缓存 10 分钟。
  */
 
 interface ProbeResult {
@@ -18,65 +19,37 @@ interface ProbeResult {
   via?: 'cf' | 'relay';
 }
 
-const CACHE_TTL = 10 * 60 * 1000;
-
-const cache = new Map<string, { result: ProbeResult; at: number }>();
+const CACHE_TTL_SEC = 10 * 60;
 
 const UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36';
-
-function isPrivateHost(hostname: string): boolean {
-  const host = hostname.toLowerCase();
-  if (host === 'localhost' || host.endsWith('.local')) return true;
-  if (host.includes(':')) return true; // IPv6 字面量一律拒绝
-  const v4 = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
-  if (v4) {
-    const [a, b] = [parseInt(v4[1], 10), parseInt(v4[2], 10)];
-    if (a === 10 || a === 127 || a === 0) return true;
-    if (a === 172 && b >= 16 && b <= 31) return true;
-    if (a === 192 && b === 168) return true;
-    if (a === 169 && b === 254) return true;
-  }
-  return false;
-}
 
 async function fetchText(
   url: string,
   timeoutMs: number
 ): Promise<{ text: string; finalUrl: string; acao: string } | null> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const resp = await fetch(url, {
+    const { response: resp, finalUrl } = await safeFetch(url, {
+      timeoutMs,
       headers: { 'User-Agent': UA, Referer: `${new URL(url).origin}/` },
-      signal: controller.signal,
-      redirect: 'follow',
     });
     if (!resp.ok) return null;
     const text = (await resp.text()).slice(0, 512_000);
     return {
       text,
-      finalUrl: resp.url || url,
+      finalUrl,
       acao: resp.headers.get('access-control-allow-origin') || '',
     };
   } catch {
     return null;
-  } finally {
-    clearTimeout(timer);
   }
 }
 
 async function probeOne(url: string): Promise<ProbeResult> {
   const started = Date.now();
   const fail: ProbeResult = { url, ok: false, cors: false, ms: 0 };
-  let target: URL;
-  try {
-    target = new URL(url);
-  } catch {
-    return fail;
-  }
-  if (target.protocol !== 'http:' && target.protocol !== 'https:') return fail;
-  if (isPrivateHost(target.hostname)) return fail;
+  const target = validatePublicHttpUrl(url);
+  if (!target) return fail;
 
   const first = await fetchText(url, 6000);
   if (!first || !first.text.includes('#EXTM3U')) {
@@ -84,7 +57,6 @@ async function probeOne(url: string): Promise<ProbeResult> {
   }
   const cors = first.acao === '*' || first.acao.includes('zzh0916');
 
-  // 主列表 → 取第一个变体再探
   let mediaText = first.text;
   let mediaBase = first.finalUrl;
   if (mediaText.includes('#EXT-X-STREAM-INF')) {
@@ -94,6 +66,9 @@ async function probeOne(url: string): Promise<ProbeResult> {
       .find((l) => l && !l.startsWith('#'));
     if (variant) {
       const vUrl = new URL(variant, mediaBase).toString();
+      if (!validatePublicHttpUrl(vUrl)) {
+        return { url, ok: false, cors, ms: Date.now() - started };
+      }
       const second = await fetchText(vUrl, 6000);
       if (!second || !second.text.includes('#EXTM3U')) {
         return { url, ok: false, cors, ms: Date.now() - started };
@@ -110,24 +85,28 @@ async function probeOne(url: string): Promise<ProbeResult> {
   if (!segment) return { url, ok: false, cors, ms: Date.now() - started };
 
   const segUrl = new URL(segment, mediaBase).toString();
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 6000);
+  if (!validatePublicHttpUrl(segUrl)) {
+    return { url, ok: false, cors, ms: Date.now() - started };
+  }
+
   try {
-    const resp = await fetch(segUrl, {
+    const { response: resp } = await safeFetch(segUrl, {
+      timeoutMs: 6000,
       headers: {
         'User-Agent': UA,
         Referer: `${new URL(segUrl).origin}/`,
         Range: 'bytes=0-65535',
       },
-      signal: controller.signal,
-      redirect: 'follow',
     });
     const ok = resp.ok || resp.status === 206;
+    try {
+      await resp.body?.cancel();
+    } catch {
+      // ignore
+    }
     return { url, ok, cors, ms: Date.now() - started };
   } catch {
     return { url, ok: false, cors, ms: Date.now() - started };
-  } finally {
-    clearTimeout(timer);
   }
 }
 
@@ -136,9 +115,9 @@ export async function POST(request: Request) {
   try {
     const body = (await request.json()) as { urls?: unknown };
     if (Array.isArray(body.urls)) {
-      urls = body.urls.filter(
-        (u): u is string => typeof u === 'string'
-      ).slice(0, 12);
+      urls = body.urls
+        .filter((u): u is string => typeof u === 'string')
+        .slice(0, 12);
     }
   } catch {
     /* ignore */
@@ -148,8 +127,10 @@ export async function POST(request: Request) {
   }
   const results = await Promise.all(
     urls.map(async (url) => {
-      const hit = cache.get(url);
-      if (hit && Date.now() - hit.at < CACHE_TTL) return hit.result;
+      const cacheKey = `iptv-probe:${url}`;
+      const hit = await getEdgeCache<ProbeResult>(cacheKey);
+      if (hit) return hit;
+
       let result: ProbeResult;
       if (url.startsWith('http://')) {
         const [cfResult, tunnelOk] = await Promise.all([
@@ -166,7 +147,7 @@ export async function POST(request: Request) {
         result = await probeOne(url);
         if (result.ok) result = { ...result, via: 'cf' };
       }
-      cache.set(url, { result, at: Date.now() });
+      await setEdgeCache(cacheKey, result, CACHE_TTL_SEC);
       return result;
     })
   );

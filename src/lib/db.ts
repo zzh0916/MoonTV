@@ -89,6 +89,17 @@ export class DbManager {
     await this.storage.deletePlayRecord(userName, key);
   }
 
+  async clearPlayRecords(userName: string): Promise<void> {
+    if (typeof (this.storage as any).clearPlayRecords === 'function') {
+      await (this.storage as any).clearPlayRecords(userName);
+      return;
+    }
+    const all = await this.getAllPlayRecords(userName);
+    await Promise.all(
+      Object.keys(all).map((k) => this.storage.deletePlayRecord(userName, k))
+    );
+  }
+
   // 收藏相关方法
   async getFavorite(
     userName: string,
@@ -122,6 +133,17 @@ export class DbManager {
   ): Promise<void> {
     const key = generateStorageKey(source, id);
     await this.storage.deleteFavorite(userName, key);
+  }
+
+  async clearFavorites(userName: string): Promise<void> {
+    if (typeof (this.storage as any).clearFavorites === 'function') {
+      await (this.storage as any).clearFavorites(userName);
+      return;
+    }
+    const all = await this.getAllFavorites(userName);
+    await Promise.all(
+      Object.keys(all).map((k) => this.storage.deleteFavorite(userName, k))
+    );
   }
 
   async isFavorited(

@@ -4,8 +4,8 @@ import { useEffect } from 'react';
 
 /**
  * 电视/遥控器方向键导航：方向键在可点击元素间按空间位置移动焦点，
- * 回车确认，Esc/退格返回。普通键鼠使用不受影响（只拦截方向键且
- * 焦点不在输入框时才生效）。
+ * 回车确认，Esc/退格返回。
+ * 避让播放器页快捷键、输入框、已阻止默认行为的事件以及全屏弹窗。
  */
 export default function TvNav() {
   useEffect(() => {
@@ -14,25 +14,43 @@ export default function TvNav() {
 
     const visible = (el: HTMLElement) => {
       const r = el.getBoundingClientRect();
-      return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < window.innerHeight * 2;
+      return (
+        r.width > 0 &&
+        r.height > 0 &&
+        r.bottom > 0 &&
+        r.top < window.innerHeight * 2
+      );
     };
 
+    const hasOpenModal = () =>
+      Boolean(
+        document.querySelector(
+          '[role="dialog"], [aria-modal="true"], .swal2-container'
+        )
+      );
+
     const onKey = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement;
+      if (e.defaultPrevented) return;
+      const target = e.target as HTMLElement | null;
       const inField =
-        target.tagName === 'INPUT' ||
-        target.tagName === 'TEXTAREA' ||
-        target.tagName === 'SELECT' ||
-        target.isContentEditable;
+        target?.tagName === 'INPUT' ||
+        target?.tagName === 'TEXTAREA' ||
+        target?.tagName === 'SELECT' ||
+        Boolean(target?.isContentEditable);
       if (inField) return;
 
       if (e.key === 'Escape' || e.key === 'Backspace') {
+        if (hasOpenModal()) return;
         if (window.location.pathname !== '/') {
           e.preventDefault();
           window.history.back();
         }
         return;
       }
+
+      // 播放页方向键留给播放器快进/快退与音量调节
+      if (window.location.pathname === '/play') return;
+
       if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
         return;
       }

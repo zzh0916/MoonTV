@@ -1,6 +1,7 @@
 /* eslint-disable no-console, @typescript-eslint/no-explicit-any, @typescript-eslint/no-non-null-assertion */
 
 import { AdminConfig } from './admin.types';
+import { hashPassword, verifyPassword } from './crypto';
 import { Favorite, IStorage, PlayRecord, SkipConfig } from './types';
 
 // 搜索历史最大条数
@@ -43,13 +44,8 @@ function getD1Database(): D1Database {
 }
 
 export class D1Storage implements IStorage {
-  private db: D1Database | null = null;
-
   private async getDatabase(): Promise<D1Database> {
-    if (!this.db) {
-      this.db = getD1Database();
-    }
-    return this.db;
+    return getD1Database();
   }
 
   // 播放记录相关
@@ -202,25 +198,53 @@ export class D1Storage implements IStorage {
   ): Promise<void> {
     try {
       const db = await this.getDatabase();
-      await db
-        .prepare(
+      try {
+        await db
+          .prepare(
+            `
+            INSERT OR REPLACE INTO favorites 
+            (username, key, title, source_name, cover, year, total_episodes, save_time, search_title)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
           `
-          INSERT OR REPLACE INTO favorites 
-          (username, key, title, source_name, cover, year, total_episodes, save_time)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-        `
-        )
-        .bind(
-          userName,
-          key,
-          favorite.title,
-          favorite.source_name,
-          favorite.cover,
-          favorite.year,
-          favorite.total_episodes,
-          favorite.save_time
-        )
-        .run();
+          )
+          .bind(
+            userName,
+            key,
+            favorite.title,
+            favorite.source_name,
+            favorite.cover,
+            favorite.year,
+            favorite.total_episodes,
+            favorite.save_time,
+            favorite.search_title || null
+          )
+          .run();
+      } catch (err: any) {
+        // 兼容尚未迁移 search_title 列的既有 D1 实例
+        if (String(err?.message || '').includes('search_title')) {
+          await db
+            .prepare(
+              `
+              INSERT OR REPLACE INTO favorites 
+              (username, key, title, source_name, cover, year, total_episodes, save_time)
+              VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            `
+            )
+            .bind(
+              userName,
+              key,
+              favorite.title,
+              favorite.source_name,
+              favorite.cover,
+              favorite.year,
+              favorite.total_episodes,
+              favorite.save_time
+            )
+            .run();
+        } else {
+          throw err;
+        }
+      }
     } catch (err) {
       console.error('Failed to set favorite:', err);
       throw err;
@@ -271,13 +295,40 @@ export class D1Storage implements IStorage {
     }
   }
 
+  async clearPlayRecords(userName: string): Promise<void> {
+    try {
+      const db = await this.getDatabase();
+      await db
+        .prepare('DELETE FROM play_records WHERE username = ?')
+        .bind(userName)
+        .run();
+    } catch (err) {
+      console.error('Failed to clear play records:', err);
+      throw err;
+    }
+  }
+
+  async clearFavorites(userName: string): Promise<void> {
+    try {
+      const db = await this.getDatabase();
+      await db
+        .prepare('DELETE FROM favorites WHERE username = ?')
+        .bind(userName)
+        .run();
+    } catch (err) {
+      console.error('Failed to clear favorites:', err);
+      throw err;
+    }
+  }
+
   // 用户相关
   async registerUser(userName: string, password: string): Promise<void> {
     try {
       const db = await this.getDatabase();
+      const hashed = await hashPassword(password);
       await db
         .prepare('INSERT INTO users (username, password) VALUES (?, ?)')
-        .bind(userName, password)
+        .bind(userName, hashed)
         .run();
     } catch (err) {
       console.error('Failed to register user:', err);
@@ -293,7 +344,12 @@ export class D1Storage implements IStorage {
         .bind(userName)
         .first<{ password: string }>();
 
-      return result?.password === password;
+      if (!result?.password) return false;
+      const verified = await verifyPassword(password, result.password);
+      if (verified.ok && verified.needsRehash) {
+        await this.changePassword(userName, password).catch(() => undefined);
+      }
+      return verified.ok;
     } catch (err) {
       console.error('Failed to verify user:', err);
       throw err;
@@ -318,9 +374,10 @@ export class D1Storage implements IStorage {
   async changePassword(userName: string, newPassword: string): Promise<void> {
     try {
       const db = await this.getDatabase();
+      const hashed = await hashPassword(newPassword);
       await db
         .prepare('UPDATE users SET password = ? WHERE username = ?')
-        .bind(newPassword, userName)
+        .bind(hashed, userName)
         .run();
     } catch (err) {
       console.error('Failed to change password:', err);
@@ -373,35 +430,31 @@ export class D1Storage implements IStorage {
   async addSearchHistory(userName: string, keyword: string): Promise<void> {
     try {
       const db = await this.getDatabase();
-      // 先删除可能存在的重复记录
-      await db
-        .prepare(
-          'DELETE FROM search_history WHERE username = ? AND keyword = ?'
-        )
-        .bind(userName, keyword)
-        .run();
-
-      // 添加新记录
-      await db
-        .prepare('INSERT INTO search_history (username, keyword) VALUES (?, ?)')
-        .bind(userName, keyword)
-        .run();
-
-      // 保持历史记录条数限制
-      await db
-        .prepare(
-          `
-          DELETE FROM search_history 
-          WHERE username = ? AND id NOT IN (
-            SELECT id FROM search_history 
-            WHERE username = ? 
-            ORDER BY created_at DESC 
-            LIMIT ?
+      await db.batch([
+        db
+          .prepare(
+            'DELETE FROM search_history WHERE username = ? AND keyword = ?'
           )
-        `
-        )
-        .bind(userName, userName, SEARCH_HISTORY_LIMIT)
-        .run();
+          .bind(userName, keyword),
+        db
+          .prepare(
+            'INSERT INTO search_history (username, keyword) VALUES (?, ?)'
+          )
+          .bind(userName, keyword),
+        db
+          .prepare(
+            `
+            DELETE FROM search_history 
+            WHERE username = ? AND id NOT IN (
+              SELECT id FROM search_history 
+              WHERE username = ? 
+              ORDER BY created_at DESC, id DESC
+              LIMIT ?
+            )
+          `
+          )
+          .bind(userName, userName, SEARCH_HISTORY_LIMIT),
+      ]);
     } catch (err) {
       console.error('Failed to add search history:', err);
       throw err;

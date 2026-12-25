@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 
+import { getEdgeCache, setEdgeCache } from '@/lib/edge-cache';
+
 import liveProbe from '../../../../ops/live-probe.json';
 
 export const runtime = 'edge';
@@ -36,14 +38,16 @@ interface ProbeEntry {
 const bundledProbeResults =
   (liveProbe as { results?: Record<string, ProbeEntry> }).results || {};
 
-// 探活结果运行时从仓库读取（避免构建缓存把旧数据打进包），30 分钟缓存
-let probeCache: { at: number; results: Record<string, ProbeEntry> } | null =
-  null;
+// 探活结果运行时从仓库读取（避免构建缓存把旧数据打进包），Edge Cache 30 分钟缓存
+const PROBE_CACHE_KEY = 'iptv:probe-results:v1';
+const PROBE_CACHE_TTL_SEC = 30 * 60;
 
 async function getProbeResults(): Promise<Record<string, ProbeEntry>> {
-  if (probeCache && Date.now() - probeCache.at < 30 * 60 * 1000) {
-    return probeCache.results;
-  }
+  const cached = await getEdgeCache<Record<string, ProbeEntry>>(
+    PROBE_CACHE_KEY
+  );
+  if (cached) return cached;
+
   try {
     const resp = await fetch(
       'https://raw.githubusercontent.com/zzh0916/MoonTV/main/ops/live-probe.json',
@@ -54,7 +58,7 @@ async function getProbeResults(): Promise<Record<string, ProbeEntry>> {
         results?: Record<string, ProbeEntry>;
       };
       const results = data.results || {};
-      probeCache = { at: Date.now(), results };
+      await setEdgeCache(PROBE_CACHE_KEY, results, PROBE_CACHE_TTL_SEC);
       return results;
     }
   } catch {
@@ -101,8 +105,8 @@ function applyProbe(
   };
 }
 
-const CACHE_TTL = 6 * 60 * 60 * 1000;
-let cache: { data: unknown; at: number } | null = null;
+const CHANNELS_CACHE_KEY = 'iptv:channels:v2';
+const CACHE_TTL_SEC = 6 * 60 * 60;
 
 const SOURCES: { tag: string; url: string; cap?: number; groupFilter?: string }[] = [
   { tag: 'cn', url: 'https://iptv-org.github.io/iptv/countries/cn.m3u' },
@@ -449,15 +453,11 @@ async function buildChannels() {
 }
 
 export async function GET() {
-  let data: ChannelsData;
-  if (cache && Date.now() - cache.at < CACHE_TTL) {
-    data = cache.data as ChannelsData;
-  } else {
+  let data = await getEdgeCache<ChannelsData>(CHANNELS_CACHE_KEY);
+  if (!data) {
     data = await buildChannels();
     if (data.total > 0) {
-      cache = { data, at: Date.now() };
-    } else if (cache) {
-      data = cache.data as ChannelsData;
+      await setEdgeCache(CHANNELS_CACHE_KEY, data, CACHE_TTL_SEC);
     }
   }
   const probeResults = await getProbeResults();

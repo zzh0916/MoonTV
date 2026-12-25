@@ -1,10 +1,23 @@
 /* eslint-disable @typescript-eslint/no-explicit-any, no-console, @typescript-eslint/no-non-null-assertion */
 
 import { getStorage } from '@/lib/db';
+import {
+  deleteEdgeCache,
+  getEdgeCache,
+  setEdgeCache,
+} from '@/lib/edge-cache';
 
 import { AdminConfig } from './admin.types';
 import { fetchRemoteConfig } from './config-remote';
 import runtimeConfig from './runtime';
+
+const CONFIG_CACHE_KEY = 'admin:config:v1';
+const CONFIG_CACHE_TTL_SEC = 60;
+
+export async function invalidateConfigCache(): Promise<void> {
+  cachedConfig = undefined as unknown as AdminConfig;
+  await deleteEdgeCache(CONFIG_CACHE_KEY);
+}
 
 export interface ApiSite {
   key: string;
@@ -332,31 +345,57 @@ export async function getConfig(): Promise<AdminConfig> {
     await initConfig(isConfigStale());
     return cachedConfig;
   }
-  // 非 docker 环境且 DB 存储，直接读 db 配置
-  const storage = getStorage();
-  let adminConfig: AdminConfig | null = null;
-  if (storage && typeof (storage as any).getAdminConfig === 'function') {
-    adminConfig = await (storage as any).getAdminConfig();
+  // 非 docker 环境且 DB 存储，优先走短期边缘缓存，未命中再查 DB
+  const cachedEdge = await getEdgeCache<AdminConfig>(CONFIG_CACHE_KEY);
+  let adminConfig: AdminConfig | null = cachedEdge;
+  if (!adminConfig) {
+    const storage = getStorage();
+    if (storage && typeof (storage as any).getAdminConfig === 'function') {
+      adminConfig = await (storage as any).getAdminConfig();
+    }
   }
   if (adminConfig) {
-    // 确保 CustomCategories 被初始化
+    if (!adminConfig.SiteConfig) {
+      adminConfig.SiteConfig = {} as AdminConfig['SiteConfig'];
+    }
+    if (!adminConfig.UserConfig) {
+      adminConfig.UserConfig = {
+        AllowRegister: process.env.NEXT_PUBLIC_ENABLE_REGISTER === 'true',
+        Users: [],
+      };
+    }
+    if (!Array.isArray(adminConfig.UserConfig.Users)) {
+      adminConfig.UserConfig.Users = [];
+    }
     if (!adminConfig.CustomCategories) {
       adminConfig.CustomCategories = [];
     }
 
-    // 合并一些环境变量配置
-    adminConfig.SiteConfig.SiteName = process.env.SITE_NAME || '光影小屋';
+    // 仅在 DB 字段缺失时回退环境变量，保留管理员在后台保存的设置
+    adminConfig.SiteConfig.SiteName =
+      adminConfig.SiteConfig.SiteName ?? (process.env.SITE_NAME || '光影小屋');
     adminConfig.SiteConfig.Announcement =
-      process.env.ANNOUNCEMENT ||
-      '本网站仅提供影视信息搜索服务，所有内容均来自第三方网站。本站不存储任何视频资源，不对任何内容的准确性、合法性、完整性负责。';
-    adminConfig.UserConfig.AllowRegister =
-      process.env.NEXT_PUBLIC_ENABLE_REGISTER === 'true';
+      adminConfig.SiteConfig.Announcement ??
+      (process.env.ANNOUNCEMENT ||
+        '本网站仅提供影视信息搜索服务，所有内容均来自第三方网站。本站不存储任何视频资源，不对任何内容的准确性、合法性、完整性负责。');
+    adminConfig.SiteConfig.SearchDownstreamMaxPage =
+      adminConfig.SiteConfig.SearchDownstreamMaxPage ??
+      (Number(process.env.NEXT_PUBLIC_SEARCH_MAX_PAGE) || 5);
+    adminConfig.SiteConfig.SiteInterfaceCacheTime =
+      adminConfig.SiteConfig.SiteInterfaceCacheTime ??
+      (fileConfig?.cache_time || 7200);
     adminConfig.SiteConfig.ImageProxy =
-      process.env.NEXT_PUBLIC_IMAGE_PROXY || '';
+      adminConfig.SiteConfig.ImageProxy ??
+      (process.env.NEXT_PUBLIC_IMAGE_PROXY || '');
     adminConfig.SiteConfig.DoubanProxy =
-      process.env.NEXT_PUBLIC_DOUBAN_PROXY || '';
+      adminConfig.SiteConfig.DoubanProxy ??
+      (process.env.NEXT_PUBLIC_DOUBAN_PROXY || '');
     adminConfig.SiteConfig.DisableYellowFilter =
+      adminConfig.SiteConfig.DisableYellowFilter ??
       process.env.NEXT_PUBLIC_DISABLE_YELLOW_FILTER === 'true';
+    adminConfig.UserConfig.AllowRegister =
+      adminConfig.UserConfig.AllowRegister ??
+      process.env.NEXT_PUBLIC_ENABLE_REGISTER === 'true';
 
     // 合并文件中的源信息（支持 CONFIG_URL 远程订阅）
     fileConfig = await loadFileConfig();
@@ -397,15 +436,36 @@ export async function getConfig(): Promise<AdminConfig> {
     // 将 Map 转换回数组
     adminConfig.SourceConfig = Array.from(sourceConfigMap.values());
 
-    // 覆盖 CustomCategories
+    // 合并 CustomCategories，保留已有自定义分类与 disabled 状态
     const customCategories = fileConfig.custom_category || [];
-    adminConfig.CustomCategories = customCategories.map((category) => ({
-      name: category.name,
-      type: category.type,
-      query: category.query,
-      from: 'config',
-      disabled: false,
-    }));
+    const customCatMap = new Map(
+      adminConfig.CustomCategories.map((c) => [`${c.query}:${c.type}`, c])
+    );
+    const configCatKeys = new Set(
+      customCategories.map((c) => `${c.query}:${c.type}`)
+    );
+    customCategories.forEach((category) => {
+      const key = `${category.query}:${category.type}`;
+      const existing = customCatMap.get(key);
+      if (existing) {
+        existing.name = category.name;
+        existing.from = 'config';
+      } else {
+        customCatMap.set(key, {
+          name: category.name,
+          type: category.type,
+          query: category.query,
+          from: 'config',
+          disabled: false,
+        });
+      }
+    });
+    customCatMap.forEach((cat) => {
+      if (!configCatKeys.has(`${cat.query}:${cat.type}`)) {
+        cat.from = 'custom';
+      }
+    });
+    adminConfig.CustomCategories = Array.from(customCatMap.values());
 
     const ownerUser = process.env.USERNAME || '';
     // 检查配置中的站长用户是否和 USERNAME 匹配，如果不匹配则降级为普通用户
@@ -421,13 +481,16 @@ export async function getConfig(): Promise<AdminConfig> {
     });
 
     // 如果不在则添加
-    if (!containOwner) {
+    if (ownerUser && !containOwner) {
       adminConfig.UserConfig.Users.unshift({
         username: ownerUser,
         role: 'owner',
       });
     }
     cachedConfig = adminConfig;
+    if (!cachedEdge) {
+      await setEdgeCache(CONFIG_CACHE_KEY, adminConfig, CONFIG_CACHE_TTL_SEC);
+    }
   } else {
     // DB 无配置，执行一次初始化
     await initConfig();
@@ -492,7 +555,7 @@ export async function resetConfig() {
       disabled: false,
     })),
     CustomCategories:
-      storageType === 'redis'
+      storageType !== 'localstorage'
         ? customCategories?.map((category) => ({
             name: category.name,
             type: category.type,
@@ -506,6 +569,7 @@ export async function resetConfig() {
   if (storage && typeof (storage as any).setAdminConfig === 'function') {
     await (storage as any).setAdminConfig(adminConfig);
   }
+  await invalidateConfigCache();
   if (cachedConfig == null) {
     // serverless 环境，直接使用 adminConfig
     cachedConfig = adminConfig;

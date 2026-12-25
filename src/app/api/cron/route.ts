@@ -2,18 +2,42 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 
+import { hasValidCronToken, verifyAuthInfoFromCookie } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { fetchVideoDetail } from '@/lib/fetchVideoDetail';
 import { SearchResult } from '@/lib/types';
 
 export const runtime = 'edge';
 
+async function scheduleBackgroundWork(work: Promise<void>): Promise<void> {
+  try {
+    const mod = await import('@cloudflare/next-on-pages');
+    const ctx = mod.getRequestContext?.()?.ctx;
+    if (ctx && typeof ctx.waitUntil === 'function') {
+      ctx.waitUntil(work);
+      return;
+    }
+  } catch {
+    // 非 Cloudflare 运行时直接等待完成
+  }
+  await work;
+}
+
 export async function GET(request: NextRequest) {
-  console.log(request.url);
+  const hasToken = hasValidCronToken(request);
+  if (!hasToken) {
+    const auth = await verifyAuthInfoFromCookie(request);
+    const isPrivileged =
+      auth && (auth.role === 'owner' || auth.role === 'admin');
+    if (!isPrivileged) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+  }
+
   try {
     console.log('Cron job triggered:', new Date().toISOString());
 
-    refreshRecordAndFavorites();
+    await scheduleBackgroundWork(refreshRecordAndFavorites());
 
     return NextResponse.json({
       success: true,

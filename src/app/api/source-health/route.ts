@@ -1,22 +1,24 @@
 import { NextResponse } from 'next/server';
 
+import { hasValidProbeToken, verifyAuthInfoFromCookie } from '@/lib/auth';
 import { API_CONFIG, getConfig } from '@/lib/config';
+import { getEdgeCache, setEdgeCache } from '@/lib/edge-cache';
+import { safeFetch, validatePublicHttpUrl } from '@/lib/net';
 
 export const runtime = 'edge';
 
 /**
- * 数据源健康检查（供每周自动维护调用）：从本站出口（Cloudflare）逐个验证
+ * 数据源健康检查（供每周自动维护与管理员后台调用）：从本站出口（Cloudflare）逐个验证
  * 资源站的搜索、详情与海报可用性，与家人实际访问路径一致。
  *
  * 安全约束：
- * - 只接受 POST；每次调用有冷却间隔，避免被滥用为探测代理。
- * - 候选 URL 必须是 http(s) 的 vod 接口形态（路径含 provide/vod 或以 .php 结尾），
- *   拒绝 localhost 与 IP 字面量主机；只发 GET、限超时、限响应大小。
- * - 返回只含判定结果，不回显完整接口地址。
+ * - 仅允许携带有效 PROBE_TOKEN 或已登录管理员/站长调用；
+ * - 候选 URL 必须是公网域名 http(s) 的 vod 接口形态（路径含 provide/vod 或以 .php 结尾），
+ *   拒绝内网地址、IP 字面量及重定向绕过；只发 GET、限超时、限响应大小。
  */
 
 const COOLDOWN_MS = 60_000;
-let lastRunAt = 0;
+const COOLDOWN_CACHE_KEY = 'source-health:last-run';
 
 interface ProbeResult {
   key: string;
@@ -29,19 +31,10 @@ interface ProbeResult {
 }
 
 function isAllowedCandidateUrl(raw: string): boolean {
-  try {
-    const u = new URL(raw);
-    if (u.protocol !== 'http:' && u.protocol !== 'https:') return false;
-    const host = u.hostname.toLowerCase();
-    if (host === 'localhost' || host.endsWith('.local')) return false;
-    // 拒绝 IP 字面量主机（v4/v6），只允许域名
-    if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) return false;
-    if (host.includes(':')) return false;
-    const path = u.pathname.toLowerCase();
-    return path.includes('provide/vod') || path.endsWith('.php');
-  } catch {
-    return false;
-  }
+  const u = validatePublicHttpUrl(raw, { allowIpLiteral: false });
+  if (!u) return false;
+  const path = u.pathname.toLowerCase();
+  return path.includes('provide/vod') || path.endsWith('.php');
 }
 
 async function timedFetch(
@@ -49,48 +42,34 @@ async function timedFetch(
   timeoutMs = 8000,
   referer?: string
 ): Promise<{ status: number; text: string; latencyMs: number } | null> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
   const start = Date.now();
   try {
-    const resp = await fetch(url, {
+    const { response: resp } = await safeFetch(url, {
+      timeoutMs,
+      allowIpLiteral: false,
       headers: {
         ...API_CONFIG.search.headers,
         ...(referer ? { Referer: referer } : {}),
       },
-      signal: controller.signal,
     });
     const text = (await resp.text()).slice(0, 1_000_000);
     return { status: resp.status, text, latencyMs: Date.now() - start };
   } catch {
     return null;
-  } finally {
-    clearTimeout(timer);
   }
 }
 
 function isAllowedMediaUrl(raw: string): boolean {
-  try {
-    const u = new URL(raw);
-    if (u.protocol !== 'http:' && u.protocol !== 'https:') return false;
-    const host = u.hostname.toLowerCase();
-    if (host === 'localhost' || host.endsWith('.local')) return false;
-    if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) return false;
-    if (host.includes(':')) return false;
-    return true;
-  } catch {
-    return false;
-  }
+  return validatePublicHttpUrl(raw, { allowIpLiteral: false }) !== null;
 }
 
 /** 拉取分片头部（Range 64KB），验证视频 CDN 真能出数据 */
 async function fetchSegmentHead(url: string): Promise<boolean> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 6000);
   try {
-    const resp = await fetch(url, {
+    const { response: resp } = await safeFetch(url, {
+      timeoutMs: 6000,
+      allowIpLiteral: false,
       headers: { ...API_CONFIG.search.headers, Range: 'bytes=0-65535' },
-      signal: controller.signal,
     });
     if (resp.status !== 200 && resp.status !== 206) return false;
     if (!resp.body) return false;
@@ -104,8 +83,6 @@ async function fetchSegmentHead(url: string): Promise<boolean> {
     return !done && !!value && value.byteLength > 0;
   } catch {
     return false;
-  } finally {
-    clearTimeout(timer);
   }
 }
 
@@ -334,14 +311,25 @@ async function probeSource(
 }
 
 export async function POST(request: Request) {
+  const hasToken = hasValidProbeToken(request);
+  if (!hasToken) {
+    const auth = await verifyAuthInfoFromCookie(request);
+    const isPrivileged =
+      auth && (auth.role === 'owner' || auth.role === 'admin');
+    if (!isPrivileged) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+  }
+
   const now = Date.now();
+  const lastRunAt = (await getEdgeCache<number>(COOLDOWN_CACHE_KEY)) || 0;
   if (now - lastRunAt < COOLDOWN_MS) {
     return NextResponse.json(
       { error: 'cooldown', retryAfterMs: COOLDOWN_MS - (now - lastRunAt) },
       { status: 429 }
     );
   }
-  lastRunAt = now;
+  await setEdgeCache(COOLDOWN_CACHE_KEY, now, Math.ceil(COOLDOWN_MS / 1000));
 
   let body: {
     keys?: string[];

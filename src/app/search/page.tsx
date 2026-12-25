@@ -77,20 +77,18 @@ function SearchPageClient() {
   const [showResults, setShowResults] = useState(false);
   const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
 
-  // 获取默认聚合设置：只读取用户本地设置，默认为 true
-  const getDefaultAggregate = () => {
-    if (typeof window !== 'undefined') {
+  // 避免 SSR Hydration 不一致：首帧固定 'agg'，挂载后读取本地偏好
+  const [viewMode, setViewMode] = useState<'agg' | 'all'>('agg');
+  useEffect(() => {
+    try {
       const userSetting = localStorage.getItem('defaultAggregateSearch');
       if (userSetting !== null) {
-        return JSON.parse(userSetting);
+        setViewMode(JSON.parse(userSetting) ? 'agg' : 'all');
       }
+    } catch {
+      /* ignore */
     }
-    return true; // 默认启用聚合
-  };
-
-  const [viewMode, setViewMode] = useState<'agg' | 'all'>(() => {
-    return getDefaultAggregate() ? 'agg' : 'all';
-  });
+  }, []);
 
   // 聚合后的结果（按标题和年份分组）
   const aggregatedResults = useMemo(() => {

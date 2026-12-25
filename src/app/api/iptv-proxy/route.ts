@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 
+import { safeFetch, validatePublicHttpUrl } from '@/lib/net';
 import { tunnelFetch } from '@/lib/vless';
 
 export const runtime = 'edge';
@@ -7,36 +8,11 @@ export const runtime = 'edge';
 /**
  * IPTV 播放代理：站点是 HTTPS，http 的直播流会被浏览器拦截，
  * 这里在边缘转发播放列表与分片，并把列表内的地址改写为代理地址。
- * 仅登录用户可用（中间件默认保护）；拒绝内网/回环地址防 SSRF。
+ * 仅登录用户可用（中间件默认保护）；拒绝内网/回环地址及重定向绕过防 SSRF。
  */
 
-function isPrivateHost(hostname: string): boolean {
-  const host = hostname.toLowerCase();
-  if (host === 'localhost' || host.endsWith('.local')) return true;
-  if (host === '::1' || host.startsWith('fe80:') || host.startsWith('fc') || host.startsWith('fd')) {
-    // 粗略拦截 IPv6 内网/回环（fe80::/10、fc00::/7、::1）
-    if (host.includes(':')) return true;
-  }
-  const v4 = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
-  if (v4) {
-    const [a, b] = [parseInt(v4[1], 10), parseInt(v4[2], 10)];
-    if (a === 10 || a === 127 || a === 0) return true;
-    if (a === 172 && b >= 16 && b <= 31) return true;
-    if (a === 192 && b === 168) return true;
-    if (a === 169 && b === 254) return true;
-  }
-  return false;
-}
-
 function validateTarget(raw: string): URL | null {
-  try {
-    const u = new URL(raw);
-    if (u.protocol !== 'http:' && u.protocol !== 'https:') return null;
-    if (isPrivateHost(u.hostname)) return null;
-    return u;
-  } catch {
-    return null;
-  }
+  return validatePublicHttpUrl(raw);
 }
 
 function proxied(url: string, origin: string): string {
@@ -148,9 +124,8 @@ export async function GET(request: Request) {
     if (tunneled) return tunneled;
   }
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 20000);
   let upstream: Response;
+  let finalUrl: string;
   try {
     const headers: Record<string, string> = {
       'User-Agent':
@@ -159,16 +134,15 @@ export async function GET(request: Request) {
     };
     const range = request.headers.get('range');
     if (range) headers.Range = range;
-    upstream = await fetch(target.toString(), {
+    const fetched = await safeFetch(target, {
+      timeoutMs: 20000,
       headers,
-      signal: controller.signal,
-      redirect: 'follow',
     });
+    upstream = fetched.response;
+    finalUrl = fetched.finalUrl;
   } catch {
-    clearTimeout(timer);
     return NextResponse.json({ error: 'fetch_failed' }, { status: 502 });
   }
-  clearTimeout(timer);
 
   if (!upstream.ok && upstream.status !== 206) {
     return NextResponse.json(
@@ -186,7 +160,6 @@ export async function GET(request: Request) {
   if (looksPlaylist) {
     const text = await upstream.text();
     if (text.includes('#EXTM3U')) {
-      const finalUrl = upstream.url || target.toString();
       return new Response(rewritePlaylist(text, finalUrl, reqUrl.origin), {
         headers: {
           'Content-Type': 'application/vnd.apple.mpegurl',

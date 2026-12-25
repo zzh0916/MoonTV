@@ -166,8 +166,33 @@ async function tunnelOnce(
     let settled = false;
 
     const transform = new TransformStream<Uint8Array, Uint8Array>();
-    const stream = transform.readable;
     const writer = transform.writable.getWriter();
+    const stream = new ReadableStream<Uint8Array>({
+      async pull(controller) {
+        const reader = transform.readable.getReader();
+        try {
+          for (;;) {
+            const { done, value } = await reader.read();
+            if (done) {
+              controller.close();
+              break;
+            }
+            controller.enqueue(value);
+          }
+        } catch (err) {
+          controller.error(err);
+        } finally {
+          reader.releaseLock();
+        }
+      },
+      cancel() {
+        try {
+          ws.close();
+        } catch {
+          // ignore
+        }
+      },
+    });
 
     const fail = (e: Error) => {
       if (settled) return;
@@ -199,7 +224,8 @@ async function tunnelOnce(
           const idx = findCrlf(pending);
           if (idx < 0) return;
           const sizeText = new TextDecoder().decode(pending.slice(0, idx));
-          chunkRemaining = parseInt(sizeText.trim(), 16) || 0;
+          const sizePart = sizeText.split(';')[0].trim();
+          chunkRemaining = parseInt(sizePart, 16) || 0;
           pending = pending.slice(idx + 2);
           if (chunkRemaining === 0) {
             chunkState = 'crlf';

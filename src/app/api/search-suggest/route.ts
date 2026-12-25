@@ -1,12 +1,13 @@
 import { NextResponse } from 'next/server';
 
 import { fetchDoubanJson } from '@/lib/douban-fetch';
+import { getEdgeCache, setEdgeCache } from '@/lib/edge-cache';
 
 export const runtime = 'edge';
 
 /**
  * 搜索联想：输入时按关键词给片名建议（豆瓣 subject_suggest 接口）。
- * 服务端内存缓存 10 分钟，豆瓣限流时返回空建议，前端静默降级为只显示历史。
+ * 通过 Edge Cache 缓存 10 分钟，豆瓣限流时返回空建议，前端静默降级为只显示历史。
  */
 
 interface SuggestItem {
@@ -15,8 +16,7 @@ interface SuggestItem {
   type: string;
 }
 
-const CACHE_TTL = 10 * 60 * 1000;
-const cache = new Map<string, { items: SuggestItem[]; at: number }>();
+const CACHE_TTL_SEC = 10 * 60;
 
 interface SubjectSuggest {
   title?: string;
@@ -30,10 +30,20 @@ export async function GET(request: Request) {
   if (!q || q.length > 40) {
     return NextResponse.json({ items: [] });
   }
-  const cached = cache.get(q);
-  if (cached && Date.now() - cached.at < CACHE_TTL) {
-    return NextResponse.json({ items: cached.items });
+
+  const cacheKey = `search-suggest:${q}`;
+  const cached = await getEdgeCache<SuggestItem[]>(cacheKey);
+  if (cached) {
+    return NextResponse.json(
+      { items: cached },
+      {
+        headers: {
+          'Cache-Control': `public, max-age=${CACHE_TTL_SEC}, s-maxage=${CACHE_TTL_SEC}`,
+        },
+      }
+    );
   }
+
   const data = await fetchDoubanJson<SubjectSuggest[]>(
     `https://movie.douban.com/j/subject_suggest?q=${encodeURIComponent(q)}`
   );
@@ -50,12 +60,16 @@ export async function GET(request: Request) {
           ? '电影'
           : '',
     }));
+
   if (items.length > 0) {
-    cache.set(q, { items, at: Date.now() });
-    if (cache.size > 200) {
-      const oldest = cache.keys().next().value;
-      if (oldest) cache.delete(oldest);
-    }
+    await setEdgeCache(cacheKey, items, CACHE_TTL_SEC);
   }
-  return NextResponse.json({ items });
+  return NextResponse.json(
+    { items },
+    {
+      headers: {
+        'Cache-Control': `public, max-age=${CACHE_TTL_SEC}, s-maxage=${CACHE_TTL_SEC}`,
+      },
+    }
+  );
 }

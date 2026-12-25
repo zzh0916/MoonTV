@@ -38,6 +38,7 @@ jobs:
       - name: Verify sources and update config
         env:
           DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+          PROBE_TOKEN: ${{ secrets.PROBE_TOKEN }}
         run: node scripts/update-sources.mjs
 
       # config.json 不是合法 JSON 时在这里直接失败，坏配置不会被提交

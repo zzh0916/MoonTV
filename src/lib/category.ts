@@ -1,5 +1,6 @@
 import { API_CONFIG, ApiSite } from '@/lib/config';
 import { mapSearchItem } from '@/lib/downstream';
+import { getEdgeCache, setEdgeCache } from '@/lib/edge-cache';
 import { SearchResult } from '@/lib/types';
 
 /**
@@ -17,11 +18,11 @@ interface SourceType {
   typeName: string;
 }
 
-const typeListCache = new Map<
-  string,
-  { types: SourceType[]; fetchedAt: number }
->();
-const TYPE_CACHE_TTL = 6 * 60 * 60 * 1000;
+const TYPE_CACHE_TTL_SEC = 6 * 60 * 60;
+
+function typeCacheKey(siteKey: string): string {
+  return `source-types:${siteKey}`;
+}
 
 export async function fetchWithTimeout(
   url: string,
@@ -44,12 +45,12 @@ export async function fetchWithTimeout(
 export async function getSourceTypes(
   apiSite: ApiSite
 ): Promise<{ types: SourceType[]; fetched: boolean }> {
-  const cached = typeListCache.get(apiSite.key);
-  if (cached && Date.now() - cached.fetchedAt < TYPE_CACHE_TTL) {
-    return { types: cached.types, fetched: false };
+  const cached = await getEdgeCache<SourceType[]>(typeCacheKey(apiSite.key));
+  if (cached) {
+    return { types: cached, fetched: false };
   }
   const resp = await fetchWithTimeout(`${apiSite.api}?ac=list`);
-  if (!resp || !resp.ok) return { types: cached?.types || [], fetched: true };
+  if (!resp || !resp.ok) return { types: [], fetched: true };
   try {
     const data = await resp.json();
     const classes: unknown[] = Array.isArray(data?.class) ? data.class : [];
@@ -62,10 +63,10 @@ export async function getSourceTypes(
         typeName: c.type_name.trim(),
       });
     }
-    typeListCache.set(apiSite.key, { types, fetchedAt: Date.now() });
+    await setEdgeCache(typeCacheKey(apiSite.key), types, TYPE_CACHE_TTL_SEC);
     return { types, fetched: true };
   } catch {
-    return { types: cached?.types || [], fetched: true };
+    return { types: [], fetched: true };
   }
 }
 
@@ -116,15 +117,20 @@ export async function queryCategoryPage(
 
   let budget = subrequestBudget;
 
-  // 阶段一：补齐类型表（只拉未缓存的，受预算约束）
+  // 阶段一：补齐类型表（优先读取边缘缓存，仅拉未命中的源，受预算约束）
+  const cachedLookups = await Promise.all(
+    apiSites.map(async (site) => ({
+      site,
+      types: await getEdgeCache<SourceType[]>(typeCacheKey(site.key)),
+    }))
+  );
   const typeResults: { site: ApiSite; types: SourceType[] }[] = [];
   const uncached: ApiSite[] = [];
-  for (const site of apiSites) {
-    const cached = typeListCache.get(site.key);
-    if (cached && Date.now() - cached.fetchedAt < TYPE_CACHE_TTL) {
-      typeResults.push({ site, types: cached.types });
+  for (const item of cachedLookups) {
+    if (item.types) {
+      typeResults.push({ site: item.site, types: item.types });
     } else {
-      uncached.push(site);
+      uncached.push(item.site);
     }
   }
   const typeFetchBatch = uncached.slice(0, Math.max(0, budget - 10));

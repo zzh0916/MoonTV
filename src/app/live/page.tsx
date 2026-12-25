@@ -353,13 +353,16 @@ function LiveContent() {
       .filter(Boolean) as LiveChannel[];
   }, [favs, groups]);
 
-  const [onlyPlayable, setOnlyPlayable] = useState<boolean>(() => {
+  const [onlyPlayable, setOnlyPlayable] = useState(false);
+  useEffect(() => {
     try {
-      return localStorage.getItem('moontv_live_only_playable') === '1';
+      if (localStorage.getItem('moontv_live_only_playable') === '1') {
+        setOnlyPlayable(true);
+      }
     } catch {
-      return false;
+      /* ignore */
     }
-  });
+  }, []);
   const toggleOnlyPlayable = () => {
     setOnlyPlayable((prev) => {
       try {
@@ -405,7 +408,7 @@ function LiveContent() {
       <div className='px-4 sm:px-10 py-4 sm:py-8 overflow-visible mb-10'>
         <div className='flex items-center gap-3 mb-4'>
           <Tv className='w-6 h-6 text-[#e50914]' />
-          <h1 className='text-xl font-bold text-gray-800 dark:text-gray-200'>
+          <h1 className='text-xl font-bold text-white'>
             电视直播
           </h1>
           {total > 0 && (
@@ -428,7 +431,7 @@ function LiveContent() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder='搜索频道...'
-              className='w-full h-9 rounded-full bg-gray-50/80 py-2 pl-9 pr-3 text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-white/40 border border-gray-200/50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700'
+              className='w-full h-9 rounded-full bg-white/10 py-2 pl-9 pr-3 text-sm text-gray-200 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-white/40 border border-white/10'
             />
           </div>
         </div>
@@ -509,7 +512,7 @@ function LiveContent() {
                       ? activeGroup
                       : displayGroups[0]?.name) === g.name
                       ? 'bg-white text-black font-medium'
-                      : 'bg-gray-100 text-gray-600 hover:text-white dark:bg-gray-800 dark:text-gray-300'
+                      : 'bg-white/10 text-gray-300 hover:bg-white/15 hover:text-white'
                   }`}
                 >
                   {g.name} · {g.channels.length}

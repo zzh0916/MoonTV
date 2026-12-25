@@ -26,6 +26,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CONFIG_PATH = join(ROOT, 'config.json');
 const STATE_PATH = join(ROOT, 'ops', 'source-state.json');
 const SITE_URL = (process.env.SITE_URL || 'https://zzh0916.dpdns.org').replace(/\/+$/, '');
+const PROBE_TOKEN = process.env.PROBE_TOKEN || '';
 const DRY_RUN = process.env.DRY_RUN === '1';
 const SKIP_CANDIDATES = process.env.SKIP_CANDIDATES === '1';
 const ONLY_KEYS = (process.env.ONLY_KEYS || '').split(',').map((s) => s.trim()).filter(Boolean);
@@ -102,7 +103,10 @@ async function healthCall(payload) {
       const timer = setTimeout(() => ctrl.abort(), 150_000);
       const resp = await fetch(`${SITE_URL}/api/source-health`, {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: {
+          'content-type': 'application/json',
+          ...(PROBE_TOKEN ? { 'x-probe-token': PROBE_TOKEN } : {}),
+        },
         body: JSON.stringify(payload),
         signal: ctrl.signal,
       });

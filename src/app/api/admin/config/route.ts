@@ -3,7 +3,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 import { AdminConfigResult } from '@/lib/admin.types';
-import { getAuthInfoFromCookie } from '@/lib/auth';
+import { verifyAuthInfoFromCookie } from '@/lib/auth';
 import { getConfig } from '@/lib/config';
 
 export const runtime = 'edge';
@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const authInfo = getAuthInfoFromCookie(request);
+  const authInfo = await verifyAuthInfoFromCookie(request);
   if (!authInfo || !authInfo.username) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
@@ -39,8 +39,8 @@ export async function GET(request: NextRequest) {
         result.Role = 'admin';
       } else {
         return NextResponse.json(
-          { error: '你是管理员吗你就访问？' },
-          { status: 401 }
+          { error: '权限不足，仅管理员可访问' },
+          { status: 403 }
         );
       }
     }
