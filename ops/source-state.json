@@ -5,13 +5,19 @@
     "liangzi": {
       "status": "video_fail",
       "weeks": 1,
-      "reason": "video:playlist_failed",
+      "reason": "video:segment_failed",
       "lastChecked": "2026-12-28"
     },
     "jsm3u8": {
       "status": "video_fail",
       "weeks": 4,
       "reason": "video:playlist_failed",
+      "lastChecked": "2026-12-28"
+    },
+    "ikun": {
+      "status": "dead",
+      "weeks": 1,
+      "reason": "poster_failed",
       "lastChecked": "2026-12-28"
     },
     "ukm3u8": {
@@ -247,8 +253,8 @@
   "lastRun": {
     "date": "2026-12-28",
     "checked": 50,
-    "ok": 26,
-    "dead": 0,
+    "ok": 25,
+    "dead": 1,
     "blocked": 2,
     "transient": 22,
     "videoFail": 16,
