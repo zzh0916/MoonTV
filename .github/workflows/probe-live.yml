@@ -17,18 +17,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - name: Build aggregated live channel list
+        run: node scripts/build-live-channels.mjs
       - name: Probe live channels
         env:
           PROBE_TOKEN: ${{ secrets.PROBE_TOKEN }}
         run: node scripts/probe-live.mjs
-      - name: Commit probe results
+      - name: Commit channel and probe results
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add ops/live-probe.json
+          git add ops/live-channels.json ops/live-probe.json
           if git diff --cached --quiet; then
             echo "no changes"
           else
-            git commit -m "chore: weekly live probe results"
+            git commit -m "chore: weekly live channels and probe results"
             git push
           fi
