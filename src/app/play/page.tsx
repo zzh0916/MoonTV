@@ -4,7 +4,6 @@
 
 import Artplayer from 'artplayer';
 import Hls from 'hls.js';
-import { Heart } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 
@@ -23,20 +22,25 @@ import {
 } from '@/lib/db.client';
 import { SearchResult } from '@/lib/types';
 import {
+  adjustedScore,
   getCachedSpeed,
   getVideoResolutionFromM3u8,
   parseSpeedKbps,
-  processImageUrl,
-  adjustedScore,
   recordSourceFail,
   recordSourceSuccess,
-  scoreVideoInfo,
   setCachedSpeed,
   VideoProbeInfo,
 } from '@/lib/utils';
 
 import EpisodeSelector from '@/components/EpisodeSelector';
 import PageLayout from '@/components/PageLayout';
+
+import { PlayDetailsCard } from './components/PlayDetailsCard';
+import {
+  FavoriteIcon,
+  PlayErrorScreen,
+  PlayLoadingScreen,
+} from './components/PlayStatusViews';
 
 // 扩展 HTMLVideoElement 类型以支持 hls 属性
 declare global {
@@ -357,7 +361,8 @@ function PlayPageClient() {
 
       const pump = () => {
         while (active < CONCURRENCY && queue.length > 0) {
-          const source = queue.shift()!;
+          const source = queue.shift();
+          if (!source) break;
           active++;
           testOne(source).finally(() => {
             active--;
@@ -1967,161 +1972,25 @@ function PlayPageClient() {
 
   if (loading) {
     return (
-      <PageLayout activePath='/play'>
-        <div className='flex items-center justify-center min-h-screen bg-transparent'>
-          <div className='text-center max-w-md mx-auto px-6'>
-            {/* 动画影院图标 */}
-            <div className='relative mb-8'>
-              <div className='relative mx-auto w-24 h-24 bg-gradient-to-r from-[#e50914] to-[#b20710] rounded-2xl shadow-2xl flex items-center justify-center transform hover:scale-105 transition-transform duration-300'>
-                <div className='text-white text-4xl'>
-                  {loadingStage === 'searching' && '🔍'}
-                  {loadingStage === 'preferring' && '⚡'}
-                  {loadingStage === 'fetching' && '🎬'}
-                  {loadingStage === 'ready' && '✨'}
-                </div>
-                {/* 旋转光环 */}
-                <div className='absolute -inset-2 bg-gradient-to-r from-[#e50914] to-[#b20710] rounded-2xl opacity-20 animate-spin'></div>
-              </div>
-
-              {/* 浮动粒子效果 */}
-              <div className='absolute top-0 left-0 w-full h-full pointer-events-none'>
-                <div className='absolute top-2 left-2 w-2 h-2 bg-green-400 rounded-full animate-bounce'></div>
-                <div
-                  className='absolute top-4 right-4 w-1.5 h-1.5 bg-emerald-400 rounded-full animate-bounce'
-                  style={{ animationDelay: '0.5s' }}
-                ></div>
-                <div
-                  className='absolute bottom-3 left-6 w-1 h-1 bg-lime-400 rounded-full animate-bounce'
-                  style={{ animationDelay: '1s' }}
-                ></div>
-              </div>
-            </div>
-
-            {/* 进度指示器 */}
-            <div className='mb-6 w-80 mx-auto'>
-              <div className='flex justify-center space-x-2 mb-4'>
-                <div
-                  className={`w-3 h-3 rounded-full transition-all duration-500 ${
-                    loadingStage === 'searching' || loadingStage === 'fetching'
-                      ? 'bg-[#e50914] scale-125'
-                      : loadingStage === 'preferring' ||
-                        loadingStage === 'ready'
-                      ? 'bg-[#e50914]'
-                      : 'bg-gray-300'
-                  }`}
-                ></div>
-                <div
-                  className={`w-3 h-3 rounded-full transition-all duration-500 ${
-                    loadingStage === 'preferring'
-                      ? 'bg-[#e50914] scale-125'
-                      : loadingStage === 'ready'
-                      ? 'bg-[#e50914]'
-                      : 'bg-gray-300'
-                  }`}
-                ></div>
-                <div
-                  className={`w-3 h-3 rounded-full transition-all duration-500 ${
-                    loadingStage === 'ready'
-                      ? 'bg-[#e50914] scale-125'
-                      : 'bg-gray-300'
-                  }`}
-                ></div>
-              </div>
-
-              {/* 进度条 */}
-              <div className='w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 overflow-hidden'>
-                <div
-                  className='h-full bg-gradient-to-r from-[#e50914] to-[#b20710] rounded-full transition-all duration-1000 ease-out'
-                  style={{
-                    width:
-                      loadingStage === 'searching' ||
-                      loadingStage === 'fetching'
-                        ? '33%'
-                        : loadingStage === 'preferring'
-                        ? '66%'
-                        : '100%',
-                  }}
-                ></div>
-              </div>
-            </div>
-
-            {/* 加载消息 */}
-            <div className='space-y-2'>
-              <p className='text-xl font-semibold text-gray-800 dark:text-gray-200 animate-pulse'>
-                {loadingMessage}
-              </p>
-            </div>
-          </div>
-        </div>
-      </PageLayout>
+      <PlayLoadingScreen
+        loadingStage={loadingStage}
+        loadingMessage={loadingMessage}
+      />
     );
   }
 
   if (error) {
     return (
-      <PageLayout activePath='/play'>
-        <div className='flex items-center justify-center min-h-screen bg-transparent'>
-          <div className='text-center max-w-md mx-auto px-6'>
-            {/* 错误图标 */}
-            <div className='relative mb-8'>
-              <div className='relative mx-auto w-24 h-24 bg-gradient-to-r from-red-500 to-orange-500 rounded-2xl shadow-2xl flex items-center justify-center transform hover:scale-105 transition-transform duration-300'>
-                <div className='text-white text-4xl'>😵</div>
-                {/* 脉冲效果 */}
-                <div className='absolute -inset-2 bg-gradient-to-r from-red-500 to-orange-500 rounded-2xl opacity-20 animate-pulse'></div>
-              </div>
-
-              {/* 浮动错误粒子 */}
-              <div className='absolute top-0 left-0 w-full h-full pointer-events-none'>
-                <div className='absolute top-2 left-2 w-2 h-2 bg-red-400 rounded-full animate-bounce'></div>
-                <div
-                  className='absolute top-4 right-4 w-1.5 h-1.5 bg-orange-400 rounded-full animate-bounce'
-                  style={{ animationDelay: '0.5s' }}
-                ></div>
-                <div
-                  className='absolute bottom-3 left-6 w-1 h-1 bg-yellow-400 rounded-full animate-bounce'
-                  style={{ animationDelay: '1s' }}
-                ></div>
-              </div>
-            </div>
-
-            {/* 错误信息 */}
-            <div className='space-y-4 mb-8'>
-              <h2 className='text-2xl font-bold text-gray-800 dark:text-gray-200'>
-                哎呀，出现了一些问题
-              </h2>
-              <div className='bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4'>
-                <p className='text-red-600 dark:text-red-400 font-medium'>
-                  {error}
-                </p>
-              </div>
-              <p className='text-sm text-gray-500 dark:text-gray-400'>
-                请检查网络连接或尝试刷新页面
-              </p>
-            </div>
-
-            {/* 操作按钮 */}
-            <div className='space-y-3'>
-              <button
-                onClick={() =>
-                  videoTitle
-                    ? router.push(`/search?q=${encodeURIComponent(videoTitle)}`)
-                    : router.back()
-                }
-                className='w-full px-6 py-3 bg-gradient-to-r from-[#e50914] to-[#b20710] text-white rounded-xl font-medium hover:from-[#f6121d] hover:to-[#c11119] transform hover:scale-105 transition-all duration-200 shadow-lg hover:shadow-xl'
-              >
-                {videoTitle ? '🔍 返回搜索' : '← 返回上页'}
-              </button>
-
-              <button
-                onClick={() => window.location.reload()}
-                className='w-full px-6 py-3 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-xl font-medium hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors duration-200'
-              >
-                🔄 重新尝试
-              </button>
-            </div>
-          </div>
-        </div>
-      </PageLayout>
+      <PlayErrorScreen
+        error={error}
+        videoTitle={videoTitle}
+        onPrimaryAction={() =>
+          videoTitle
+            ? router.push(`/search?q=${encodeURIComponent(videoTitle)}`)
+            : router.back()
+        }
+        onReload={() => window.location.reload()}
+      />
     );
   }
 
@@ -2271,106 +2140,17 @@ function PlayPageClient() {
         </div>
 
         {/* 第三行：影片详情卡片 */}
-        <div className='rounded-2xl bg-white/[0.04] border border-white/10 p-5 sm:p-6'>
-          <div className='flex flex-col md:flex-row gap-5 sm:gap-6'>
-            {/* 封面展示 */}
-            <div className='hidden md:block w-36 lg:w-44 shrink-0'>
-              <div className='bg-[#2f2f2f] aspect-[2/3] flex items-center justify-center rounded-xl overflow-hidden ring-1 ring-white/10 shadow-lg'>
-                {videoCover ? (
-                  <img
-                    src={processImageUrl(videoCover)}
-                    alt={videoTitle}
-                    className='w-full h-full object-cover'
-                  />
-                ) : (
-                  <span className='text-gray-400 text-xs'>暂无封面</span>
-                )}
-              </div>
-            </div>
-
-            {/* 文字区 */}
-            <div className='flex-1 min-w-0 flex flex-col justify-center'>
-              <h2 className='text-2xl sm:text-3xl font-bold mb-3 tracking-wide text-white'>
-                {videoTitle || '影片标题'}
-              </h2>
-
-              {/* 关键信息标签 */}
-              <div className='flex flex-wrap items-center gap-2 text-xs sm:text-sm mb-4'>
-                {detail?.class && (
-                  <span className='rounded-full bg-[#e50914]/15 text-[#ff4d58] border border-[#e50914]/30 px-3 py-1 font-medium'>
-                    {detail.class}
-                  </span>
-                )}
-                {(detail?.year || videoYear) && (
-                  <span className='rounded-full bg-white/10 text-gray-200 px-3 py-1'>
-                    {detail?.year || videoYear}
-                  </span>
-                )}
-                {detail?.type_name && (
-                  <span className='rounded-full bg-white/10 text-gray-200 px-3 py-1'>
-                    {detail.type_name}
-                  </span>
-                )}
-                {detail?.source_name && (
-                  <span className='rounded-full border border-white/20 text-gray-300 px-3 py-1'>
-                    源：{detail.source_name}
-                  </span>
-                )}
-                {totalEpisodes > 1 && (
-                  <span className='rounded-full bg-white/10 text-gray-300 px-3 py-1'>
-                    共 {totalEpisodes} 集
-                  </span>
-                )}
-              </div>
-
-              {/* 剧情简介 */}
-              {detail?.desc ? (
-                <div
-                  className='text-sm sm:text-base leading-relaxed text-gray-300 max-h-48 overflow-y-auto pr-2 scrollbar-hide'
-                  style={{ whiteSpace: 'pre-line' }}
-                >
-                  {detail.desc}
-                </div>
-              ) : (
-                <p className='text-sm text-gray-500'>暂无简介</p>
-              )}
-            </div>
-          </div>
-        </div>
+        <PlayDetailsCard
+          videoTitle={videoTitle}
+          videoCover={videoCover}
+          videoYear={videoYear}
+          detail={detail}
+          totalEpisodes={totalEpisodes}
+        />
       </div>
     </PageLayout>
   );
 }
-
-// FavoriteIcon 组件
-const FavoriteIcon = ({
-  filled,
-  small = false,
-}: {
-  filled: boolean;
-  small?: boolean;
-}) => {
-  const sizeClass = small ? 'h-4 w-4' : 'h-7 w-7';
-  if (filled) {
-    return (
-      <svg
-        className={sizeClass}
-        viewBox='0 0 24 24'
-        xmlns='http://www.w3.org/2000/svg'
-      >
-        <path
-          d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'
-          fill='#e50914'
-          stroke='#e50914'
-          strokeWidth='2'
-          strokeLinecap='round'
-          strokeLinejoin='round'
-        />
-      </svg>
-    );
-  }
-  return <Heart className={`${sizeClass} stroke-[1.8] text-gray-300`} />;
-};
 
 export default function PlayPage() {
   return (

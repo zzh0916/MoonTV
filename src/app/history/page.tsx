@@ -69,6 +69,7 @@ function HistoryContent() {
             .sort((a, b) => b.save_time - a.save_time)
         );
       } catch (err) {
+        // eslint-disable-next-line no-console
         console.error('获取历史记录失败:', err);
       } finally {
         if (!cancelled) setLoading(false);

@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 
 import { getCacheTime, getConfig } from '@/lib/config';
-import { CatalogGroup, queryCatalog } from '@/lib/filter-catalog';
 import { fetchDoubanJson } from '@/lib/douban-fetch';
+import { CatalogGroup, queryCatalog } from '@/lib/filter-catalog';
 import {
   FILTER_AREAS,
   FILTER_CHANNELS,

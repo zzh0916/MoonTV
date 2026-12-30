@@ -132,6 +132,10 @@ interface CatalogState {
   facetSeen: Set<string>;
 }
 const STATE_TTL_MS = 10 * 60 * 1000;
+const MAX_STATES = 12;
+const MAX_GROUPS_PER_STATE = 600;
+const MAX_SEEN_PER_STATE = 5000;
+const MAX_FACET_SEEN_PER_STATE = 3000;
 const stateCache = new Map<string, CatalogState>();
 
 export async function queryCatalog(
@@ -192,9 +196,18 @@ export async function queryCatalog(
   let budget = SUBREQUEST_BUDGET;
   const need = known + PAGE_SIZE + 1;
 
-  const stateKey = [channelValue, genre, areaValue, yearValue, ratingValue].join('|');
+  const sitesFingerprint = apiSites.map((s) => s.key).join(',');
+  const stateKey = [
+    channelValue,
+    genre,
+    areaValue,
+    yearValue,
+    ratingValue,
+    sitesFingerprint,
+  ].join('|');
   let state = stateCache.get(stateKey);
   if (!state || Date.now() - state.ts > STATE_TTL_MS) {
+    if (state) stateCache.delete(stateKey);
     state = {
       groupsMap: new Map(),
       targets: [],
@@ -205,10 +218,15 @@ export async function queryCatalog(
       facetSeen: new Set(),
     };
     stateCache.set(stateKey, state);
-    if (stateCache.size > 20) {
-      const oldest = Array.from(stateCache.entries()).sort((a, b) => a[1].ts - b[1].ts)[0];
-      if (oldest) stateCache.delete(oldest[0]);
+    while (stateCache.size > MAX_STATES) {
+      const oldestKey = stateCache.keys().next().value;
+      if (oldestKey === undefined) break;
+      stateCache.delete(oldestKey);
     }
+  } else {
+    // 命中时刷新插入顺序，维持 LRU 语义
+    stateCache.delete(stateKey);
+    stateCache.set(stateKey, state);
   }
   state.ts = Date.now();
   const { groupsMap, targets, seenSourceItem, facets, facetSeen } = state;
@@ -249,6 +267,7 @@ export async function queryCatalog(
     if (!title) return;
     const key = `${normalizeTitle(title)}|${(item.vod_year || '').trim()}`;
     if (facetSeen.has(key)) return;
+    if (facetSeen.size >= MAX_FACET_SEEN_PER_STATE) return;
     facetSeen.add(key);
     const f = facets;
     if (passes(item, 'genre')) {
@@ -291,6 +310,7 @@ export async function queryCatalog(
       if (!title) continue;
       const sourceItemKey = `${site.key}:${item.vod_id}`;
       if (seenSourceItem.has(sourceItemKey)) continue;
+      if (seenSourceItem.size >= MAX_SEEN_PER_STATE) break;
       seenSourceItem.add(sourceItemKey);
       countFacets(item);
       if (!passes(item)) continue;
@@ -309,10 +329,12 @@ export async function queryCatalog(
           }
         }
       } else if (!groupsMap.has(key) && groupsMap.has(`${titleKey}|`)) {
-        const merged = groupsMap.get(`${titleKey}|`)!;
-        groupsMap.delete(`${titleKey}|`);
-        merged.year = year;
-        groupsMap.set(key, merged);
+        const merged = groupsMap.get(`${titleKey}|`);
+        if (merged) {
+          groupsMap.delete(`${titleKey}|`);
+          merged.year = year;
+          groupsMap.set(key, merged);
+        }
       }
       const score = parseFloat(item.vod_score || '') || 0;
       const existing = groupsMap.get(key);
@@ -326,6 +348,7 @@ export async function queryCatalog(
           existing.latestTime = item.vod_time || '';
         }
       } else {
+        if (groupsMap.size >= MAX_GROUPS_PER_STATE) continue;
         groupsMap.set(key, {
           title,
           year: year || key.split('|')[1] || '',

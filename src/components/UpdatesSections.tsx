@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from 'react';
 
-import VideoCard from '@/components/VideoCard';
 import { getAllFavorites, getAllPlayRecords } from '@/lib/db.client';
 import { SearchResult } from '@/lib/types';
+
+import VideoCard from '@/components/VideoCard';
 
 interface FollowUpdate {
   source: string;

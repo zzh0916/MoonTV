@@ -1,3 +1,7 @@
+import {
+  CANONICAL_CATEGORIES,
+  CanonicalCategory,
+} from '@/lib/category-shared';
 import { API_CONFIG, ApiSite } from '@/lib/config';
 import { mapSearchItem } from '@/lib/downstream';
 import { getEdgeCache, setEdgeCache } from '@/lib/edge-cache';
@@ -7,11 +11,6 @@ import { SearchResult } from '@/lib/types';
  * 分类浏览：把各资源站的 type 分类（ac=list）映射到统一分类，
  * 按分类聚合查询（ac=videolist&t=type_id），合并去重后返回。
  */
-
-import {
-  CANONICAL_CATEGORIES,
-  CanonicalCategory,
-} from '@/lib/category-shared';
 
 interface SourceType {
   typeId: string;

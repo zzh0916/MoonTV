@@ -10,6 +10,7 @@ export default function BrowseError({
   reset: () => void;
 }) {
   useEffect(() => {
+    // eslint-disable-next-line no-console
     console.error('筛选页错误:', error);
   }, [error]);
 

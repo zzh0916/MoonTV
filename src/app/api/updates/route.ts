@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 
-import { getConfig } from '@/lib/config';
 import { fetchWithTimeout } from '@/lib/category';
+import { getConfig } from '@/lib/config';
 import { mapSearchItem } from '@/lib/downstream';
 import { SearchResult } from '@/lib/types';
 import { yellowWords } from '@/lib/yellow';

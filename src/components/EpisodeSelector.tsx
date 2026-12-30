@@ -11,11 +11,10 @@ import React, {
 
 import { SearchResult } from '@/lib/types';
 import {
+  adjustedScore,
   getVideoResolutionFromM3u8,
   parseSpeedKbps,
   processImageUrl,
-  adjustedScore,
-  scoreVideoInfo,
 } from '@/lib/utils';
 
 // 定义视频信息类型
@@ -215,7 +214,8 @@ const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
       await new Promise<void>((resolve) => {
         const pump = () => {
           while (active < 8 && queue.length > 0) {
-            const source = queue.shift()!;
+            const source = queue.shift();
+            if (!source) break;
             active++;
             getVideoInfo(source).finally(() => {
               active--;

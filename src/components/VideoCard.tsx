@@ -177,6 +177,7 @@ export default function VideoCard({
           setFavorited(true);
         }
       } catch (err) {
+        // eslint-disable-next-line no-console
         console.error('切换收藏状态失败', err);
       }
     },
@@ -202,6 +203,7 @@ export default function VideoCard({
         await deletePlayRecord(actualSource, actualId);
         onDelete?.();
       } catch (err) {
+        // eslint-disable-next-line no-console
         console.error('删除播放记录失败', err);
       }
     },

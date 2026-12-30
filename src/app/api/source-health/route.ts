@@ -94,8 +94,9 @@ async function probeVideo(
   // 有些源的播放地址不带 .m3u8 后缀（分享页式地址，抓取后直接返回播放列表），
   // 兜底取首个 http 地址试抓，下面用 #EXTM3U 判定是不是播放列表。
   const fallback = playUrl.match(/https?:\/\/[^\s"'$#]+/i);
-  if (!m && !fallback) return { videoStatus: 'skipped', videoReason: 'no_m3u8' };
-  const m3u8Url = (m || fallback)![0];
+  const match = m || fallback;
+  if (!match) return { videoStatus: 'skipped', videoReason: 'no_m3u8' };
+  const m3u8Url = match[0];
   if (!isAllowedMediaUrl(m3u8Url)) {
     return { videoStatus: 'skipped', videoReason: 'media_url_rejected' };
   }
@@ -383,7 +384,8 @@ export async function POST(request: Request) {
   await Promise.all(
     Array.from({ length: Math.min(4, queue.length) }, async () => {
       while (queue.length > 0) {
-        const t = queue.shift()!;
+        const t = queue.shift();
+        if (!t) break;
         results.push(await probeSource(t.key, t.api, checkVideo));
       }
     })
